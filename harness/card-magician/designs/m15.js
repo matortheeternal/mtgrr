@@ -48,6 +48,10 @@ const LEVEL_MARKER = /\[level (\d+(?:-\d+|\+))\]/gi;
 const SINGLE_LEVEL_MARKER = /\[level \d+\]/i;
 const TRAILING_PT = /\s*\[([^\[\]\/]+\/[^\[\]\/]+)\]\s*$/;
 
+// "6+ | ..." is Card Magician's syntax for Station abilities, so a die-roll
+// table written that way would render as a Station card.
+const STATION_SYNTAX = /\d+\+ \| /;
+
 export class Rejection extends Error {
     constructor(reason) {
         super(reason);
@@ -84,6 +88,7 @@ class FaceConverter {
         if (hasMarkupCharacters(text)) throw new Rejection('markup-characters');
         const { text: normalized, invalid } = this.symbols.normalizeText(convertRulesText(text));
         if (invalid.length) throw new Rejection('text-symbols');
+        if (STATION_SYNTAX.test(normalized)) throw new Rejection('station-syntax');
         return normalized;
     }
 
@@ -452,6 +457,8 @@ function faceName(name, index) {
     return names.length === 2 ? names[index].trim() : name;
 }
 
+const WALKER_TEMPLATE = 'magic/M15/Walker';
+
 class DoubleFacedStrategy extends Strategy {
     static layout = 'double-faced';
 
@@ -469,7 +476,11 @@ class DoubleFacedStrategy extends Strategy {
             const fields = this.faces.byType({ ...data, name: faceName(data.name, index) });
             return { ...fields, ...printing, faceSymbol };
         };
-        return { front: face('', 0, symbols.front), back: face('2', 1, symbols.back) };
+        const back = face('2', 1, symbols.back);
+        // Temporary, until Card Magician's fix/m15-walker-back-frame merges:
+        // Walker back faces are drawn with a front-face frame.
+        if (back.template === WALKER_TEMPLATE) throw new Rejection('walker-back-face');
+        return { front: face('', 0, symbols.front), back };
     }
 }
 

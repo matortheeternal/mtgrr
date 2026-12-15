@@ -37,6 +37,14 @@ describe('main', () => {
         assert.equal(spell.showPT, undefined);
     });
 
+    test('rejects die-roll tables written in Card Magician\'s Station syntax', () => {
+        const card = convert({
+            shape: 'normal', card_name: 'Dice', cost: '{R}', type: 'Sorcery',
+            rules_text: 'Roll a d6.\n1-5 | Shock.\n6+ | Draw.'
+        });
+        assert.equal(card.rejected, 'station-syntax');
+    });
+
     test('accepts colorless spells', () => {
         const spell = front({ shape: 'normal', card_name: 'Void', cost: '{5}', type: 'Sorcery' });
         assert.equal(spell.manaCost.symbols, '5');
@@ -167,15 +175,24 @@ describe('double-faced', () => {
 
     test('uses the Walker template for a planeswalker face', () => {
         const result = convert({
+            shape: 'modal double faced',
+            card_name: 'Mage, Unbound', cost: '{1}{R}', type: 'Legendary Planeswalker — Mage', loyalty: '3',
+            special_text: '[+1]: Draw a card.',
+            card_name2: 'Spark', cost2: '{R}', type2: 'Instant', rules_text2: 'Shock.'
+        });
+        assert.equal(result.card.front.template, 'magic/M15/Walker');
+        assert.equal(result.card.front.rulesText, '+1: Draw a card.');
+        assert.equal(result.card.front.faceSymbol, 'modal_front/autodetect');
+    });
+
+    test('rejects planeswalker back faces until their frame is fixed (temporary)', () => {
+        const result = convert({
             shape: 'transform double faced',
             card_name: 'Mage', cost: '{1}{R}', type: 'Legendary Creature — Human', pt: '1/1',
-            rules_text: 'At end of turn, transform Mage.',
             card_name2: 'Mage, Unbound', type2: 'Legendary Planeswalker — Mage', loyalty2: '3',
             special_text2: '[+1]: Draw a card.', color2: 'R'
         });
-        assert.equal(result.card.back.template, 'magic/M15/Walker');
-        assert.equal(result.card.back.rulesText, '+1: Draw a card.');
-        assert.equal(result.card.back.faceSymbol, 'night');
+        assert.equal(result.rejected, 'walker-back-face');
     });
 });
 
