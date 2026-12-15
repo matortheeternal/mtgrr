@@ -12,6 +12,16 @@ async function git(root, args) {
     return stdout.trim();
 }
 
+const FONT_FILE = /\.(ttf|otf|woff2?)$/i;
+
+// Fonts shape every glyph a reverse renderer reads, so each is hashed.
+async function fontHashes(root) {
+    const files = (await git(root, ['ls-files'])).split('\n').filter(file => FONT_FILE.test(file)).sort();
+    const fonts = {};
+    for (const file of files) fonts[file] = await sha256File(path.join(root, file));
+    return fonts;
+}
+
 async function bundleInfo(filePath) {
     const info = await stat(filePath);
     return { path: filePath, modified: info.mtime.toISOString(), sha256: await sha256File(filePath) };
@@ -26,6 +36,7 @@ export async function cardMagicianProvenance(root) {
         commitDate: await git(root, ['log', '-1', '--format=%cI']),
         dirty: status ? status.split('\n') : [],
         electron: electronVersion.trim(),
+        fonts: await fontHashes(root),
         bundles: {
             app: await bundleInfo(path.join(root, 'resources/js/main.js')),
             magic: await bundleInfo(path.join(root, 'extensions/games/magic/main.js'))

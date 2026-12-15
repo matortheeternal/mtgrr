@@ -16,6 +16,7 @@ import SymbolNormalizer, { loadManaScribe } from './designs/symbols.js';
 import { listArt, pickArtSlots } from './project/art.js';
 import { loadSymbolPool, pickSymbol } from '../symbols/pool.js';
 import { runBatch } from './runBatch.js';
+import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../splits/split.js';
 
 const home = os.homedir();
 const options = {
@@ -24,6 +25,11 @@ const options = {
     'batch-size': { type: 'string', default: '500' },
     workers: { type: 'string', default: '1' },
     layouts: { type: 'string' },
+    // A held-out split (train, val or test) of the frozen --splits file:
+    // designs, art and set symbols all come from that split only.
+    split: { type: 'string' },
+    splits: { type: 'string', default: path.join(import.meta.dirname, '../splits/egghub-v1.json') },
+    'balance-layouts': { type: 'boolean', default: false },
     out: { type: 'string', default: 'data/card-magician' },
     name: { type: 'string' },
     egghub: { type: 'string', default: path.join(home, 'git/aether-index/data/egghub') },
@@ -88,7 +94,11 @@ async function main() {
     const warnings = staleBuildWarnings(provenance);
     for (const warning of warnings) log(`warning: ${warning}`);
 
-    log('Sampling designs from EggHub');
+    const split = values.split ?? null;
+    if (split && !SPLITS.includes(split)) throw new Error(`--split must be one of ${SPLITS.join(', ')}`);
+    const setSplits = split ? await loadSetSplits(path.resolve(values.splits)) : null;
+
+    log(`Sampling designs from EggHub${split ? ` (${split} split of ${setSplits.version})` : ''}`);
     const manaScribe = await loadManaScribe(cardMagicianRoot);
     const converter = new M15Converter(new SymbolNormalizer(manaScribe));
     const { designs, stats } = await sampleDesigns({
@@ -96,12 +106,20 @@ async function main() {
         converter,
         count: parseInt(values.count),
         seed: values.seed,
-        acceptLayout: layoutFilter(values.layouts)
+        acceptLayout: layoutFilter(values.layouts),
+        ...(split ? { split, splitOf: originSplitter(setSplits), leakKeys } : {}),
+        balanceLayouts: values['balance-layouts']
     });
-    log(`Scanned ${stats.scanned}, accepted ${stats.accepted}, sampled ${designs.length}`);
+    log(`Scanned ${stats.scanned}, accepted ${stats.accepted}, sampled ${designs.length}`
+        + (split ? `, ${stats.leaked} dropped as repeats of earlier splits` : ''));
+    if (stats.shortfall) log(`warning: ${stats.shortfall} fewer designs than requested`);
 
-    const artPool = await listArt(values.art);
-    const symbolPool = await loadSymbolPool(values.symbols.split(',').map(directory => path.resolve(directory)));
+    let artPool = await listArt(values.art);
+    let symbolPool = await loadSymbolPool(values.symbols.split(',').map(directory => path.resolve(directory)));
+    if (split) {
+        artPool = poolSplit(artPool, file => path.basename(file), split, setSplits.salt);
+        symbolPool = poolSplit(symbolPool, symbol => symbol.id, split, setSplits.salt);
+    }
     log(`${artPool.length} art images, ${symbolPool.length} set symbols`);
     const entries = designs.map(design => ({
         ...design,
@@ -153,6 +171,7 @@ async function main() {
             ...values, cardMagicianRoot, extensionsDir: path.relative(runDirectory, extensionsDir)
         },
         cardMagician: provenance,
+        split: split ? { name: split, version: setSplits.version, file: path.resolve(values.splits) } : null,
         warnings,
         sample: stats,
         batches: results,
