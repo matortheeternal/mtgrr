@@ -13,7 +13,7 @@
 import { execFile } from 'node:child_process';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import { sha256File } from '../lib/hash.js';
 import { SPLITS } from '../splits/split.js';
 import { ANSWERS_FILE } from '../card-magician/answers/batchAnswers.js';
@@ -101,21 +101,30 @@ async function harnessProvenance() {
 }
 
 async function main() {
-    const datasetDirectory = path.resolve(process.argv[2] ?? '');
-    if (!process.argv[2]) throw new Error('Usage: node harness/dataset/build.js <dataset directory>');
+    const { values, positionals } = parseArgs({
+        allowPositionals: true,
+        options: { 'build-note': { type: 'string' } }
+    });
+    if (positionals.length !== 1)
+        throw new Error('Usage: node harness/dataset/build.js <dataset directory> [--build-note <why mixed builds are acceptable>]');
+    const datasetDirectory = path.resolve(positionals[0]);
     await mkdir(path.join(datasetDirectory, 'index'), { recursive: true });
     const splits = {};
     for (const split of SPLITS) splits[split] = await indexSplit(datasetDirectory, split);
     const splitFiles = new Set(Object.values(splits).map(info => info.run.split.file));
     if (splitFiles.size !== 1) throw new Error(`Splits come from different split files: ${[...splitFiles]}`);
     const [splitFile] = splitFiles;
-    // Every split must come from one Card Magician build.
+    // Splits should come from one clean Card Magician build. Mixed builds are
+    // accepted only with a note saying why they do not change the images.
     const builds = new Set(Object.values(splits).map(({ run: info }) => {
         const { commit, dirty, fonts } = info.cardMagician;
         return JSON.stringify({ commit, dirty, fonts, changed: Boolean(info.cardMagicianAfter) });
     }));
-    if (builds.size !== 1 || JSON.parse([...builds][0]).changed || JSON.parse([...builds][0]).dirty.length)
-        throw new Error('Splits were not all rendered from one clean Card Magician build; see each run.json');
+    const [firstBuild] = builds;
+    const singleCleanBuild = builds.size === 1 && !JSON.parse(firstBuild).changed && !JSON.parse(firstBuild).dirty.length;
+    if (!singleCleanBuild && !values['build-note'])
+        throw new Error('Splits were not all rendered from one clean Card Magician build (see each run.json); '
+            + 'pass --build-note to accept them');
     const dataset = {
         schema: 'mtgrr/dataset@1',
         name: path.basename(datasetDirectory),
@@ -128,6 +137,9 @@ async function main() {
             sha256: await sha256File(splitFile)
         },
         harness: await harnessProvenance(),
+        cardMagician: singleCleanBuild
+            ? { singleCleanBuild, commit: JSON.parse(firstBuild).commit }
+            : { singleCleanBuild, note: values['build-note'], perSplit: 'splits.<split>.run.cardMagician' },
         splits
     };
     await writeFile(path.join(datasetDirectory, 'dataset.json'), JSON.stringify(dataset, null, 2) + '\n');
