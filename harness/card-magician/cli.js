@@ -14,6 +14,7 @@ import M15Converter from './designs/m15.js';
 import { sampleDesigns } from './designs/sample.js';
 import SymbolNormalizer, { loadManaScribe } from './designs/symbols.js';
 import { listArt, pickArtSlots } from './project/art.js';
+import { loadSymbolPool, pickSymbol } from '../symbols/pool.js';
 import { runBatch } from './runBatch.js';
 
 const home = os.homedir();
@@ -27,6 +28,7 @@ const options = {
     name: { type: 'string' },
     egghub: { type: 'string', default: path.join(home, 'git/aether-index/data/egghub') },
     art: { type: 'string', default: path.join(home, 'git/aether-index/data/scryfall/art') },
+    symbols: { type: 'string', default: 'data/symbols/scryfall,data/symbols/local' },
     'card-magician': { type: 'string', default: path.join(home, 'git/card-magician') },
     'image-type': { type: 'string', default: 'jpg' },
     quality: { type: 'string', default: '0.92' },
@@ -98,7 +100,13 @@ async function main() {
     log(`Scanned ${stats.scanned}, accepted ${stats.accepted}, sampled ${designs.length}`);
 
     const artPool = await listArt(values.art);
-    const entries = designs.map(design => ({ ...design, art: pickArtSlots(artPool, design, values.seed) }));
+    const symbolPool = await loadSymbolPool(values.symbols.split(',').map(directory => path.resolve(directory)));
+    log(`${artPool.length} art images, ${symbolPool.length} set symbols`);
+    const entries = designs.map(design => ({
+        ...design,
+        art: pickArtSlots(artPool, design, values.seed),
+        symbol: pickSymbol(symbolPool, design.id, values.seed)
+    }));
 
     await mkdir(runDirectory, { recursive: true });
     const extensionsDir = await prepareExtensions(

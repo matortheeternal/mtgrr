@@ -31,6 +31,15 @@ function countFace() {
     globalThis.mtgrrExportedFaces = (globalThis.mtgrrExportedFaces ?? 0) + 1;
 }
 
+// The harness gives each card its own set symbol (card.mtgrr.symbol) so that
+// one project can show many symbols. The Rarity module reads the project's
+// symbol when the card renders, so setting it before the sheet renders gives
+// the image a project using that symbol would export.
+function useCardSymbol(sheet) {
+    const symbol = sheet.cards[0]?.card.baseCard.mtgrr?.symbol;
+    if (symbol) activeProject.symbol = symbol;
+}
+
 export default class MtgrrLabelExporter extends CardMagicianExporter {
     saveOutputs = true;
 
@@ -71,6 +80,7 @@ export default class MtgrrLabelExporter extends CardMagicianExporter {
     // is reported on its own instead of aborting the whole export.
     async *transform(sheet) {
         installRecorder();
+        useCardSymbol(sheet);
         const outputs = sheet.cardOutputs({ scale: this.scale });
         for (let index = 0; ; index++) {
             const recording = startRecording();
@@ -108,7 +118,8 @@ export default class MtgrrLabelExporter extends CardMagicianExporter {
             card: {
                 baseName: baseCard.baseName,
                 faceKey: card.faceKey,
-                template: baseCard[card.faceKey]?.template ?? null
+                template: baseCard[card.faceKey]?.template ?? null,
+                symbol: baseCard.mtgrr?.symbolId ?? null
             },
             image: {
                 file: imageFile,

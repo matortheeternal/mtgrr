@@ -54,6 +54,7 @@ function describeCard(entry, faces, failures) {
         layout: entry.layout,
         origin: entry.origin,
         art: entry.art,
+        symbol: entry.symbol?.id,
         faces: cardFaces.map(({ errors, ...face }) => face),
         renderError: failure?.error.message,
         errors: errors.length ? errors : undefined,
