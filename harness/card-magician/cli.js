@@ -89,7 +89,8 @@ async function main() {
     for (const warning of warnings) log(`warning: ${warning}`);
 
     log('Sampling designs from EggHub');
-    const converter = new M15Converter(new SymbolNormalizer(await loadManaScribe(cardMagicianRoot)));
+    const manaScribe = await loadManaScribe(cardMagicianRoot);
+    const converter = new M15Converter(new SymbolNormalizer(manaScribe));
     const { designs, stats } = await sampleDesigns({
         cards: readEgghubCards(values.egghub),
         converter,
@@ -131,7 +132,7 @@ async function main() {
         try {
             const result = await runBatch({
                 name, directory: path.join(runDirectory, 'batches', name),
-                entries: batchEntries, settings, log
+                entries: batchEntries, settings, manaScribe, log
             });
             log(`${name}: ${result.faceCount} faces, ${result.failed} failed, ${result.flagged} flagged, ${result.missing} missing, `
                 + `${result.appErrors} app errors, export ${result.timings.export}s`);

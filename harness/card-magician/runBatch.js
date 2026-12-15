@@ -6,6 +6,7 @@ import { performance } from 'node:perf_hooks';
 import CardMagicianApp from './app/CardMagicianApp.js';
 import { writeProject } from './project/writeProject.js';
 import { textOverflow } from './labels/overflow.js';
+import { answerKeys, writeAnswers } from './answers/batchAnswers.js';
 
 const OUTPUT_FOLDER = 'mtgrr';
 
@@ -39,8 +40,9 @@ async function readLabels(outputDirectory) {
 }
 
 // A card is flagged when Card Magician reported errors while rendering it
-// (the image may be missing parts of the card) or when text spilled out of
-// its box. Cards that failed to export are counted separately.
+// (the image may be missing parts of the card), when text spilled out of its
+// box, or when the text drawn on it disagrees with its answer key. Cards that
+// failed to export are counted separately.
 function describeCard(entry, faces, failures) {
     const failure = failures.get(entry.baseName);
     const cardFaces = faces.get(entry.baseName) ?? [];
@@ -62,7 +64,21 @@ function describeCard(entry, faces, failures) {
     };
 }
 
-export async function runBatch({ name, directory, entries, settings, log }) {
+// Records each face's answer-key check on the card, and returns the keys.
+async function checkAnswers(directory, outputDirectory, cards, manaScribe) {
+    const keys = await answerKeys({ batchDirectory: directory, outputDirectory, cards, manaScribe });
+    const byImage = new Map(keys.map(key => [key.image, key]));
+    for (const card of cards) {
+        for (const face of card.faces) {
+            const { check } = byImage.get(face.image);
+            if (!check.ok) face.answerMismatches = check.mismatches.map(mismatch => mismatch.field);
+        }
+        if (card.faces.some(face => face.answerMismatches)) card.answerMismatch = true;
+    }
+    return keys;
+}
+
+export async function runBatch({ name, directory, entries, settings, manaScribe, log }) {
     const projectDirectory = path.join(directory, 'project');
     const outputDirectory = path.join(projectDirectory, 'dist', OUTPUT_FOLDER);
     const timings = {};
@@ -96,10 +112,13 @@ export async function runBatch({ name, directory, entries, settings, log }) {
     const faces = await readLabels(outputDirectory);
     const failures = await readFailures(outputDirectory);
     const cards = entries.map(entry => describeCard(entry, faces, failures));
+    const keys = await checkAnswers(directory, outputDirectory, cards, manaScribe);
+    await writeAnswers(directory, keys);
     const failed = cards.filter(card => card.renderError).map(card => card.baseName);
     const missing = cards.filter(card => !card.faces.length && !card.renderError)
         .map(card => card.baseName);
-    const flagged = cards.filter(card => (card.errors || card.overflow) && !card.renderError)
+    const flagged = cards
+        .filter(card => (card.errors || card.overflow || card.answerMismatch) && !card.renderError)
         .map(card => card.baseName);
     const faceCount = cards.reduce((total, card) => total + card.faces.length, 0);
     const manifest = {
