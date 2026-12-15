@@ -457,8 +457,6 @@ function faceName(name, index) {
     return names.length === 2 ? names[index].trim() : name;
 }
 
-const WALKER_TEMPLATE = 'magic/M15/Walker';
-
 class DoubleFacedStrategy extends Strategy {
     static layout = 'double-faced';
 
@@ -476,11 +474,7 @@ class DoubleFacedStrategy extends Strategy {
             const fields = this.faces.byType({ ...data, name: faceName(data.name, index) });
             return { ...fields, ...printing, faceSymbol };
         };
-        const back = face('2', 1, symbols.back);
-        // Temporary, until Card Magician's fix/m15-walker-back-frame merges:
-        // Walker back faces are drawn with a front-face frame.
-        if (back.template === WALKER_TEMPLATE) throw new Rejection('walker-back-face');
-        return { front: face('', 0, symbols.front), back };
+        return { front: face('', 0, symbols.front), back: face('2', 1, symbols.back) };
     }
 }
 

@@ -185,14 +185,15 @@ describe('double-faced', () => {
         assert.equal(result.card.front.faceSymbol, 'modal_front/autodetect');
     });
 
-    test('rejects planeswalker back faces until their frame is fixed (temporary)', () => {
+    test('uses the Walker template for a planeswalker back face', () => {
         const result = convert({
             shape: 'transform double faced',
             card_name: 'Mage', cost: '{1}{R}', type: 'Legendary Creature — Human', pt: '1/1',
             card_name2: 'Mage, Unbound', type2: 'Legendary Planeswalker — Mage', loyalty2: '3',
             special_text2: '[+1]: Draw a card.', color2: 'R'
         });
-        assert.equal(result.rejected, 'walker-back-face');
+        assert.equal(result.card.back.template, 'magic/M15/Walker');
+        assert.equal(result.card.back.rulesText, '+1: Draw a card.');
     });
 });
 
