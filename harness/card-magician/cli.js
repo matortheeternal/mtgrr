@@ -30,6 +30,9 @@ const options = {
     split: { type: 'string' },
     splits: { type: 'string', default: path.join(import.meta.dirname, '../splits/egghub-v1.json') },
     'balance-layouts': { type: 'boolean', default: false },
+    // Renders even when Card Magician has uncommitted changes, which then
+    // cannot be reproduced from the recorded commit.
+    'allow-dirty': { type: 'boolean', default: false },
     out: { type: 'string', default: 'data/card-magician' },
     name: { type: 'string' },
     egghub: { type: 'string', default: path.join(home, 'git/aether-index/data/egghub') },
@@ -93,6 +96,8 @@ async function main() {
     const provenance = await cardMagicianProvenance(cardMagicianRoot);
     const warnings = staleBuildWarnings(provenance);
     for (const warning of warnings) log(`warning: ${warning}`);
+    if (provenance.dirty.length && !values['allow-dirty'])
+        throw new Error(`Card Magician has uncommitted changes (${provenance.dirty.length} files); commit them or pass --allow-dirty`);
 
     const split = values.split ?? null;
     if (split && !SPLITS.includes(split)) throw new Error(`--split must be one of ${SPLITS.join(', ')}`);
@@ -162,6 +167,16 @@ async function main() {
     }), parseInt(values.workers));
     const renderSeconds = (performance.now() - renderStart) / 1000;
 
+    // Card Magician changing while it rendered leaves no single build that
+    // produced the run.
+    const after = await cardMagicianProvenance(cardMagicianRoot);
+    const changed = after.commit !== provenance.commit
+        || JSON.stringify(after.dirty) !== JSON.stringify(provenance.dirty)
+        || JSON.stringify(after.fonts) !== JSON.stringify(provenance.fonts);
+    if (changed) {
+        warnings.push('Card Magician changed while rendering; see cardMagicianAfter');
+        log('warning: Card Magician changed while rendering');
+    }
     const faces = results.reduce((total, result) => total + result.faceCount, 0);
     const sum = key => results.reduce((total, result) => total + (result[key] ?? 0), 0);
     const manifest = {
@@ -171,6 +186,7 @@ async function main() {
             ...values, cardMagicianRoot, extensionsDir: path.relative(runDirectory, extensionsDir)
         },
         cardMagician: provenance,
+        ...(changed ? { cardMagicianAfter: after } : {}),
         split: split ? { name: split, version: setSplits.version, file: path.resolve(values.splits) } : null,
         warnings,
         sample: stats,
