@@ -452,22 +452,6 @@ function faceName(name, index) {
     return names.length === 2 ? names[index].trim() : name;
 }
 
-// Temporary, until Card Magician's fix/m15-flag-visibility-fit merges: CM
-// shows the MDFC hint bar unless the front face's rules text has one of these
-// transform keywords (isTransform in cardTraits/cardText.js), ignoring the
-// face symbol, and only the Main template has a hint bar. Designs whose
-// render would get the hint bar wrong are rejected.
-const CM_TRANSFORM_KEYWORDS = /\bTransform(ed)?\b|\bDaybound\b|\bDisturb\b|\bMore Than Meets the Eye\b/i;
-const MAIN_TEMPLATE = 'magic/M15/Main';
-
-function checkHintBar(family, front, back) {
-    const showsHintBar = !CM_TRANSFORM_KEYWORDS.test(front.rulesText ?? '');
-    if (family === 'transform' && showsHintBar) throw new Rejection('hint-bar-on-transform');
-    if (family === 'modal' && !showsHintBar) throw new Rejection('hint-bar-missing-modal');
-    if (family === 'modal' && (front.template !== MAIN_TEMPLATE || back.template !== MAIN_TEMPLATE))
-        throw new Rejection('hint-bar-missing-template');
-}
-
 class DoubleFacedStrategy extends Strategy {
     static layout = 'double-faced';
 
@@ -478,17 +462,14 @@ class DoubleFacedStrategy extends Strategy {
     }
 
     convert(card) {
-        const family = DOUBLE_FACED[card.shape];
-        const symbols = FACE_SYMBOLS[family];
+        const symbols = FACE_SYMBOLS[DOUBLE_FACED[card.shape]];
         const printing = this.printing(card);
         const face = (suffix, index, faceSymbol) => {
             const data = readFace(card, suffix);
             const fields = this.faces.byType({ ...data, name: faceName(data.name, index) });
             return { ...fields, ...printing, faceSymbol };
         };
-        const [front, back] = [face('', 0, symbols.front), face('2', 1, symbols.back)];
-        checkHintBar(family, front, back);
-        return { front, back };
+        return { front: face('', 0, symbols.front), back: face('2', 1, symbols.back) };
     }
 }
 

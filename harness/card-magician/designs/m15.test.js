@@ -165,17 +165,6 @@ describe('double-faced', () => {
         assert.deepEqual([result.card.front.name, result.card.back.name], ['Falconry', 'Skythrone Aviary']);
     });
 
-    test('rejects designs whose hint bar Card Magician would get wrong (temporary)', () => {
-        const faces = { cost: '{1}{G}', type: 'Creature — Wolf', pt: '2/2', card_name2: 'Back', type2: 'Land' };
-        const reason = card => convert({ card_name: 'Front', ...faces, ...card }).rejected;
-        assert.equal(reason({ shape: 'transform double faced', rules_text: 'Trample' }), 'hint-bar-on-transform');
-        assert.equal(reason({ shape: 'modal double faced', rules_text: 'Transform it.' }), 'hint-bar-missing-modal');
-        assert.equal(reason({
-            shape: 'modal double faced', type: 'Planeswalker — Mage', loyalty: '3', special_text: '[+1]: Draw a card.'
-        }), 'hint-bar-missing-template');
-        assert.equal(reason({ shape: 'modal double faced', rules_text: 'Trample' }), undefined);
-    });
-
     test('uses the Walker template for a planeswalker face', () => {
         const result = convert({
             shape: 'transform double faced',
