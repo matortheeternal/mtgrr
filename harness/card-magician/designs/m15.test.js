@@ -37,11 +37,9 @@ describe('main', () => {
         assert.equal(spell.showPT, undefined);
     });
 
-    test('rejects colorless spells (Card Magician clear frame bug) but not artifacts', () => {
-        const spell = convert({ shape: 'normal', card_name: 'Void', cost: '{5}', type: 'Sorcery' });
-        assert.equal(spell.rejected, 'colorless-spell');
-        const artifact = convert({ shape: 'normal', card_name: 'Rock', cost: '{2}', type: 'Artifact' });
-        assert.equal(artifact.rejected, undefined);
+    test('accepts colorless spells', () => {
+        const spell = front({ shape: 'normal', card_name: 'Void', cost: '{5}', type: 'Sorcery' });
+        assert.equal(spell.manaCost.symbols, '5');
     });
 });
 
@@ -147,7 +145,7 @@ describe('double-faced', () => {
     test('builds both faces with face symbols and back face colors', () => {
         const result = convert({
             shape: 'transform double faced',
-            card_name: 'Day Face', cost: '{1}{G}', type: 'Creature — Wolf', pt: '2/2',
+            card_name: 'Day Face', cost: '{1}{G}', type: 'Creature — Wolf', pt: '2/2', rules_text: 'Daybound',
             card_name2: 'Night Face', type2: 'Creature — Werewolf', color2: 'G', pt2: '4/4'
         });
         assert.equal(result.layout, 'double-faced');
@@ -158,14 +156,37 @@ describe('double-faced', () => {
         assert.equal(day.colorOverride, undefined);
     });
 
-    test('rejects planeswalker faces (Card Magician face symbol bug)', () => {
+    test('gives each face its own name when both are named "Front // Back"', () => {
+        const joined = 'Falconry // Skythrone Aviary';
+        const result = convert({
+            shape: 'modal double faced', card_name: joined, cost: '{1}{W}', type: 'Sorcery',
+            card_name2: joined, type2: 'Land', color2: 'W'
+        });
+        assert.deepEqual([result.card.front.name, result.card.back.name], ['Falconry', 'Skythrone Aviary']);
+    });
+
+    test('rejects designs whose hint bar Card Magician would get wrong (temporary)', () => {
+        const faces = { cost: '{1}{G}', type: 'Creature — Wolf', pt: '2/2', card_name2: 'Back', type2: 'Land' };
+        const reason = card => convert({ card_name: 'Front', ...faces, ...card }).rejected;
+        assert.equal(reason({ shape: 'transform double faced', rules_text: 'Trample' }), 'hint-bar-on-transform');
+        assert.equal(reason({ shape: 'modal double faced', rules_text: 'Transform it.' }), 'hint-bar-missing-modal');
+        assert.equal(reason({
+            shape: 'modal double faced', type: 'Planeswalker — Mage', loyalty: '3', special_text: '[+1]: Draw a card.'
+        }), 'hint-bar-missing-template');
+        assert.equal(reason({ shape: 'modal double faced', rules_text: 'Trample' }), undefined);
+    });
+
+    test('uses the Walker template for a planeswalker face', () => {
         const result = convert({
             shape: 'transform double faced',
             card_name: 'Mage', cost: '{1}{R}', type: 'Legendary Creature — Human', pt: '1/1',
+            rules_text: 'At end of turn, transform Mage.',
             card_name2: 'Mage, Unbound', type2: 'Legendary Planeswalker — Mage', loyalty2: '3',
-            special_text2: '[+1]: Draw a card.'
+            special_text2: '[+1]: Draw a card.', color2: 'R'
         });
-        assert.equal(result.rejected, 'walker-face-symbol');
+        assert.equal(result.card.back.template, 'magic/M15/Walker');
+        assert.equal(result.card.back.rulesText, '+1: Draw a card.');
+        assert.equal(result.card.back.faceSymbol, 'night');
     });
 });
 

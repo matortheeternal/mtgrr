@@ -24,8 +24,6 @@ const RARITIES = {
 };
 
 const FALLBACK_RARITIES = ['common', 'uncommon', 'rare', 'mythic'];
-const COLORED_SYMBOL = /[WUBRG]/;
-const EXEMPT_FROM_CLEAR_FRAME = /\b(artifact|land)\b/i;
 const COLOR_LETTERS = /[WUBRG]/g;
 
 // EggHub writes loyalty abilities as "[+1]: ...". Card Magician's Walker
@@ -77,18 +75,6 @@ function powerToughness(pt) {
     return fields.power || fields.toughness ? { ...fields, showPT: true } : fields;
 }
 
-// Temporary: Card Magician gives colorless spells the Clear frame, which asks
-// for x.png assets that some frame elements lack (crowns on the frameless art
-// size, nyx trim). The card either fails to export or exports without its
-// frame. Mirrors isColorlessSpell in the M15 Frame's options.js; remove once
-// Card Magician is fixed.
-function usesBrokenClearFrame(fields) {
-    if (!fields.manaCost.symbols) return false;
-    if (COLORED_SYMBOL.test(fields.manaCost.symbols)) return false;
-    const typeLine = `${fields.superType ?? ''} ${fields.subType ?? ''}`;
-    return !EXEMPT_FROM_CLEAR_FRAME.test(typeLine);
-}
-
 class FaceConverter {
     constructor(symbols) {
         this.symbols = symbols;
@@ -131,9 +117,11 @@ class FaceConverter {
     }
 
     main(face) {
-        const fields = this.coloredFields(face);
-        if (usesBrokenClearFrame(fields)) throw new Rejection('colorless-spell');
-        return { template: 'magic/M15/Main', ...fields, ...powerToughness(face.pt) };
+        return {
+            template: 'magic/M15/Main',
+            ...this.coloredFields(face),
+            ...powerToughness(face.pt)
+        };
     }
 
     walker(face) {
@@ -226,9 +214,11 @@ class FaceConverter {
 
     leveler(face) {
         const { rulesText, pt } = this.levelerText(face.specialText || face.rulesText, face.pt);
-        const fields = this.coloredFields(face, rulesText);
-        if (usesBrokenClearFrame(fields)) throw new Rejection('colorless-spell');
-        return { template: 'magic/M15/Main', ...fields, ...powerToughness(pt) };
+        return {
+            template: 'magic/M15/Main',
+            ...this.coloredFields(face, rulesText),
+            ...powerToughness(pt)
+        };
     }
 
     // The face template follows the face's type, as a Card Magician user
@@ -455,6 +445,29 @@ const FACE_SYMBOLS = {
     modal: { front: 'modal_front/autodetect', back: 'modal_back/autodetect' }
 };
 
+// About a fifth of EggHub's double-faced designs name both faces
+// "Front // Back"; each printed face shows only its own name.
+function faceName(name, index) {
+    const names = name.split(' // ');
+    return names.length === 2 ? names[index].trim() : name;
+}
+
+// Temporary, until Card Magician's fix/m15-flag-visibility-fit merges: CM
+// shows the MDFC hint bar unless the front face's rules text has one of these
+// transform keywords (isTransform in cardTraits/cardText.js), ignoring the
+// face symbol, and only the Main template has a hint bar. Designs whose
+// render would get the hint bar wrong are rejected.
+const CM_TRANSFORM_KEYWORDS = /\bTransform(ed)?\b|\bDaybound\b|\bDisturb\b|\bMore Than Meets the Eye\b/i;
+const MAIN_TEMPLATE = 'magic/M15/Main';
+
+function checkHintBar(family, front, back) {
+    const showsHintBar = !CM_TRANSFORM_KEYWORDS.test(front.rulesText ?? '');
+    if (family === 'transform' && showsHintBar) throw new Rejection('hint-bar-on-transform');
+    if (family === 'modal' && !showsHintBar) throw new Rejection('hint-bar-missing-modal');
+    if (family === 'modal' && (front.template !== MAIN_TEMPLATE || back.template !== MAIN_TEMPLATE))
+        throw new Rejection('hint-bar-missing-template');
+}
+
 class DoubleFacedStrategy extends Strategy {
     static layout = 'double-faced';
 
@@ -465,18 +478,17 @@ class DoubleFacedStrategy extends Strategy {
     }
 
     convert(card) {
-        const symbols = FACE_SYMBOLS[DOUBLE_FACED[card.shape]];
+        const family = DOUBLE_FACED[card.shape];
+        const symbols = FACE_SYMBOLS[family];
         const printing = this.printing(card);
-        const front = this.faces.byType(readFace(card));
-        const back = this.faces.byType(readFace(card, '2'));
-        // Temporary: Card Magician's Walker template draws the face symbol over
-        // the start of the name. Remove once Card Magician is fixed.
-        if ([front, back].some(face => face.template === 'magic/M15/Walker'))
-            throw new Rejection('walker-face-symbol');
-        return {
-            front: { ...front, ...printing, faceSymbol: symbols.front },
-            back: { ...back, ...printing, faceSymbol: symbols.back }
+        const face = (suffix, index, faceSymbol) => {
+            const data = readFace(card, suffix);
+            const fields = this.faces.byType({ ...data, name: faceName(data.name, index) });
+            return { ...fields, ...printing, faceSymbol };
         };
+        const [front, back] = [face('', 0, symbols.front), face('2', 1, symbols.back)];
+        checkHintBar(family, front, back);
+        return { front, back };
     }
 }
 
