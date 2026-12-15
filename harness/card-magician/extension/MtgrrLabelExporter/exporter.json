@@ -1,0 +1,13 @@
+{
+  "id": "MtgrrLabelExporter",
+  "label": "MTGRR Labels",
+  "folder": "mtgrr",
+  "description": "Exports each card face as an image plus a record of everything painted onto it.",
+  "author": "MTGRR",
+  "version": "0.1.0",
+  "internal": true,
+  "compatibility": { "cardMagician": ">=1.3.0" },
+  "dependencies": {
+    "CardSheetExporter": "^1.0"
+  }
+}

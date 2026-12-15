@@ -1,0 +1,17 @@
+{
+  "name": "mtgrr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Magic: The Gathering Reverse Rendering",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "harness:cm": "node harness/card-magician/cli.js",
+    "test": "node --test \"harness/**/*.test.js\""
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  }
+}

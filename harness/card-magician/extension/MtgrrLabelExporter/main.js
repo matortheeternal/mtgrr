@@ -1,0 +1,130 @@
+import { installRecorder, startRecording, stopRecording } from './src/recorder.js';
+import { measureModules } from './src/modules.js';
+import { visibleWhitespace } from './src/whitespace.js';
+import BufferArtifact from './src/BufferArtifact.js';
+
+const SCHEMA = 'mtgrr/card-magician-render@1';
+const MIME_TYPES = {
+    jpg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp'
+};
+
+// Same encoding path as the Card Images exporter, so images match user exports.
+async function encodeCanvas(canvas, type, quality) {
+    const response = await fetch(canvas.toDataURL(type, quality));
+    return new Uint8Array(await response.arrayBuffer());
+}
+
+function faceFileName(baseCard, faceKey) {
+    const hasBackFace = Object.hasOwn(baseCard, 'back');
+    return hasBackFace ? `${baseCard.baseName} - ${faceKey}` : baseCard.baseName;
+}
+
+// Lets errors raised while the card rendered (unhandled rejections, error
+// events) be dispatched before the recording stops.
+function settle() {
+    return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function countFace() {
+    globalThis.mtgrrExportedFaces = (globalThis.mtgrrExportedFaces ?? 0) + 1;
+}
+
+export default class MtgrrLabelExporter extends CardMagicianExporter {
+    saveOutputs = true;
+
+    static get options() {
+        return [{
+            id: 'imageType',
+            label: 'Image Type',
+            type: 'select',
+            options: [
+                { id: 'jpg', name: 'JPG' },
+                { id: 'png', name: 'PNG' },
+                { id: 'webp', name: 'WEBP' }
+            ]
+        }, {
+            id: 'quality',
+            label: 'Image Quality',
+            default: '0.92'
+        }, {
+            id: 'scale',
+            label: 'Scale',
+            default: '2'
+        }];
+    }
+
+    get imageType() {
+        return this.config.imageType || 'jpg';
+    }
+
+    get quality() {
+        return parseFloat(this.config.quality);
+    }
+
+    get scale() {
+        return parseFloat(this.config.scale) || 2;
+    }
+
+    // The harness puts one card on each sheet, so a card that fails to render
+    // is reported on its own instead of aborting the whole export.
+    async *transform(sheet) {
+        installRecorder();
+        const outputs = sheet.cardOutputs({ scale: this.scale });
+        for (let index = 0; ; index++) {
+            const recording = startRecording();
+            const step = await outputs.next().catch(error => ({ error }));
+            await settle();
+            stopRecording();
+            if (step.error) return yield* this.failureOutputs(sheet, step.error, recording);
+            if (step.done) return;
+            const cardElement = sheet.cardsContainer.children[index];
+            yield* this.faceOutputs(step.value, recording, cardElement);
+        }
+    }
+
+    async *failureOutputs(sheet, error, recording) {
+        log('export').warn('MTGRR: card failed to render', error);
+        for (const { card, faceKey } of sheet.cards) {
+            const baseCard = card.baseCard;
+            const failure = {
+                schema: SCHEMA,
+                card: { baseName: baseCard.baseName, faceKey },
+                error: { message: error.message, stack: error.stack },
+                errors: recording.errors
+            };
+            const name = faceFileName(baseCard, faceKey);
+            yield { filePath: `${name}.error.json`, artifact: new BufferArtifact(JSON.stringify(failure)) };
+        }
+    }
+
+    async *faceOutputs({ card, cardCanvas }, recording, cardElement) {
+        const baseCard = card.card.baseCard;
+        const name = faceFileName(baseCard, card.faceKey);
+        const imageFile = `${name}.${this.imageType}`;
+        const label = {
+            schema: SCHEMA,
+            card: {
+                baseName: baseCard.baseName,
+                faceKey: card.faceKey,
+                template: baseCard[card.faceKey]?.template ?? null
+            },
+            image: {
+                file: imageFile,
+                type: this.imageType,
+                quality: this.quality,
+                scale: this.scale,
+                width: cardCanvas.width,
+                height: cardCanvas.height
+            },
+            modules: measureModules(cardElement, this.scale),
+            ...recording.result(cardCanvas),
+            whitespace: visibleWhitespace(cardElement)
+        };
+        const image = await encodeCanvas(cardCanvas, MIME_TYPES[this.imageType], this.quality);
+        yield { filePath: imageFile, artifact: new BufferArtifact(image) };
+        yield { filePath: `${name}.json`, artifact: new BufferArtifact(JSON.stringify(label)) };
+        countFace();
+    }
+}
