@@ -8,6 +8,11 @@
 // The DOM source of each call is recovered from calls cardToCanvas makes just
 // before painting: Range.setStart for the text node being drawn, and
 // Element.getBoundingClientRect for the element whose background or SVG is drawn.
+// cardToCanvas awaits image loading between measuring an element and drawing
+// it, and other code can measure elements meanwhile, so an image is matched to
+// the recently measured element whose box it fills, falling back to the last
+// element measured. Repeating backgrounds are painted as pattern fills
+// (createPattern + fillRect) and are recorded as images too.
 //
 // Errors reported while a card renders are recorded too. Card Magician can
 // still export a card when part of it fails (a missing frame asset leaves the
@@ -17,11 +22,17 @@ const INSTALLED = Symbol.for('mtgrr.recorder');
 const PRECISION = 1000;
 const MAX_PATH = 16;
 
+const RECENT_MEASUREMENTS = 64;
+const BOX_TOLERANCE = 0.75;
+
 const state = {
     recording: null,
     textNode: null,
-    measured: null
+    measured: null,
+    measurements: []
 };
+
+const patternImages = new WeakMap();
 
 function round(value) {
     return typeof value === 'number' ? Math.round(value * PRECISION) / PRECISION : value;
@@ -46,13 +57,13 @@ function labelOf(element) {
     return classes.length ? `${tag}.${classes.join('.')}` : tag;
 }
 
-function isInsideCardFace(node) {
+function cardFaceOf(node) {
     let root = node.getRootNode();
     while (root instanceof ShadowRoot) {
-        if (root.host.tagName === 'CM-CARD-FACE') return true;
+        if (root.host.tagName === 'CM-CARD-FACE') return root.host;
         root = root.host.getRootNode();
     }
-    return false;
+    return null;
 }
 
 // Child indexes from the card face down to the node, crossing shadow roots.
@@ -166,13 +177,14 @@ class Recording {
         });
     }
 
-    image(ctx, [image, ...args]) {
+    image(ctx, [image, ...args], kind) {
         const element = image instanceof Element && image.isConnected
-            ? image : state.measured;
+            ? image : elementFilling(destination(image, args));
         this.images.push({
             canvas: ctx.canvas,
             paint: this.paintCount++,
             src: sourceUrl(image),
+            kind,
             args: args.map(round),
             matrix: matrixOf(ctx),
             alpha: round(ctx.globalAlpha),
@@ -208,15 +220,66 @@ function observeRangeStart(range, [node]) {
     if (node.nodeType === Node.TEXT_NODE) state.textNode = node;
 }
 
-function observeMeasurement(element) {
-    if (isInsideCardFace(element)) state.measured = element;
+// drawImage(image, x, y), (image, x, y, w, h) or (image, sx, sy, sw, sh, x, y, w, h);
+// fillRect(x, y, w, h) for patterns.
+function destination(image, args) {
+    if (args.length >= 4) return args.slice(-4);
+    return [args[0], args[1], image.width, image.height];
+}
+
+function sameBox(a, b) {
+    return a.every((value, index) => Math.abs(value - b[index]) <= BOX_TOLERANCE);
+}
+
+function elementFilling(box) {
+    for (let index = state.measurements.length - 1; index >= 0; index--) {
+        const measurement = state.measurements[index];
+        if (sameBox(measurement.box, box)) return measurement.element;
+    }
+    return state.measured;
+}
+
+// Boxes are kept relative to the card face, the origin cardToCanvas paints from.
+function observeMeasurement(element, rect, originalRect) {
+    const cardFace = cardFaceOf(element);
+    if (!cardFace) return;
+    const origin = originalRect.call(cardFace);
+    state.measured = element;
+    state.measurements.push({
+        element,
+        box: [rect.left - origin.left, rect.top - origin.top, rect.width, rect.height]
+    });
+    if (state.measurements.length > RECENT_MEASUREMENTS) state.measurements.shift();
+}
+
+function wrapMeasurement() {
+    const originalRect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+        const rect = originalRect.call(this);
+        if (state.recording) observeMeasurement(this, rect, originalRect);
+        return rect;
+    };
+}
+
+function wrapPatterns() {
+    const original = CanvasRenderingContext2D.prototype.createPattern;
+    CanvasRenderingContext2D.prototype.createPattern = function (image, ...args) {
+        const pattern = original.call(this, image, ...args);
+        if (pattern) patternImages.set(pattern, image);
+        return pattern;
+    };
+    wrap(CanvasRenderingContext2D.prototype, 'fillRect', (ctx, args) => {
+        const image = patternImages.get(ctx.fillStyle);
+        if (image) state.recording.image(ctx, [image, ...args], 'pattern');
+    });
 }
 
 export function installRecorder() {
     if (globalThis[INSTALLED]) return;
     globalThis[INSTALLED] = true;
     wrap(Range.prototype, 'setStart', observeRangeStart);
-    wrap(Element.prototype, 'getBoundingClientRect', observeMeasurement);
+    wrapMeasurement();
+    wrapPatterns();
     wrap(CanvasRenderingContext2D.prototype, 'fillText', (ctx, args) => {
         state.recording.text(ctx, args);
     });
@@ -236,6 +299,7 @@ export function startRecording() {
     state.recording = new Recording();
     state.textNode = null;
     state.measured = null;
+    state.measurements = [];
     return state.recording;
 }
 

@@ -3,8 +3,18 @@
 
 const SYMBOL_ASSET = /symbols\/[^/]+\/([a-z0-9]+)\/([a-z0-9]+)\.png$/;
 
+const COLORS = 'WUBRG';
+
+// Asset names list a hybrid's halves in WUBRG order ("wg"), but symbols are
+// written starting from the color the other one follows on the color wheel:
+// {G/W}, {R/W}.
 function hybrid(key) {
-    return `{${key.toUpperCase().split('').join('/')}}`;
+    const halves = key.toUpperCase().split('');
+    if (halves.length === 2 && halves.every(half => COLORS.includes(half))) {
+        const [first, second] = halves.map(half => COLORS.indexOf(half));
+        if ((second - first + 5) % 5 > 2) halves.reverse();
+    }
+    return `{${halves.join('/')}}`;
 }
 
 const FOLDERS = {

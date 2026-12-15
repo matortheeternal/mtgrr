@@ -47,6 +47,15 @@ function symbolItems(label) {
         .filter(item => item.text && item.source.path.some(entry => entry.startsWith('abbr.sym')));
 }
 
+// Saga chapter numbers are drawn as icons (SagaText/assets/chapters/II.png).
+const CHAPTER_ICON = /\/chapters\/([IVX]+)\.png$/;
+
+function chapterItems(label) {
+    return label.images
+        .filter(image => image.source !== null && CHAPTER_ICON.test(image.src))
+        .map(image => ({ source: label.sources[image.source], sub: 0, text: `${image.src.match(CHAPTER_ICON)[1]} ` }));
+}
+
 // Whitespace-only text nodes are not painted, so labels list them separately.
 // Spaces outside any block element are template formatting between blocks.
 function spaceItems(label) {
@@ -58,15 +67,47 @@ function collapseWhitespace(text) {
     return text.replace(/ {2,}/g, ' ').replace(/ *\n */g, '\n').trim();
 }
 
+// Regions of a module that hold different fields: rules and flavor text share
+// the Text module, and the hint bar has a left and a right side.
+const REGIONS = {
+    'rules-text': 'rules',
+    'flavor-text': 'flavor',
+    'pre-text': 'pre',
+    'flag-left': 'left',
+    'flag-right': 'right'
+};
+
+function regionOf(source) {
+    for (const entry of source.path) {
+        for (const className of entry.split('.').slice(1))
+            if (Object.hasOwn(REGIONS, className)) return REGIONS[className];
+    }
+    return null;
+}
+
+// "Text/rules", "adventure.Text/flavor", or "Name" for a module without regions.
+function regionKey(source) {
+    const region = regionOf(source);
+    return region ? `${moduleKey(source)}/${region}` : moduleKey(source);
+}
+
 export function moduleTexts(label) {
-    const items = [...glyphItems(label), ...symbolItems(label), ...spaceItems(label)]
+    return collectTexts(label, moduleKey);
+}
+
+export function regionTexts(label) {
+    return collectTexts(label, regionKey);
+}
+
+function collectTexts(label, keyOf) {
+    const items = [...glyphItems(label), ...symbolItems(label), ...chapterItems(label), ...spaceItems(label)]
         .filter(item => item.source.module)
         .filter(item => !item.space || blockKey(item.source))
         .sort((a, b) => compareOrder(a.source.order, b.source.order) || a.sub - b.sub);
     const texts = new Map();
     const lastBlock = new Map();
     for (const item of items) {
-        const key = moduleKey(item.source);
+        const key = keyOf(item.source);
         const block = blockKey(item.source);
         const separator = texts.has(key) && lastBlock.get(key) !== block ? '\n' : '';
         texts.set(key, (texts.get(key) ?? '') + separator + item.text);
