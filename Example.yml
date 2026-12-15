@@ -1,0 +1,24 @@
+front:
+  template: magic/M15/Walker
+  colorIndicator: []
+  faceSymbol: null
+  name: Akpo Furen
+  manaCost: GG
+  superType: Legendary Planeswalker
+  subType: Akpo
+  rulesText: |-
+    At the beginning of your end step, if you gained life this turn, draw a card.
+
+    -1: You gain 2 life.
+
+    -1: Add {G}{G}.
+  flavorText: ''
+  loyalty: '3'
+  rarity: mythic
+  illustrator: Rodrigo Clark
+  designer: ''
+  collectorNumber: MG01
+  setCode: UDG
+  language: EN
+  cardStamp: standard
+  artSize: standard
