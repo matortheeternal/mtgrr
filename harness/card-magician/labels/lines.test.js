@@ -52,3 +52,11 @@ describe('labelLines', () => {
         assert.deepEqual(labelLines(result).map(line => line.text), ['First', 'Second']);
     });
 });
+
+describe('script scope', () => {
+    test('marks cards in non-Latin scripts but not stray symbols', async () => {
+        const { anyNonLatin } = await import('../designs/script.js');
+        assert.equal(anyNonLatin({ rulesText: '抓一张牌' }), true);
+        assert.equal(anyNonLatin({ name: 'Savathûn, Æther µ Ω 👁 {G/W}' }), false);
+    });
+});

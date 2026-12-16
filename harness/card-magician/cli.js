@@ -30,6 +30,9 @@ const options = {
     split: { type: 'string' },
     splits: { type: 'string', default: path.join(import.meta.dirname, '../splits/egghub-v1.json') },
     'balance-layouts': { type: 'boolean', default: false },
+    // Keeps only designs whose converted card JSON matches this regular
+    // expression, to render more of what is rare (e.g. "û|\\{H/").
+    'text-pattern': { type: 'string' },
     // Renders even when Card Magician has uncommitted changes, which then
     // cannot be reproduced from the recorded commit.
     'allow-dirty': { type: 'boolean', default: false },
@@ -50,6 +53,11 @@ function layoutFilter(list) {
     if (!list) return () => true;
     const names = new Set(list.split(',').map(name => name.trim()));
     return layout => names.has(layout);
+}
+
+function textFilter(pattern) {
+    const expression = new RegExp(pattern, 'u');
+    return card => expression.test(JSON.stringify(card));
 }
 
 function log(message) {
@@ -113,7 +121,8 @@ async function main() {
         seed: values.seed,
         acceptLayout: layoutFilter(values.layouts),
         ...(split ? { split, splitOf: originSplitter(setSplits), leakKeys } : {}),
-        balanceLayouts: values['balance-layouts']
+        balanceLayouts: values['balance-layouts'],
+        ...(values['text-pattern'] ? { acceptCard: textFilter(values['text-pattern']) } : {})
     });
     log(`Scanned ${stats.scanned}, accepted ${stats.accepted}, sampled ${designs.length}`
         + (split ? `, ${stats.leaked} dropped as repeats of earlier splits` : ''));

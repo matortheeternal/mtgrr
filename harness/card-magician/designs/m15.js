@@ -11,6 +11,7 @@ import {
     splitPowerToughness, splitTypeLine
 } from './text.js';
 import { readFace } from './egghub.js';
+import { anyNonLatin } from './script.js';
 
 const RARITIES = {
     common: 'common',
@@ -496,6 +497,7 @@ export default class M15Converter {
         if (!Strategy) return { rejected: `unsupported-shape:${card.shape}` };
         try {
             const converted = new Strategy(this.faces, context).convert(card);
+            if (anyNonLatin(converted)) return { rejected: 'non-latin-script' };
             return { card: converted, layout: Strategy.layout, artSlots: Strategy.artSlots };
         } catch (error) {
             if (error instanceof Rejection) return { rejected: error.reason };

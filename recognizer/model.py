@@ -1,10 +1,9 @@
 """A CRNN line recognizer: a convolutional encoder down to one row of features
-per 4 pixels of width, a bidirectional LSTM, and per-frame token scores for
-CTC decoding."""
+per `stride` pixels of width, a bidirectional LSTM, and per-frame token scores
+for CTC decoding. A stride of 2 gives narrow repeated characters ("III",
+"//") the frames CTC needs to separate them."""
 import torch
 from torch import nn
-
-STRIDE = 4
 
 
 def block(channels_in, channels_out):
@@ -19,13 +18,16 @@ def block(channels_in, channels_out):
 
 
 class CRNN(nn.Module):
-    def __init__(self, classes, height=48, hidden=256):
+    def __init__(self, classes, height=48, hidden=256, stride=4):
         super().__init__()
+        if stride not in (2, 4):
+            raise ValueError('stride must be 2 or 4')
+        self.stride = stride
         self.encoder = nn.Sequential(
-            block(3, 64), nn.MaxPool2d(2),            # 24 x W/2
-            block(64, 128), nn.MaxPool2d(2),          # 12 x W/4
-            block(128, 256), nn.MaxPool2d((2, 1)),    # 6 x W/4
-            block(256, 256), nn.MaxPool2d((2, 1)),    # 3 x W/4
+            block(3, 64), nn.MaxPool2d(2),                                    # H/2 x W/2
+            block(64, 128), nn.MaxPool2d(2 if stride == 4 else (2, 1)),        # H/4 x W/stride
+            block(128, 256), nn.MaxPool2d((2, 1)),                            # H/8
+            block(256, 256), nn.MaxPool2d((2, 1)),                            # H/16
         )
         rows = height // 16
         self.collapse = nn.Sequential(
@@ -39,9 +41,8 @@ class CRNN(nn.Module):
         sequence, _ = self.sequence(features.transpose(1, 2))          # B x T x 2H
         return self.classify(sequence)                                 # B x T x classes
 
-    @staticmethod
-    def frames(widths):
-        return torch.div(widths, STRIDE, rounding_mode='floor')
+    def frames(self, widths):
+        return torch.div(widths, self.stride, rounding_mode='floor')
 
 
 def greedy_decode(logits, frames):

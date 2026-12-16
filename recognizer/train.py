@@ -32,10 +32,10 @@ def edit_distance(a, b):
     return previous[-1]
 
 
-def feasible(line, target):
+def feasible(line, target, stride):
     """CTC needs a frame per token, plus a blank between repeated tokens."""
     repeats = sum(1 for a, b in zip(target, target[1:]) if a == b)
-    return CRNN.frames(torch.tensor(line['width'])).item() >= len(target) + repeats
+    return line['width'] // stride >= len(target) + repeats
 
 
 def evaluate(model, dataset, device, batch_size=128):
@@ -46,7 +46,7 @@ def evaluate(model, dataset, device, batch_size=128):
     with torch.no_grad(), torch.autocast('cuda', dtype=torch.bfloat16):
         for images, widths, _, _, indices in loader:
             logits = model(images.to(device, non_blocking=True)).float()
-            for index, ids in zip(indices.tolist(), greedy_decode(logits, CRNN.frames(widths))):
+            for index, ids in zip(indices.tolist(), greedy_decode(logits, model.frames(widths))):
                 predictions[index] = ids
     tokens = edits = wrong = 0
     regions = defaultdict(Counter)
@@ -94,6 +94,7 @@ def main():
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--workers', type=int, default=5)
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--stride', type=int, default=2)
     args = parser.parse_args()
     torch.manual_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -102,14 +103,14 @@ def main():
     train_lines = read_lines(os.path.join(args.lines, 'train'))
     vocabulary = Vocabulary.from_lines(train_lines)
     train = LineCrops(os.path.join(args.lines, 'train'), vocabulary, train_lines)
-    keep = [i for i, (line, target) in enumerate(zip(train.lines, train.targets)) if feasible(line, target)]
+    keep = [i for i, (line, target) in enumerate(zip(train.lines, train.targets)) if feasible(line, target, args.stride)]
     dropped = len(train) - len(keep)
     train = LineCrops(train.directory, vocabulary, [train_lines[i] for i in keep])
     val = LineCrops(os.path.join(args.lines, 'val'), vocabulary)
     print(f'{len(train)} train lines ({dropped} too narrow for CTC dropped), {len(val)} val lines, '
           f'{len(vocabulary.tokens)} tokens', flush=True)
 
-    model = CRNN(len(vocabulary.tokens), height=train.height).to(device)
+    model = CRNN(len(vocabulary.tokens), height=train.height, stride=args.stride).to(device)
     print(f'{sum(p.numel() for p in model.parameters()) / 1e6:.1f}M parameters', flush=True)
     sampler = WidthBatches([line['width'] for line in train.lines], args.batch_size, True, args.seed)
     loader = DataLoader(train, batch_sampler=sampler, collate_fn=collate, num_workers=args.workers,
@@ -121,7 +122,10 @@ def main():
     config = {**vars(args), 'tokens': vocabulary.tokens, 'height': train.height, 'trainLines': len(train),
               'droppedLines': dropped}
     history = []
-    best = math.inf
+    # The checkpoint kept is the one with the fewest val images with primary
+    # reading errors (then fewest edits); total edits alone let a few
+    # unreadable lines decide.
+    best = (math.inf, math.inf)
     for epoch in range(1, args.epochs + 1):
         start = time.time()
         total = 0.0
@@ -130,7 +134,7 @@ def main():
             with torch.autocast('cuda', dtype=torch.bfloat16):
                 logits = model(images)
             log_probs = logits.float().log_softmax(-1).transpose(0, 1)    # T x B x C
-            loss = ctc(log_probs, targets, CRNN.frames(widths), lengths)
+            loss = ctc(log_probs, targets, model.frames(widths), lengths)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -145,12 +149,15 @@ def main():
                   **{k: v for k, v in metrics.items() if k != 'errors'}}
         history.append(record)
         print(f'epoch {epoch}: loss {record["loss"]:.4f}, {seconds:.0f}s; val {summary(metrics)}', flush=True)
-        if metrics['edits'] < best:
-            best = metrics['edits']
-            torch.save({'model': model.state_dict(), 'config': config, 'epoch': epoch}, os.path.join(args.out, 'best.pt'))
-            with open(os.path.join(args.out, 'val-errors.jsonl'), 'w') as file:
-                for error in metrics['errors']:
-                    file.write(json.dumps(error, ensure_ascii=False) + '\n')
+        checkpoint = {'model': model.state_dict(), 'config': config, 'epoch': epoch}
+        torch.save(checkpoint, os.path.join(args.out, 'last.pt'))
+        with open(os.path.join(args.out, f'val-errors-{epoch:02d}.jsonl'), 'w') as file:
+            for error in metrics['errors']:
+                file.write(json.dumps(error, ensure_ascii=False) + '\n')
+        score = (metrics['imagesWithPrimaryErrors'], metrics['edits'])
+        if score < best:
+            best = score
+            torch.save(checkpoint, os.path.join(args.out, 'best.pt'))
         with open(os.path.join(args.out, 'history.json'), 'w') as file:
             json.dump({'config': config, 'history': history}, file, indent=2, ensure_ascii=False)
 

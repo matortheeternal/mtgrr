@@ -62,10 +62,12 @@ export function balancedQuotas(available, count) {
  *   (train, then val, then test).
  * @param {boolean} [options.balanceLayouts] - Samples layouts evenly instead
  *   of in proportion to the source.
+ * @param {(card: object) => boolean} [options.acceptCard] - Keeps only
+ *   designs whose converted card passes (e.g. ones with rare characters).
  */
 export async function sampleDesigns({
     cards, converter, count, seed, acceptLayout = () => true,
-    split = null, splitOf = () => null, leakKeys = null, balanceLayouts = false
+    split = null, splitOf = () => null, leakKeys = null, balanceLayouts = false, acceptCard = () => true
 }) {
     const stats = {
         scanned: 0, accepted: 0, duplicates: 0, filtered: 0, otherSplit: 0, leaked: 0, rejected: {}
@@ -83,7 +85,7 @@ export async function sampleDesigns({
             increment(stats.rejected, result.rejected);
             continue;
         }
-        if (!acceptLayout(result.layout)) {
+        if (!acceptLayout(result.layout) || !acceptCard(result.card)) {
             stats.filtered++;
             continue;
         }
