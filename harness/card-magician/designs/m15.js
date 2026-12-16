@@ -30,6 +30,12 @@ const COLOR_LETTERS = /[WUBRG]/g;
 // EggHub writes loyalty abilities as "[+1]: ...". Card Magician's Walker
 // template reads "+1: ..." at the start of a line.
 const LOYALTY_ABILITY = /^\[([+−-]?)(\d+|X)\]:\s*/gm;
+// The Walker template's normal text box fits about four loyalty abilities.
+// Walkers with more, or with many paragraphs, use its tall text box; ones that
+// overflow even that are flagged when rendered.
+const TALL_WALKER_ABILITIES = 5;
+const TALL_WALKER_PARAGRAPHS = 6;
+const CONVERTED_LOYALTY_ABILITY = /^[+−]?(?:\d+|X): /;
 const SAGA_REMINDER = /^\(.*\blore counter\b.*\)$/i;
 const SACRIFICE_AFTER = /Sacrifice after ([IVX]+)\b/i;
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -135,13 +141,18 @@ class FaceConverter {
         const text = face.specialText.replace(LOYALTY_ABILITY, (match, sign, cost) => {
             return `${sign === '-' ? '−' : sign}${cost}: `;
         });
+        const paragraphs = text.split('\n').filter(line => line.trim());
+        const abilities = paragraphs.filter(line => CONVERTED_LOYALTY_ABILITY.test(line)).length;
         return {
             template: 'magic/M15/Walker',
             ...this.coloredFields(face, text),
             // Planeswalkers have no flavor text, and Card Magician's Walker
             // template does not draw it (e2d70490).
             flavorText: null,
-            loyalty: face.loyalty
+            loyalty: face.loyalty,
+            otherFrameOptions: {
+                tall: abilities >= TALL_WALKER_ABILITIES || paragraphs.length >= TALL_WALKER_PARAGRAPHS
+            }
         };
     }
 

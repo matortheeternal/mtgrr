@@ -69,6 +69,18 @@ describe('walker', () => {
         });
         assert.equal(walker.flavorText, null);
     });
+
+    test('uses the tall text box for five abilities or six paragraphs', () => {
+        const walker = text => front({
+            shape: 'planeswalker', card_name: 'Ajani', cost: '{2}{W}', type: 'Planeswalker — Ajani',
+            loyalty: '4', special_text: text
+        }).otherFrameOptions.tall;
+        const abilities = count => Array.from({ length: count }, (_, i) => `[+${i}]: Gain ${i} life.`);
+        assert.equal(walker(abilities(4).join('\n')), false);
+        assert.equal(walker(['Vigilance', ...abilities(4)].join('\n')), false);
+        assert.equal(walker(abilities(5).join('\n')), true);
+        assert.equal(walker(['Vigilance', 'Lifelink', 'Reach', ...abilities(3)].join('\n')), true);
+    });
 });
 
 describe('saga', () => {

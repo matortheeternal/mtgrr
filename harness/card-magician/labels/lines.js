@@ -14,7 +14,9 @@ import { regionKey } from './visibleText.js';
 // bar (it repeats the other face) and the notched P/T of the other face.
 const SKIPPED = /^(?:[a-z]+\.)?(?:Footer|Flag|PT:renderNotchPT|FaceSymbol)/;
 const FONT_SIZE = /([\d.]+)px/;
-const ZERO_WIDTH = /^[\u200b-\u200d\u2060\ufeff]+$/u;
+// Characters that are painted but leave no mark: zero-width spaces and
+// joiners, and emoji variation selectors.
+const INVISIBLE = /[\u200b-\u200d\u2060\ufeff\ufe0e\ufe0f]/gu;
 
 // Vertical extent of a line crop, in font sizes from the baseline.
 export const LINE_TOP = 1.0;
@@ -38,10 +40,10 @@ function glyphItems(label) {
         if (!source?.module) return [];
         const region = regionKey(source);
         if (SKIPPED.test(region)) return [];
-        // Zero-width characters are painted but leave no mark.
-        if (ZERO_WIDTH.test(glyph.text)) return [];
+        const text = glyph.text.replace(INVISIBLE, '');
+        if (!text) return [];
         return [{
-            region, text: glyph.text, space: !glyph.text.trim(),
+            region, text, space: !text.trim(),
             x: glyph.x, right: glyph.x + glyph.advance, baseline: glyph.y,
             size: fontSize(glyph.font), font: fontFamily(glyph.font), matrix: glyph.matrix
         }];

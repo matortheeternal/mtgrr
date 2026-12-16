@@ -53,6 +53,12 @@ describe('labelLines', () => {
     });
 });
 
+test('drops characters that leave no mark', () => {
+    const result = label(['Sun ']);
+    result.glyphs.push({ ...result.glyphs[0], text: '☉\ufe0f', x: 50.4 }, { ...result.glyphs[0], text: '\u200d', x: 56.4, advance: 0 });
+    assert.equal(labelLines(result)[0].text, 'Sun ☉');
+});
+
 describe('script scope', () => {
     test('marks cards in non-Latin scripts but not stray symbols', async () => {
         const { anyNonLatin } = await import('../designs/script.js');
