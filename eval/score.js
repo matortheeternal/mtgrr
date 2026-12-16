@@ -1,0 +1,160 @@
+// Scores predicted card fields against a dataset split's answer keys.
+//
+// An image counts as an error when any primary field differs from its key
+// after typography folding (CM draws straight quotes curly, and so on). Text
+// keeps its line structure: a paragraph break in the wrong place is an error.
+// Flavor text is scored but reported separately; CM's own reminder text
+// (answer-key autoText) is not scored.
+
+export const PRIMARY_FIELDS = [
+    'layout', 'template', 'name', 'manaCost', 'typeLine', 'rulesText',
+    'power', 'toughness', 'loyalty', 'colorIndicator', 'rarity'
+];
+const PART_FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'power', 'toughness', 'loyalty'];
+const SHARED_FIELDS = ['fuseText', 'roomText'];
+const TEXT_FIELDS = new Set(['name', 'typeLine', 'rulesText', 'flavorText', 'fuseText', 'roomText']);
+
+const TYPOGRAPHY = [
+    [/[“”„‟″]/g, '"'],
+    [/[‘’‚′]/g, "'"],
+    [/[—–−]/g, '-'],
+    [/…/g, '...'],
+    [/[​-‍⁠﻿]/g, ''],
+    [/[^\S\n]+/g, ' ']
+];
+
+/** The form two values are compared in. Null, '' and whitespace are all "no value". */
+export function normalize(value) {
+    if (value === null || value === undefined) return '';
+    if (Array.isArray(value)) return value.join(',');
+    const text = TYPOGRAPHY.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement),
+        String(value).normalize('NFC'));
+    return text.split('\n').map(line => line.trim()).filter(Boolean).join('\n');
+}
+
+/** Character edit distance, for the error rate of near misses. */
+export function editDistance(a, b) {
+    const left = [...a];
+    const right = [...b];
+    let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= left.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= right.length; j++) {
+            current[j] = Math.min(previous[j] + 1, current[j - 1] + 1,
+                previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1));
+        }
+        previous = current;
+    }
+    return previous[right.length];
+}
+
+// Every scored field of a key or prediction, flattened: "rulesText",
+// "adventure.name", "shared.roomText", "flavorText".
+function flatten(record) {
+    const fields = record?.fields ?? {};
+    const flat = {};
+    for (const field of PRIMARY_FIELDS) {
+        flat[field] = field === 'layout' || field === 'template' ? record?.[field] : fields[field];
+    }
+    flat.flavorText = fields.flavorText;
+    for (const [part, partFields] of Object.entries(record?.parts ?? {})) {
+        for (const field of PART_FIELDS) flat[`${part}.${field}`] = partFields[field];
+        flat[`${part}.flavorText`] = partFields.flavorText;
+    }
+    for (const field of SHARED_FIELDS) {
+        if (record?.shared && field in record.shared) flat[`shared.${field}`] = record.shared[field];
+    }
+    return flat;
+}
+
+function isPrimary(field) {
+    return !field.endsWith('flavorText');
+}
+
+function baseField(field) {
+    return field.split('.').at(-1);
+}
+
+/** Compares one prediction with its key; returns the fields that differ. */
+export function compareImage(key, prediction) {
+    const expected = flatten(key);
+    const predicted = flatten(prediction);
+    const fields = new Set([...Object.keys(expected), ...Object.keys(predicted)]);
+    const results = [];
+    for (const field of fields) {
+        const want = normalize(expected[field]);
+        const got = normalize(predicted[field]);
+        const result = { field, primary: isPrimary(field), correct: want === got };
+        if (TEXT_FIELDS.has(baseField(field))) {
+            result.characters = [...want].length;
+            result.edits = result.correct ? 0 : editDistance(want, got);
+        }
+        if (!result.correct) Object.assign(result, { expected: want, predicted: got });
+        results.push(result);
+    }
+    return results;
+}
+
+// Reading diagnostic: the text box's content (rules then flavor text, for the
+// face and each part) with line structure ignored. It separates reading
+// errors from assembly errors (paragraphs, the rules/flavor split).
+function textBox(record) {
+    const boxes = [record?.fields, ...Object.values(record?.parts ?? {})];
+    return boxes.flatMap(fields => [fields?.rulesText, fields?.flavorText])
+        .map(normalize).filter(Boolean).join(' ').replace(/\s+/g, ' ');
+}
+
+export function compareReading(key, prediction) {
+    const want = textBox(key);
+    const got = textBox(prediction);
+    return { characters: [...want].length, edits: want === got ? 0 : editDistance(want, got) };
+}
+
+function tally(table, key) {
+    return table[key] ??= { images: 0, errors: 0 };
+}
+
+/**
+ * @param {object[]} indexRows - The split's index lines ({image, key, ...}).
+ * @param {Map<string, object>} predictions - Predictions by index image path.
+ */
+export function score(indexRows, predictions) {
+    const report = {
+        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0,
+        reading: { errors: 0, characters: 0, edits: 0 },
+        fields: {}, layouts: {}, failures: []
+    };
+    for (const row of indexRows) {
+        const prediction = predictions.get(row.image);
+        report.images++;
+        if (!prediction) report.missing++;
+        const results = compareImage(row.key, prediction);
+        const wrong = results.filter(result => result.primary && !result.correct);
+        for (const result of results) {
+            const field = report.fields[baseField(result.field)] ??= { scored: 0, errors: 0, characters: 0, edits: 0 };
+            field.scored++;
+            if (!result.correct) field.errors++;
+            field.characters += result.characters ?? 0;
+            field.edits += result.edits ?? 0;
+        }
+        if (results.some(result => !result.primary && !result.correct)) report.flavorErrors++;
+        const reading = compareReading(row.key, prediction);
+        report.reading.characters += reading.characters;
+        report.reading.edits += reading.edits;
+        if (reading.edits) report.reading.errors++;
+        const layout = tally(report.layouts, row.key.layout);
+        layout.images++;
+        if (wrong.length) {
+            report.imageErrors++;
+            layout.errors++;
+            report.failures.push({ image: row.image, layout: row.key.layout, fields: wrong });
+        }
+    }
+    report.errorsPer100 = report.images ? Math.round(report.imageErrors / report.images * 10000) / 100 : null;
+    report.reading.characterErrorRate = report.reading.characters ? report.reading.edits / report.reading.characters : 0;
+    for (const field of Object.values(report.fields)) {
+        if (field.characters) field.characterErrorRate = field.edits / field.characters;
+        else { delete field.characters; delete field.edits; }
+    }
+    return report;
+}

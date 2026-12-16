@@ -9,7 +9,7 @@
   },
   "scripts": {
     "harness:cm": "node harness/card-magician/cli.js",
-    "test": "node --test \"harness/**/*.test.js\""
+    "test": "node --test \"harness/**/*.test.js\" \"eval/**/*.test.js\""
   },
   "dependencies": {
     "yaml": "^2.8.1"
