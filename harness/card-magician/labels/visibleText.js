@@ -86,7 +86,7 @@ function regionOf(source) {
 }
 
 // "Text/rules", "adventure.Text/flavor", or "Name" for a module without regions.
-function regionKey(source) {
+export function regionKey(source) {
     const region = regionOf(source);
     return region ? `${moduleKey(source)}/${region}` : moduleKey(source);
 }
