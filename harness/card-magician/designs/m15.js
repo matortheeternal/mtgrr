@@ -138,6 +138,9 @@ class FaceConverter {
         return {
             template: 'magic/M15/Walker',
             ...this.coloredFields(face, text),
+            // Planeswalkers have no flavor text, and Card Magician's Walker
+            // template does not draw it (e2d70490).
+            flavorText: null,
             loyalty: face.loyalty
         };
     }

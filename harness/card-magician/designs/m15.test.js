@@ -61,6 +61,14 @@ describe('walker', () => {
         assert.equal(walker.rulesText, 'Static ability.\n+1: Gain 1 life.\n0: Draw.\n−3: Exile it.\n−X: Pay X.');
         assert.equal(walker.loyalty, '4');
     });
+
+    test('drops flavor text, which the Walker template does not draw', () => {
+        const walker = front({
+            shape: 'planeswalker', card_name: 'Ajani', cost: '{2}{W}', type: 'Planeswalker — Ajani',
+            loyalty: '4', special_text: '[+1]: Gain 1 life.', flavor_text: 'Pride.'
+        });
+        assert.equal(walker.flavorText, null);
+    });
 });
 
 describe('saga', () => {
