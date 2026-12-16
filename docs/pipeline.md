@@ -42,6 +42,43 @@ pipeline more than anything else.
    it with the pixels, to find (and choose between) wrong readings. Expected to
    provide the last order of magnitude.
 
+## Line detection
+
+Stage 2 is a line detector (`detector/`), not fixed regions: auto-fit and
+layout move lines too much for fixed positions to be exact.
+
+- **Model.** A small U-Net (5.4M parameters) over the whole card at native
+  size. At half resolution it predicts each line's core (its x-height band,
+  or the middle of a mana cost's symbols, so neighbouring lines never touch),
+  and on core pixels the distance to the baseline and the font size, both in
+  em, and a region class: name, cost, type, rules, flavor, pre, pt, loyalty
+  and loyaltyCost.
+- **Lines from maps.** Each connected core blob is one line. Its baseline and
+  font size are medians over the blob, its region is a vote, and its crop
+  follows the recognizer's crop geometry. With perfect maps this recovers
+  every labelled line of v2 val exactly.
+- **Text masks.** Art can contain text: map names, or a scan of another card.
+  A line is dropped when its core lies outside every place where training
+  labels of the same template ever had text (`detector/masks.py`). The
+  template comes from the labels until the template classifier exists.
+- **Rotated text** (split, aftermath and room halves) is left to the template
+  stage, which will turn those halves upright first.
+
+First results on `cm-m15-v2` val (2,119 images), read by crnn-2:
+
+| | primary errors per 100 |
+|---|---|
+| crnn-2 on labelled crops (oracle) | 0.57 |
+| det-1 → crnn-2 | 2.36 |
+| det-1 + text masks → crnn-2 | 1.93 |
+
+Detection is 15.7 ms per image. Of the remaining end-to-end errors, most are
+planeswalker loyalty costs, which the labels joined to their ability's line
+only when the baselines happened to match (fixed in the labels; det-2), and
+misreads of detector crops that the recognizer reads correctly from labelled
+crops, because it is sensitive to framing (to be fixed by training it on
+jittered crops).
+
 ## Measurement
 
 - **Scorer first.** Image-level exact match on the primary fields, with errors
