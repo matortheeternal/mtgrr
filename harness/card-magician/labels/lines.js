@@ -34,6 +34,15 @@ function sameMatrix(a, b) {
     return a.every((value, index) => Math.abs(value - b[index]) < 1e-6);
 }
 
+// A planeswalker's loyalty-cost badge ("+1 :") is a box of its own beside its
+// ability. Its baseline can match a line of the ability's text or fall between
+// two, so it is always a line of its own.
+const LOYALTY_COST = 'div.walker-ability-cost';
+
+function partOf(source) {
+    return source.path.includes(LOYALTY_COST) ? 'loyaltyCost' : null;
+}
+
 function glyphItems(label) {
     return label.glyphs.flatMap(glyph => {
         const source = label.sources[glyph.source];
@@ -43,7 +52,7 @@ function glyphItems(label) {
         const text = glyph.text.replace(INVISIBLE, '');
         if (!text) return [];
         return [{
-            region, text, space: !text.trim(),
+            region, part: partOf(source), text, space: !text.trim(),
             x: glyph.x, right: glyph.x + glyph.advance, baseline: glyph.y,
             size: fontSize(glyph.font), font: fontFamily(glyph.font), matrix: glyph.matrix
         }];
@@ -58,7 +67,7 @@ function symbolItems(label) {
         const region = regionKey(source);
         if (!text || SKIPPED.test(region) || image.args.length < 4) return [];
         const [x, y, width, height] = image.args.slice(-4);
-        return [{ region, text, symbol: true, x, right: x + width, top: y, bottom: y + height, matrix: image.matrix }];
+        return [{ region, part: partOf(source), text, symbol: true, x, right: x + width, top: y, bottom: y + height, matrix: image.matrix }];
     });
 }
 
@@ -66,10 +75,10 @@ function symbolItems(label) {
 function baselineLines(glyphs) {
     const lines = [];
     for (const glyph of glyphs) {
-        const line = lines.find(candidate => candidate.region === glyph.region
+        const line = lines.find(candidate => candidate.region === glyph.region && candidate.part === glyph.part
             && Math.abs(candidate.baseline - glyph.baseline) < 0.5 && sameMatrix(candidate.matrix, glyph.matrix));
         if (line) line.items.push(glyph);
-        else lines.push({ region: glyph.region, baseline: glyph.baseline, matrix: glyph.matrix, items: [glyph] });
+        else lines.push({ region: glyph.region, part: glyph.part, baseline: glyph.baseline, matrix: glyph.matrix, items: [glyph] });
     }
     return lines;
 }
@@ -79,7 +88,7 @@ function attachSymbol(lines, symbol) {
     const middle = (symbol.top + symbol.bottom) / 2;
     let best = null;
     for (const line of lines) {
-        if (line.region !== symbol.region || !sameMatrix(line.matrix, symbol.matrix)) continue;
+        if (line.region !== symbol.region || line.part !== symbol.part || !sameMatrix(line.matrix, symbol.matrix)) continue;
         const size = Math.max(...line.items.filter(item => !item.symbol).map(item => item.size));
         const top = line.baseline - LINE_TOP * size;
         const bottom = line.baseline + LINE_BOTTOM * size;
@@ -95,11 +104,11 @@ function attachSymbol(lines, symbol) {
 function symbolLines(symbols) {
     const lines = [];
     for (const symbol of symbols) {
-        const line = lines.find(candidate => candidate.region === symbol.region
+        const line = lines.find(candidate => candidate.region === symbol.region && candidate.part === symbol.part
             && Math.abs(candidate.top - symbol.top) < (symbol.bottom - symbol.top) / 2
             && sameMatrix(candidate.matrix, symbol.matrix));
         if (line) line.items.push(symbol);
-        else lines.push({ region: symbol.region, top: symbol.top, matrix: symbol.matrix, items: [symbol] });
+        else lines.push({ region: symbol.region, part: symbol.part, top: symbol.top, matrix: symbol.matrix, items: [symbol] });
     }
     return lines;
 }
@@ -121,8 +130,7 @@ function transcribe(items, size) {
     return { text, visible };
 }
 
-// Text on one baseline can belong to separate boxes: a planeswalker's
-// loyalty-cost badge shares a baseline with its ability. Rules text is not
+// Text on one baseline can belong to separate boxes. Rules text is not
 // justified, so a gap of more than an em starts a new line.
 const SEGMENT_GAP = 1.0;
 
@@ -163,7 +171,7 @@ function finish(line) {
     }
     const fonts = [...new Set(glyphs.map(item => item.font))];
     return {
-        region: line.region, text,
+        region: line.region, ...(line.part && { part: line.part }), text,
         box: [left, top, right, bottom].map(value => Math.round(value * 1000) / 1000),
         matrix: line.matrix, fontSize: size, fonts,
         symbols: visible.filter(item => item.symbol).length

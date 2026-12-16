@@ -46,6 +46,16 @@ describe('labelLines', () => {
         assert.deepEqual(labelLines(result).map(line => line.text), ['+1:', 'Draw.']);
     });
 
+    test('keeps a loyalty-cost badge apart from the ability text on its baseline', () => {
+        const result = label(['Draw.']);
+        result.sources.push({ ...RULES, path: ['auto-fit-text.text', 'div.rules-text', 'div.walker-ability',
+            'div.walker-ability-cost', 'div.walker-ability-plus.cost'] });
+        result.glyphs.push(...label(['+1'], { size: 12 }).glyphs.map(glyph => ({ ...glyph, x: glyph.x - 14, source: 2 })));
+        const lines = labelLines(result);
+        assert.deepEqual(lines.map(line => [line.text, line.part, line.fontSize]),
+            [['+1', 'loyaltyCost', 12], ['Draw.', undefined, 10]]);
+    });
+
     test('keeps lines on different baselines apart', () => {
         const result = label(['First']);
         result.glyphs.push(...label(['Second'], { baseline: 115 }).glyphs);
