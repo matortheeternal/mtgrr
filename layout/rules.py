@@ -1,0 +1,122 @@
+"""Layout facts read from a card's lines alone, without another network.
+
+The detector already finds every line with its region, so much of a card's
+layout shows in where its lines sit:
+
+- A face symbol pushes the name right (Card Magician: x=64 without one, 120
+  with one, on a 750 px wide card).
+- A color indicator pushes the type line right (x=64 without, 102 with).
+- The type line's height tells most templates apart: about 628 on normal and
+  adventure cards, 556 or 624 on planeswalkers (tall or normal text box), 834
+  on saga creatures, 925 on sagas and class cards, and 740 to 896 on tokens,
+  whose names are centered.
+- Planeswalker names sit higher (baseline 77 against 94), which finds
+  the ones with no loyalty to read, such as some back faces.
+- Some regions only appear on some templates: loyalty on planeswalkers,
+  chapter numbers on sagas, a second name in the text box on adventures, and
+  level labels ("LEVEL", "1-3") squeezed against the left edge on level-up cards.
+
+Positions are in the detector's pixels (cards scaled to 750 px wide). Split,
+aftermath and room cards have rotated text, which the detector does not read;
+they must be recognized from the image before it runs.
+"""
+WIDTH = 750
+
+# Card Magician's template names, the neutral list the output uses.
+TEMPLATES = {
+    'main': 'magic/M15/Main', 'leveler': 'magic/M15/Main', 'token': 'magic/M15/Token',
+    'walker': 'magic/M15/Walker', 'saga': 'magic/M15/Saga', 'sagaCreature': 'magic/M15/SagaCreature',
+    'class': 'magic/M15/Class', 'adventure': 'magic/M15/Adventure',
+}
+
+FACE_SYMBOL_NAME_LEFT = (100, 140)  # names start at 64, or 120 after a face symbol;
+                                   # MSE centers planeswalker names that have no cost
+INDICATOR_TYPE_LEFT = 83        # type lines start at 64, or 102 after a color indicator
+CENTERED = 12                   # a token's name is centered on the card
+WALKER_NAME_BASELINE = 85       # planeswalker names sit higher (77, or 79 in MSE; others 93 to 95)
+TOKEN_TYPE_BASELINE = 680       # token type lines sit below a normal card's (628)
+TOKEN_NAME_LEFT = 90            # ... and their names never start at the margin (108 or more)
+LOW_TYPE_BASELINE = 880         # sagas and class cards have their type line at the bottom
+TALL_WALKER_TYPE_BASELINE = 590  # a tall planeswalker text box starts higher
+LEVEL_LABEL_RIGHT = 110         # level-up labels ("LEVEL") sit left of the text margin (x=64)
+LEVEL_LABEL_LEFT = 60
+
+
+def first(lines):
+    return min(lines, key=lambda line: line['baseline']) if lines else None
+
+
+def family(regions, name, kind):
+    """The card's template family: main, leveler, token, walker, saga,
+    sagaCreature, class or adventure."""
+    if regions.get('loyalty') or regions.get('loyaltyCost') or (name and name['baseline'] < WALKER_NAME_BASELINE):
+        return 'walker'
+    if regions.get('chapter'):
+        return 'sagaCreature' if regions.get('pt') else 'saga'
+    if kind and len(regions.get('name', [])) > 1 and any(
+            line['baseline'] > kind['baseline'] for line in regions['name']):
+        return 'adventure'
+    if name and kind and kind['baseline'] > TOKEN_TYPE_BASELINE and name['left'] > TOKEN_NAME_LEFT and \
+            abs((name['left'] + name['right']) / 2 - WIDTH / 2) < CENTERED:
+        return 'token'
+    if kind and kind['baseline'] > LOW_TYPE_BASELINE:
+        return 'class' if regions.get('pre') else 'saga'
+    if sum(line['right'] < LEVEL_LABEL_RIGHT and line['left'] < LEVEL_LABEL_LEFT
+           for line in regions.get('rules', [])) >= 2:
+        return 'leveler'
+    return 'main'
+
+
+def facts(lines):
+    """Layout facts from a card's lines (dicts with region names and geometry
+    in the detector's pixels)."""
+    regions = {}
+    for line in lines:
+        regions.setdefault(line['region'], []).append(line)
+    name, kind = first(regions.get('name', [])), first(regions.get('type', []))
+    result = {'family': family(regions, name, kind)}
+    result['template'] = TEMPLATES[result['family']]
+    low, high = FACE_SYMBOL_NAME_LEFT
+    result['faceSymbol'] = bool(name and result['family'] != 'token' and low < name['left'] < high)
+    result['colorIndicator'] = bool(kind and kind['left'] > INDICATOR_TYPE_LEFT)
+    if result['family'] == 'walker':
+        result['tall'] = bool(kind and kind['baseline'] < TALL_WALKER_TYPE_BASELINE)
+    return result
+
+
+# The answer-key layout of each family, when no face symbol makes it a
+# double-faced card's.
+FAMILY_LAYOUTS = {
+    'main': 'main', 'leveler': 'leveler', 'token': 'token', 'walker': 'walker', 'saga': 'saga',
+    'sagaCreature': 'saga', 'class': 'class', 'adventure': 'adventure',
+}
+ROTATED_TEMPLATES = {'split': 'magic/M15/Split', 'aftermath': 'magic/M15/Aftermath', 'room': 'magic/M15/Room'}
+# The renderer's own template for a family, where it differs from Card
+# Magician's: text masks and assembly settings are kept by it.
+SOURCE_TEMPLATES = {
+    'mse': {'walker': 'mse/m15-mainframe-planeswalker', 'saga': 'mse/m15-saga', 'sagaCreature': 'mse/m15-saga',
+            None: 'mse/m15-altered'},
+    'card-conjurer': {None: 'cc/m15Regular'},
+}
+FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal'}
+COLORS = 'WUBRG'
+
+
+def card_facts(line_facts, visual):
+    """A card's layout, template, rarity and color indicator, from the facts its
+    lines give (facts()) and what the visual model saw (visual/predict.py):
+    {renderer, layout ('normal' or a rotated layout), rarity, indicator (a
+    yes/no per WUBRG color), face}."""
+    rotated = visual['layout'] != 'normal'
+    if rotated:
+        layout, template = visual['layout'], ROTATED_TEMPLATES[visual['layout']]
+    else:
+        template = line_facts['template']
+        layout = FACE_LAYOUTS.get(visual.get('face'), FAMILY_LAYOUTS[line_facts['family']])
+    colors = [color for color, shown in zip(COLORS, visual.get('indicator') or []) if shown]
+    renderer_templates = SOURCE_TEMPLATES.get(visual['renderer'], {})
+    source = renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
+    return {'renderer': visual['renderer'], 'layout': layout, 'template': template,
+            'sourceTemplate': template if rotated else source,
+            'faceSymbol': visual.get('face') if visual.get('face') not in (None, 'none') else None,
+            'rarity': visual.get('rarity'), 'colorIndicator': colors or None}
