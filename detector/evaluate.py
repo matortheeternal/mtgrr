@@ -27,7 +27,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from data import REGIONS, SECONDARY, load_image, read_split
+from data import REGIONS, SECONDARY, load_image, read_split, rescale
 from detect import crop_line, detect
 import masks as text_masks
 from model import load
@@ -43,7 +43,6 @@ def load_module(name, file):
     return module
 
 
-recognizer_data = load_module('recognizer_data', 'data.py')
 recognizer_model = load_module('recognizer_model', 'model.py')
 recognizer_crops = load_module('recognizer_crops', 'crops.py')
 
@@ -117,6 +116,7 @@ def main():
     parser.add_argument('--out', required=True)
     parser.add_argument('--limit', type=int)
     parser.add_argument('--masks', help='text masks (masks.py) to drop lines outside')
+    parser.add_argument('--lines-out', help="write each image's found lines and their text (JSON lines), for assembly")
     args = parser.parse_args()
     device = torch.device('cuda')
 
@@ -131,24 +131,30 @@ def main():
     oracle_errors, e2e_errors, detection_errors = set(), set(), set()
     failures = []
     detect_seconds = 0.0
+    lines_out = open(args.lines_out, 'w') if args.lines_out else None
     for start in range(0, len(items), 8):
         batch = items[start:start + 8]
         loaded = [load_image(os.path.join(args.dataset, path)) for path, _ in batch]
-        images = torch.stack([image for image, _ in loaded]).to(device).contiguous(memory_format=torch.channels_last)
+        images = torch.stack([image for image, _, _ in loaded]).to(device).contiguous(memory_format=torch.channels_last)
         torch.cuda.synchronize()
         began = time.time()
-        found_all = detect(detector, images, [size for _, size in loaded])
+        found_all = detect(detector, images, [size for _, size, _ in loaded])
         torch.cuda.synchronize()
         detect_seconds += time.time() - began
-        for (path, truth), found in zip(batch, found_all):
+        for (path, truth), found, (_, _, scale) in zip(batch, found_all, loaded):
             if masks is not None:
                 found = text_masks.keep(found, masks.get(templates[path]))
+            found = [rescale(f, 1 / scale) for f in found]  # back to the file's pixels
             with Image.open(os.path.join(args.dataset, path)) as image:
                 image = image.convert('RGB')
                 found_crops = [recognizer_crops.cut(image, crop_line(f)) for f in found]
                 truth_crops = [recognizer_crops.cut(image, t['label']) for t in truth]
             texts = reader.read(found_crops + truth_crops)
             found_texts, oracle_texts = texts[:len(found)], texts[len(found):]
+            if lines_out:
+                kept = [{key: f[key] for key in ('baseline', 'left', 'right', 'em', 'region')} | {'text': text}
+                        for f, text in zip(found, found_texts)]
+                lines_out.write(json.dumps({'image': path, 'lines': kept}, ensure_ascii=False) + '\n')
             pairs = dict(match(truth, found))
             matched_found = set(pairs.values())
             counts['truthLines'] += len(truth)
@@ -193,6 +199,8 @@ def main():
         if (start // 8) % 50 == 0:
             print(f'{start + len(batch)}/{len(items)} images', flush=True)
 
+    if lines_out:
+        lines_out.close()
     images = counts['images']
     report = {
         'detector': args.detector, 'recognizer': args.recognizer, 'masks': args.masks, 'split': args.split, **counts,
@@ -202,6 +210,18 @@ def main():
         'geometryEm': {key: percentiles(values) for key, values in geometry.items()},
         'detectMsPerImage': round(1000 * detect_seconds / images, 1),
     }
+    # A mixed dataset's images sit under runs/<source>/: the same counts by source.
+    sources = {}
+    for path, _ in items:
+        source = path.split('/')[1] if path.startswith('runs/') else None
+        sources.setdefault(source, []).append(path)
+    if len(sources) > 1:
+        report['bySource'] = {source: {
+            'images': len(paths),
+            'imagesWithDetectionErrors': sum(path in detection_errors for path in paths),
+            'oraclePer100': round(100 * sum(path in oracle_errors for path in paths) / len(paths), 2),
+            'endToEndPer100': round(100 * sum(path in e2e_errors for path in paths) / len(paths), 2),
+        } for source, paths in sorted(sources.items())}
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, 'w') as file:
         json.dump(report, file, indent=2)

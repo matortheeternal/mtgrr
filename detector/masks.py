@@ -14,7 +14,7 @@ import os
 
 import numpy as np
 
-from data import core_rows, image_line, is_rotated
+from data import core_rows, image_line, image_scale, is_rotated, rescale
 
 CELL = 8
 GROW = 2
@@ -50,7 +50,7 @@ def build(dataset, height=1046, width=750):
             if is_rotated(label):
                 continue
             mask = masks.setdefault(label['template'], np.zeros((rows, cols), bool))
-            y0, y1, x0, x1 = core_cells(image_line(label))
+            y0, y1, x0, x1 = core_cells(rescale(image_line(label), image_scale(os.path.join(dataset, label['image']))))
             mask[y0:y1, x0:x1] = True
     for template, mask in masks.items():
         grown = np.zeros((rows + 2 * GROW, cols + 2 * GROW), bool)

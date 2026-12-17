@@ -63,7 +63,7 @@ def lines_from_maps(core, offset, size, region, names):
         name = names[int(votes.argmax())]
         lines.append({
             'baseline': baseline, 'left': float(cols.min() * STRIDE), 'right': float((cols.max() + 1) * STRIDE),
-            'em': em, 'region': name, 'symbols': name == 'cost', 'pixels': int(len(rows)),
+            'em': em, 'region': name, 'symbols': name in ('cost', 'chapter'), 'pixels': int(len(rows)),
         })
     lines.sort(key=lambda line: (line['baseline'], line['left']))
     return lines

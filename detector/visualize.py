@@ -13,14 +13,37 @@ import os
 import torch
 from PIL import Image, ImageDraw, ImageFont
 
-from data import load_image
+from data import load_image, rescale
 from detect import crop_line, detect
 from evaluate import Reader, recognizer_crops
 import masks as text_masks
 from model import load
 
+# A font with the dashes and symbols card text uses, if the system has one.
+FONT = '/usr/share/fonts/TTF/DejaVuSans.ttf'
+
 COLORS = {'name': '#d81b60', 'cost': '#8e24aa', 'type': '#3949ab', 'rules': '#00897b', 'flavor': '#f4511e',
-          'pre': '#6d4c41', 'pt': '#c0ca33', 'loyalty': '#fb8c00'}
+          'pre': '#6d4c41', 'pt': '#9e9d24', 'loyalty': '#fb8c00', 'loyaltyCost': '#1e88e5'}
+
+
+def font(size=15):
+    return ImageFont.truetype(FONT, size) if os.path.exists(FONT) else ImageFont.load_default(size=size)
+
+
+def draw(image, lines, texts):
+    """The card with each line's crop box and baseline, and beside it the
+    text read from each line at the line's height."""
+    panel = Image.new('RGB', (image.width * 2, image.height), 'white')
+    panel.paste(image, (0, 0))
+    canvas = ImageDraw.Draw(panel)
+    small = font()
+    for line, text in zip(lines, texts):
+        color = COLORS.get(line['region'], '#000000')
+        left, top, right, bottom = crop_line(line)['box']
+        canvas.rectangle([left, top, right, bottom], outline=color, width=1)
+        canvas.line([line['left'], line['baseline'], line['right'], line['baseline']], fill=color, width=1)
+        canvas.text((image.width + 8, line['baseline'] - 12), f'{line["region"]}: {text}', fill=color, font=small)
+    return panel
 
 
 def main():
@@ -40,25 +63,17 @@ def main():
         for split in ('train', 'val', 'test'):
             templates |= text_masks.templates(args.dataset, split)
     reader = Reader(args.recognizer, device)
-    font = ImageFont.load_default(size=15)
     os.makedirs(args.out, exist_ok=True)
     for path in args.images:
-        tensor, size = load_image(path)
+        tensor, size, scale = load_image(path)
         lines = detect(detector, tensor[None].to(device).contiguous(memory_format=torch.channels_last), [size])[0]
         if masks is not None:
             lines = text_masks.keep(lines, masks.get(templates[os.path.relpath(path, args.dataset)]))
+        lines = [rescale(line, 1 / scale) for line in lines]  # back to the file's pixels
         with Image.open(path) as image:
             image = image.convert('RGB')
         texts = reader.read([recognizer_crops.cut(image, crop_line(line)) for line in lines])
-        panel = Image.new('RGB', (image.width * 2, image.height), 'white')
-        panel.paste(image, (0, 0))
-        draw = ImageDraw.Draw(panel)
-        for line, text in zip(lines, texts):
-            color = COLORS[line['region']]
-            left, top, right, bottom = crop_line(line)['box']
-            draw.rectangle([left, top, right, bottom], outline=color, width=1)
-            draw.line([line['left'], line['baseline'], line['right'], line['baseline']], fill=color, width=1)
-            draw.text((image.width + 8, line['baseline'] - 12), f'{line["region"]}: {text}', fill=color, font=font)
+        panel = draw(image, lines, texts)
         panel.save(os.path.join(args.out, os.path.splitext(os.path.basename(path))[0] + '.png'))
         print(path, len(lines), 'lines')
 

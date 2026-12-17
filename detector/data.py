@@ -11,6 +11,10 @@ The detector predicts, at half resolution:
 
 Lines are in image pixels: `baseline` (y), `left` and `right` (x), `em` (font
 size, or a mana cost's symbol height) and `region` (an index into REGIONS).
+
+Every card is scaled to WIDTH px wide before detection, as an import does:
+Card Conjurer exports at 2010 px, MSE by default at 375 px. Labels stay in
+the file's own pixels, so recognizer crops can be cut at full resolution.
 """
 import json
 import os
@@ -23,6 +27,7 @@ from torch.utils.data import Dataset
 
 STRIDE = 2
 MULTIPLE = 32
+WIDTH = 750
 # Crop extent around the baseline in em, as recognizer crops are cut (lines.js).
 LINE_TOP, LINE_BOTTOM = 1.0, 0.35
 # Core band in em above the baseline (about the x-height); for a mana cost, the
@@ -30,8 +35,10 @@ LINE_TOP, LINE_BOTTOM = 1.0, 0.35
 CORE_TOP, CORE_BOTTOM = 0.45, 0.05
 SYMBOL_CORE = 0.25
 
-REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'loyaltyCost']
-SECONDARY = {'flavor', 'pre'}
+REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'loyaltyCost', 'chapter']
+# Flavor text is not a primary field. Reminder text ('pre') is: a card can set
+# its own (answer-key preText), and a misread standard one reads as a custom one.
+SECONDARY = {'flavor'}
 
 
 def region_class(region, part=None):
@@ -48,10 +55,14 @@ def region_class(region, part=None):
         return 'pt'
     if key == 'Loyalty':
         return 'loyalty'
+    if key.endswith('/chapter'):  # a saga chapter's number badge
+        return 'chapter'
     if key.endswith('/flavor'):
         return 'flavor'
     if key.endswith('/pre'):
         return 'pre'
+    if key.endswith('/post'):  # a saga creature's text below its type line
+        return 'rules'
     if key.endswith('/rules'):
         return 'rules'
     raise ValueError(f'unknown region {region}')
@@ -127,14 +138,46 @@ def read_split(dataset, split):
     return {image: lines[image] for image in images if image not in rotated}
 
 
+def rescale(line, scale):
+    """A line with its geometry scaled, between a file's pixels and the detector's."""
+    return {**line, **{key: line[key] * scale for key in ('baseline', 'left', 'right', 'em')}}
+
+
+_scales = {}
+
+
+def image_scale(path):
+    """The scale from an image file's pixels to the detector's (WIDTH wide)."""
+    if path not in _scales:
+        with Image.open(path) as image:
+            _scales[path] = WIDTH / image.width
+    return _scales[path]
+
+
 def load_image(path):
-    """RGB in [-0.5, 0.5], padded to a multiple of 32, and the original size."""
+    """RGB in [-0.5, 0.5] scaled to WIDTH px wide and padded to a multiple of
+    32, its size, and the scale from the file's pixels."""
     with Image.open(path) as image:
-        pixels = np.asarray(image.convert('RGB'), dtype=np.float32) / 255 - 0.5
+        return card_tensor(image.convert('RGB'))
+
+
+def scaled_card(image):
+    """An RGB image scaled to WIDTH px wide, and the scale from its pixels."""
+    scale = WIDTH / image.width
+    if image.width != WIDTH:
+        image = image.resize((WIDTH, round(image.height * scale)), Image.Resampling.BICUBIC)
+    return image, scale
+
+
+def card_tensor(image, scaled=None):
+    """load_image() for an open RGB image (and, if done already, its
+    scaled_card())."""
+    image, scale = scaled or scaled_card(image)
+    pixels = np.asarray(image, dtype=np.float32) / 255 - 0.5
     height, width = pixels.shape[:2]
     padded = np.zeros((-(-height // MULTIPLE) * MULTIPLE, -(-width // MULTIPLE) * MULTIPLE, 3), np.float32)
     padded[:height, :width] = pixels
-    return torch.from_numpy(padded).permute(2, 0, 1), (height, width)
+    return torch.from_numpy(padded).permute(2, 0, 1), (height, width), scale
 
 
 class Cards(Dataset):
@@ -147,6 +190,8 @@ class Cards(Dataset):
 
     def __getitem__(self, index):
         image_path, lines = self.items[index]
-        image, _ = load_image(os.path.join(self.dataset, image_path))
+        image, _, scale = load_image(os.path.join(self.dataset, image_path))
+        if scale != 1:
+            lines = [rescale(line, scale) for line in lines]
         maps = targets(lines, image.shape[1], image.shape[2])
         return (image, *(torch.from_numpy(m) for m in maps))

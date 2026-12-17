@@ -1,25 +1,37 @@
 """Trains the line recognizer on ground-truth line crops and measures it on
-val after every epoch.
+val after every epoch. Framed train crops (crops.py --framed) are cut with
+jittered frames, so the recognizer reads lines framed as a detector frames
+them.
 
     .venv/bin/python recognizer/train.py --lines data/lines/cm-m15-v1 --out data/recognizer/crnn-1
+
+A stopped run continues from its last epoch with the same arguments plus
+--resume (append to its log: >> <out>/train.log).
 """
 import argparse
 import json
 import math
 import os
 import time
+import warnings
 from collections import Counter, defaultdict
 
-import torch
+# Batches change width all the time, which leaves PyTorch's default allocator
+# holding about 2 GiB it can't reuse (10.1 GiB reserved for an 8.0 GiB peak on
+# mixed-v1); expandable segments hold 8.4 GiB, leaving room for the desktop,
+# which shares the GPU. Must be set before CUDA starts.
+os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
+
+import torch  # noqa: E402
 from torch import nn
 from torch.utils.data import DataLoader
 
 from data import LineCrops, Vocabulary, WidthBatches, collate, read_lines
 from model import CRNN, greedy_decode
 
-# Text regions whose errors are not primary-field errors: flavor text, and
-# reminder text Card Magician writes itself.
-SECONDARY = ('/flavor', '/pre')
+# Text regions whose errors are not primary-field errors: flavor text. (Reminder
+# text is primary: a misread standard reminder reads as a card's own preText.)
+SECONDARY = ('/flavor',)
 
 
 def edit_distance(a, b):
@@ -78,6 +90,56 @@ def evaluate(model, dataset, device, batch_size=128):
     }
 
 
+# Settings a resumed run must share with the checkpoint it continues.
+RUN_SETTINGS = ('lines', 'epochs', 'batch_size', 'lr', 'seed', 'stride', 'tokens', 'height', 'trainLines', 'jitter')
+
+
+def save(checkpoint, path):
+    """Writes a checkpoint whole or not at all, so a run stopped while saving
+    can still resume from the previous one."""
+    torch.save(checkpoint, path + '.part')
+    os.replace(path + '.part', path)
+
+
+def resume(args, config, model, optimizer, schedule, sampler, steps_per_epoch):
+    """Restores a run from <out>/last.pt. A checkpoint with training state
+    continues exactly, apart from the random crop jitter. One with weights
+    only (saved before training state was) gets a fresh optimizer: the
+    learning rate schedule and batch order are replayed exactly, and the
+    rate is warmed up again over --resume-warmup steps while the optimizer
+    relearns its gradient statistics.
+    Returns the next epoch, the best score so far, the history and the resumes."""
+    checkpoint = torch.load(os.path.join(args.out, 'last.pt'), map_location='cpu', weights_only=False)
+    changed = [name for name in RUN_SETTINGS if checkpoint['config'].get(name) != config.get(name)]
+    if changed:
+        raise SystemExit(f'cannot resume: {", ".join(changed)} differ from the checkpoint')
+    model.load_state_dict(checkpoint['model'])
+    epoch = checkpoint['epoch']
+    state = checkpoint.get('training')
+    if state:
+        optimizer.load_state_dict(state['optimizer'])
+        schedule.load_state_dict(state['schedule'])
+        sampler.restore(epoch, state['sampler'])
+        torch.set_rng_state(state['rng'])
+        torch.cuda.set_rng_state(state['cudaRng'])
+        resumes = state['resumes'] + [{'afterEpoch': epoch, 'exact': True}]
+        return epoch + 1, tuple(state['best']), state['history'], resumes
+    with open(os.path.join(args.out, 'history.json')) as file:
+        saved = json.load(file)
+    history = [record for record in saved['history'] if record['epoch'] <= epoch]
+    best = min(((record['imagesWithPrimaryErrors'], record['edits']) for record in history),
+               default=(math.inf, math.inf))
+    with warnings.catch_warnings():
+        # Stepping the schedule without optimizer steps is the point here.
+        warnings.simplefilter('ignore')
+        for _ in range(epoch * steps_per_epoch):
+            schedule.step()
+    for _ in range(epoch):
+        sampler.batches()
+    resumes = saved.get('resumes', []) + [{'afterEpoch': epoch, 'exact': False, 'warmupSteps': args.resume_warmup}]
+    return epoch + 1, best, history, resumes
+
+
 def summary(metrics):
     return (f"lines {metrics['wrongLines']}/{metrics['lines']} wrong, token error rate "
             f"{metrics['tokenErrorRate'] * 100:.4f}%, images with primary reading errors "
@@ -95,6 +157,9 @@ def main():
     parser.add_argument('--workers', type=int, default=5)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--stride', type=int, default=2)
+    parser.add_argument('--resume', action='store_true', help='continue the run in --out from its last epoch')
+    parser.add_argument('--resume-warmup', type=int, default=1000,
+                        help='steps to warm the learning rate up over when resuming from weights only')
     args = parser.parse_args()
     torch.manual_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -105,7 +170,7 @@ def main():
     train = LineCrops(os.path.join(args.lines, 'train'), vocabulary, train_lines)
     keep = [i for i, (line, target) in enumerate(zip(train.lines, train.targets)) if feasible(line, target, args.stride)]
     dropped = len(train) - len(keep)
-    train = LineCrops(train.directory, vocabulary, [train_lines[i] for i in keep])
+    train = LineCrops(train.directory, vocabulary, [train_lines[i] for i in keep], jitter=train.framed)
     val = LineCrops(os.path.join(args.lines, 'val'), vocabulary)
     print(f'{len(train)} train lines ({dropped} too narrow for CTC dropped), {len(val)} val lines, '
           f'{len(vocabulary.tokens)} tokens', flush=True)
@@ -120,16 +185,25 @@ def main():
                                                    pct_start=0.1)
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
     config = {**vars(args), 'tokens': vocabulary.tokens, 'height': train.height, 'trainLines': len(train),
-              'droppedLines': dropped}
+              'droppedLines': dropped, 'jitter': train.jitter}
     history = []
     # The checkpoint kept is the one with the fewest val images with primary
     # reading errors (then fewest edits); total edits alone let a few
     # unreadable lines decide.
     best = (math.inf, math.inf)
-    for epoch in range(1, args.epochs + 1):
+    first, resumes, warmup = 1, [], 0
+    if args.resume:
+        first, best, history, resumes = resume(args, config, model, optimizer, schedule, sampler, len(loader))
+        warmup = resumes[-1].get('warmupSteps', 0)
+        print(f'resuming at epoch {first} ({"exactly" if resumes[-1]["exact"] else f"warming up over {warmup} steps"})',
+              flush=True)
+    for epoch in range(first, args.epochs + 1):
         start = time.time()
         total = 0.0
         for step, (images, widths, targets, lengths, _) in enumerate(loader, 1):
+            if epoch == first and step <= warmup:
+                for group, rate in zip(optimizer.param_groups, schedule.get_last_lr()):
+                    group['lr'] = rate * step / warmup
             images = images.to(device, non_blocking=True)
             with torch.autocast('cuda', dtype=torch.bfloat16):
                 logits = model(images)
@@ -150,16 +224,21 @@ def main():
         history.append(record)
         print(f'epoch {epoch}: loss {record["loss"]:.4f}, {seconds:.0f}s; val {summary(metrics)}', flush=True)
         checkpoint = {'model': model.state_dict(), 'config': config, 'epoch': epoch}
-        torch.save(checkpoint, os.path.join(args.out, 'last.pt'))
         with open(os.path.join(args.out, f'val-errors-{epoch:02d}.jsonl'), 'w') as file:
             for error in metrics['errors']:
                 file.write(json.dumps(error, ensure_ascii=False) + '\n')
         score = (metrics['imagesWithPrimaryErrors'], metrics['edits'])
         if score < best:
             best = score
-            torch.save(checkpoint, os.path.join(args.out, 'best.pt'))
+            save(checkpoint, os.path.join(args.out, 'best.pt'))
         with open(os.path.join(args.out, 'history.json'), 'w') as file:
-            json.dump({'config': config, 'history': history}, file, indent=2, ensure_ascii=False)
+            json.dump({'config': config, 'history': history, 'resumes': resumes}, file, indent=2, ensure_ascii=False)
+        # Saved last: a run stopped before this resumes from the previous epoch.
+        save({**checkpoint, 'training': {
+            'optimizer': optimizer.state_dict(), 'schedule': schedule.state_dict(),
+            'sampler': sampler.state(epoch), 'rng': torch.get_rng_state(), 'cudaRng': torch.cuda.get_rng_state(),
+            'best': list(best), 'history': history, 'resumes': resumes
+        }}, os.path.join(args.out, 'last.pt'))
 
 
 if __name__ == '__main__':
