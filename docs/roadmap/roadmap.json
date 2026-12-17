@@ -1,0 +1,325 @@
+{
+  "schema": "mtgrr/roadmap@1",
+  "updated": "2026-12-16",
+  "destination": {
+    "title": "Custom cards back to data",
+    "text": "Turn images of custom Magic cards back into structured data, so designers can move their sets between card-making tools.",
+    "finish": "Designers export cards from one tool and import them into another, with nothing to retype.",
+    "targets": [
+      {
+        "label": "Cards with errors",
+        "goal": "< 1%",
+        "best": "0.71%",
+        "note": "2,119 held-out Card Magician cards; template, rarity and color indicator not yet detected"
+      },
+      {
+        "label": "Time per card",
+        "goal": "< 1 s",
+        "best": "31 ms",
+        "note": "on a GPU; 1.2 s on a CPU"
+      },
+      {
+        "label": "Download size",
+        "goal": "≈10 MB",
+        "best": "≈11 MB",
+        "note": "estimate for compressed models"
+      }
+    ]
+  },
+  "statuses": {
+    "done": "Done",
+    "active": "In progress",
+    "next": "Up next",
+    "later": "Later"
+  },
+  "legs": [
+    {
+      "title": "Foundation",
+      "when": "Dec 15",
+      "stops": [
+        {
+          "title": "Fresh start",
+          "status": "done",
+          "date": "2026-12-15",
+          "track": "Planning",
+          "summary": "Reviewed the two earlier prototypes and set the targets: under 1 error per 100 cards and under 1 second per card, with accuracy first.",
+          "facts": [
+            "best prototype: 88% of rules text exactly right",
+            "other prototype: ≈4 s per card"
+          ],
+          "refs": [
+            "docs/poc-review.md"
+          ]
+        },
+        {
+          "title": "Training cards from Card Magician",
+          "status": "done",
+          "date": "2026-12-15",
+          "track": "Renderers",
+          "summary": "Real community designs from EggHub are rendered in Card Magician, recording exactly where every letter and symbol lands. That gives labelled training images at any volume.",
+          "facts": [
+            "≈202k designs to draw from",
+            "369 set symbols"
+          ],
+          "refs": [
+            "harness/card-magician/"
+          ]
+        },
+        {
+          "title": "Checked answer keys",
+          "status": "done",
+          "date": "2026-12-15",
+          "track": "Data",
+          "summary": "Every rendered card comes with an answer key for its fields, checked against the text that was actually drawn.",
+          "facts": [
+            "0 mismatches in a 400-card sample"
+          ]
+        },
+        {
+          "title": "Held-out cards",
+          "status": "done",
+          "date": "2026-12-15",
+          "track": "Data",
+          "summary": "Sets are divided once into training, validation and test groups. Art and set symbols are divided too, so test cards share nothing with training.",
+          "facts": [
+            "704 / 76 / 88 sets",
+            "22,565 training cards in the first dataset"
+          ],
+          "refs": [
+            "harness/splits/egghub-v1.json"
+          ]
+        },
+        {
+          "title": "Scorer and baseline",
+          "status": "done",
+          "date": "2026-12-15",
+          "track": "Measurement",
+          "summary": "A card counts as wrong if any field is wrong. The best prototype, scored this way, is the baseline to beat.",
+          "facts": [
+            "prototype: 98.5 wrong per 100 cards",
+            "it read lines but never assembled whole cards"
+          ],
+          "refs": [
+            "docs/pipeline.md",
+            "eval/"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "First models",
+      "when": "Dec 15–16",
+      "stops": [
+        {
+          "title": "Line reader",
+          "status": "done",
+          "date": "2026-12-15",
+          "track": "Models",
+          "summary": "A neural network that reads one line of text at a time. Mana and other symbols are part of its alphabet, so rules text and costs share one reader.",
+          "facts": [
+            "0.52 per 100 cards misread, given perfect lines",
+            "CRNN, 6.0M parameters"
+          ],
+          "refs": [
+            "recognizer/"
+          ]
+        },
+        {
+          "title": "Line detector",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Models",
+          "summary": "A second network finds every line of text, its size and which field it belongs to. Anything outside the template's text areas, such as lettering in the art, is ignored.",
+          "facts": [
+            "18.5 ms per card",
+            "U-Net, 5.4M parameters"
+          ],
+          "refs": [
+            "detector/"
+          ]
+        },
+        {
+          "title": "Training cards from MSE",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Renderers",
+          "summary": "The same designs rendered in Magic Set Editor, which we patched to record every letter it draws. Covers normal cards, planeswalkers and sagas.",
+          "facts": [
+            "0.53 s per card"
+          ],
+          "refs": [
+            "harness/mse/"
+          ]
+        },
+        {
+          "title": "Sturdier line reader",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Models",
+          "summary": "Retrained the reader on lines framed as loosely as the detector frames them, not just on perfect crops.",
+          "facts": [
+            "0.37 per 100 cards misread, given perfect lines (was 0.52)",
+            "with the detector: 0.76 per 100"
+          ],
+          "refs": [
+            "recognizer/"
+          ]
+        },
+        {
+          "title": "Training cards from Card Conjurer",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Renderers",
+          "summary": "Card Conjurer runs in an offline browser while every word and symbol it draws is recorded. A rendering shortcut made it 8× faster with identical output.",
+          "facts": [
+            "0.15 s per card, drawn on the GPU"
+          ],
+          "refs": [
+            "harness/card-conjurer/"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "From lines to cards",
+      "when": "Now",
+      "stops": [
+        {
+          "title": "Import speed",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Measurement",
+          "summary": "Timed real imports of 5 to 300 cards, from images to read lines. Already far inside the target on a GPU, and the two slowest steps aren't optimized yet.",
+          "facts": [
+            "≈31 ms per card on a GPU",
+            "1.2 s per card on a CPU"
+          ]
+        },
+        {
+          "title": "Scores across renderers",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Measurement",
+          "summary": "Models trained only on Card Magician cards read them well but don't carry over to other tools. Each renderer needs its own training cards.",
+          "facts": [
+            "Card Magician: 0.76 per 100 cards misread",
+            "MSE: 69 per 100",
+            "Card Conjurer: 38 per 100"
+          ]
+        },
+        {
+          "title": "Assembly",
+          "status": "done",
+          "track": "Pipeline",
+          "summary": "Turns the lines read from a card into its fields. It works from layout alone: extra spacing marks a new paragraph, and position places planeswalker costs, adventures and saga chapters, so no per-template rules were needed.",
+          "facts": [
+            "given perfect lines: 0.14 wrong per 100 cards",
+            "whole pipeline: 0.71 per 100 (was 1.79)",
+            "still to add: level-up cards, a mana cost merged into a long name"
+          ],
+          "refs": [
+            "assembly/"
+          ],
+          "date": "2026-12-16"
+        },
+        {
+          "title": "Consistent labels",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Data",
+          "summary": "Training labels now follow the same rules for all three tools, so their scores compare fairly. Labels record exactly what is printed, and saga chapter numbers are labelled too.",
+          "facts": [
+            "MSE: narrow spaces after commas now count",
+            "Card Conjurer: text hidden under the set symbol left out",
+            "scoring accepts straight or curly quotes"
+          ]
+        },
+        {
+          "title": "Mixed training set",
+          "status": "done",
+          "track": "Data",
+          "summary": "About 10,000 cards each from MSE and Card Conjurer joined the Card Magician set, including the smaller image size MSE exports by default.",
+          "facts": [
+            "≈49,000 training cards from three tools",
+            "Card Conjurer: 6× faster to make, drawn on the GPU"
+          ],
+          "date": "2026-12-16"
+        },
+        {
+          "title": "Models for all three tools",
+          "status": "done",
+          "track": "Models",
+          "summary": "Retrained the detector and line reader once on cards from all three tools. Both now work on all three, and the detector finds saga chapter numbers. Further tuning waits until there are more templates to train on.",
+          "facts": [
+            "Card Magician: 0.61 per 100 cards misread",
+            "MSE: 1.7 per 100 (3.0 at the small size)",
+            "Card Conjurer: 2.7 per 100, mostly long names run into the mana cost"
+          ],
+          "date": "2026-12-16"
+        },
+        {
+          "title": "Template classifier",
+          "status": "active",
+          "track": "Models",
+          "summary": "Recognizes the card's template and layout, such as normal, planeswalker or saga, so the right text areas and assembly rules apply. Most of it can be read from where the lines sit; a small image model covers what can't, such as rarity and split cards.",
+          "facts": [
+            "from line positions alone: 1 miss in 4,076 held-out cards",
+            "still to come: rarity, color indicator colors, face symbol type, split and room cards"
+          ],
+          "refs": [
+            "layout/"
+          ]
+        },
+        {
+          "title": "Line-level verifier",
+          "status": "later",
+          "track": "Pipeline",
+          "summary": "Redraws each line as read, in the card's own font, and compares it with the image to catch misreads.",
+          "facts": [
+            "aimed at the last stretch to the error target"
+          ]
+        },
+        {
+          "title": "Final test",
+          "status": "later",
+          "track": "Measurement",
+          "summary": "Run the whole pipeline once on the held-out Card Magician test cards and compare with the targets.",
+          "facts": [
+            "goal: under 1% of cards with errors",
+            "goal: under 1 s per card"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Beyond the best case",
+      "when": "Later",
+      "stops": [
+        {
+          "title": "More tools",
+          "status": "later",
+          "track": "Renderers",
+          "summary": "Add cards from Cardsmith and MTG.Design.",
+          "facts": []
+        },
+        {
+          "title": "Smaller and faster",
+          "status": "later",
+          "track": "Ship",
+          "summary": "Shrink the final models to the download budget while keeping accuracy. GPU imports are already well under 0.1 s per card; CPU-only imports need work.",
+          "facts": [
+            "download budget ≈10 MB",
+            "CPU today: 1.2 s per card"
+          ]
+        },
+        {
+          "title": "Import for designers",
+          "status": "later",
+          "track": "Ship",
+          "summary": "The tool designers use, with options such as tidying spacing and punctuation, and a way to review cards it is unsure of.",
+          "facts": []
+        }
+      ]
+    }
+  ]
+}
