@@ -190,6 +190,9 @@ class Recording {
             alpha: round(ctx.globalAlpha),
             composite: ctx.globalCompositeOperation,
             filter: ctx.filter === 'none' ? undefined : ctx.filter,
+            // An inline SVG is painted from a blob; its viewBox tells which
+            // symbol it is (labels/symbols.js INLINE_SYMBOLS).
+            svg: element?.tagName?.toLowerCase() === 'svg' ? element.getAttribute('viewBox') ?? undefined : undefined,
             source: this.sourceIndex(element)
         });
     }

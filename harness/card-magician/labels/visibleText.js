@@ -1,7 +1,7 @@
 // Rebuilds the text a viewer sees in each card module from a render label:
 // painted glyphs and inline symbols, in document order, with a line break
 // between block elements (paragraphs, quotes, citations).
-import { symbolFromAsset } from './symbols.js';
+import { symbolFromImage } from './symbols.js';
 
 const BLOCK_TAGS = new Set(['p', 'q', 'cite', 'li']);
 
@@ -43,7 +43,7 @@ function glyphItems(label) {
 function symbolItems(label) {
     return label.images
         .filter(image => image.source !== null)
-        .map(image => ({ source: label.sources[image.source], sub: 0, text: symbolFromAsset(image.src) }))
+        .map(image => ({ source: label.sources[image.source], sub: 0, text: symbolFromImage(image) }))
         .filter(item => item.text && item.source.path.some(entry => entry.startsWith('abbr.sym')));
 }
 

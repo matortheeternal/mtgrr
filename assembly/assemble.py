@@ -8,8 +8,12 @@ template (from the template classifier, once it exists).
 - Paragraphs: a wrapped line sits about 0.95-0.97 em below the one before it;
   a new paragraph starts at least 1.27 em below (measured on cm-m15-v2 val).
   The break is set between the two, at 1.15 em.
-- Lines on the same baseline (a class level's cost and "Level 2", a leveler's
-  boxes) are read left to right as one line, with a space where there is a gap.
+- Lines on the same baseline (a class level's cost and "Level 2") are read
+  left to right as one line, with a space where there is a gap.
+- A leveler's bands each have a LEVEL label with its range ("1-3") in an
+  arrow at the left, their text in the middle and a P/T box at the right.
+  Each band is read as "LEVEL 1-3", its P/T and its text, as answer keys write
+  it; the lines above the first band are the card's own text.
 - A wrap is a space, except at hyphens, opening parentheses and some dashes.
 - A second name starts a part where the template has one (an adventure's
   page), and that part takes the lines below its name and left of the main
@@ -50,6 +54,15 @@ APOSTROPHES = [(re.compile(r"’'|'’"), '’'), (re.compile(r"(?<=[A-Za-z]) �
 STACKED_BADGES = {'mse': 0.5}
 STACKED_BADGES_DEFAULT = 0.09
 CHAPTERS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+# A leveler's LEVEL labels end left of LEVEL_LABEL_RIGHT, and its band P/T
+# boxes start right of LEVEL_PT_LEFT (detector pixels, cards 750 wide; Card
+# Magician's labels end at 111, or 156 in a wider margin, band text starts at
+# 166 or 210 and P/T boxes at 595 to 612). A range ends at most a label
+# height right of its label.
+LEVEL_LABEL_RIGHT = 225
+LEVEL_PT_LEFT = 560
+LEVEL_RANGE_EM = 3  # a range sits within this many label heights below its LEVEL
+LEVEL_BAND_EM = 7   # a band is about this many label heights tall
 
 # The part a template's second name starts.
 SUBPARTS = {'magic/M15/Adventure': 'adventure'}
@@ -228,6 +241,46 @@ def saga_text(rules, badges, template=None):
     return '\n'.join(lines + rest)
 
 
+def level_bands(lines):
+    """A leveler's bands as (label lines, band lines), and the lines above
+    them, or None when the card has no LEVEL labels."""
+    markers = by_position(line for line in lines if line['region'] == 'rules'
+                          and line['right'] < LEVEL_LABEL_RIGHT and line['text'].strip().upper() == 'LEVEL')
+    if not markers:
+        return None
+    labels = []
+    for index, marker in enumerate(markers):
+        end = markers[index + 1]['baseline'] if index + 1 < len(markers) else float('inf')
+        ranges = [line for line in lines if line['region'] == 'rules' and line is not marker
+                  and line['right'] <= marker['right'] + marker['em'] and marker['baseline'] < line['baseline'] < end
+                  and line['baseline'] - marker['baseline'] < LEVEL_RANGE_EM * marker['em']]
+        labels.append((marker, by_position(ranges)))
+    centers = [(marker['baseline'] + (ranges[-1]['baseline'] if ranges else marker['baseline'])) / 2
+               for marker, ranges in labels]
+    gaps = sorted(b - a for a, b in zip(centers, centers[1:]))
+    half = gaps[len(gaps) // 2] / 2 if gaps else LEVEL_BAND_EM * markers[0]['em'] / 2
+    taken = {id(marker) for marker, _ in labels} | {id(line) for _, ranges in labels for line in ranges}
+    above, bands = [], [[] for _ in labels]
+    for line in lines:
+        if id(line) in taken or line['region'] not in ('rules', 'pt'):
+            continue
+        if line['baseline'] < centers[0] - half:
+            above.append(line)
+        else:
+            bands[min(range(len(centers)), key=lambda index: abs(centers[index] - line['baseline']))].append(line)
+    return list(zip(labels, bands)), above
+
+
+def leveler_text(bands, above):
+    texts = [join(group) for group in paragraphs([line for line in above if line['region'] == 'rules'])]
+    for (marker, ranges), band in bands:
+        texts.append('LEVEL ' + ''.join(line['text'].strip() for line in ranges))
+        pt = [line for line in band if line['left'] > LEVEL_PT_LEFT]
+        texts.append(''.join(line['text'].strip() for line in by_position(pt)))
+        texts.extend(join(group) for group in paragraphs([line for line in band if line['left'] <= LEVEL_PT_LEFT]))
+    return '\n'.join(text for text in texts if text)
+
+
 def text_of(lines, template):
     rules = [line for line in lines if line['region'] == 'rules']
     costs = [line for line in lines if line['region'] == 'loyaltyCost']
@@ -258,10 +311,17 @@ def fields_of(lines, template, with_stats=True):
         joiner = '' if region == 'cost' else ' '
         fields[field] = joiner.join(line['text'] for line in sorted(found, key=lambda line: (line['baseline'], line['left']))) or None
     split_name_cost(fields)
-    fields['rulesText'] = text_of(lines, template) or None
+    levels = level_bands(lines)
+    if levels:
+        fields['rulesText'] = leveler_text(*levels) or None
+        banded = {id(line) for _, band in levels[0] for line in band}
+        stats = [line for line in lines if id(line) not in banded]
+    else:
+        fields['rulesText'] = text_of(lines, template) or None
+        stats = lines
     fields['flavorText'] = flavor_of(lines)
     if with_stats:
-        pt = ' '.join(line['text'] for line in by_position(line for line in lines if line['region'] == 'pt'))
+        pt = ' '.join(line['text'] for line in by_position(line for line in stats if line['region'] == 'pt'))
         power, _, toughness = pt.partition('/')
         fields['power'], fields['toughness'] = power.strip() or None, toughness.strip() or None
         fields['loyalty'] = ' '.join(line['text'] for line in lines if line['region'] == 'loyalty') or None

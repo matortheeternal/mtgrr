@@ -80,8 +80,9 @@ function lastChapter(chapters) {
 // Levelers: EggHub has "[level 1-3] abilities [4/4]", with the base P/T
 // ending the text before the first level. Card Magician's Main template reads
 // "LEVEL 1-3", then "4/4", then the abilities.
-const LEVEL_MARKER = /\[level (\d+(?:-\d+|\+))\]/gi;
-const SINGLE_LEVEL_MARKER = /\[level \d+\]/i;
+// Designers' spacing varies ("[level 3-14 ]", "[Level 1 - 4]").
+const LEVEL_MARKER = /\[\s*level\s+(\d+\s*(?:-\s*\d+|\+))\s*\]/gi;
+const SINGLE_LEVEL_MARKER = /\[\s*level\s+\d+\s*\]/i;
 const TRAILING_PT = /\s*\[([^\[\]\/]+\/[^\[\]\/]+)\]\s*$/;
 
 // "6+ | ..." is Card Magician's syntax for Station abilities, so a die-roll
@@ -272,7 +273,7 @@ class FaceConverter {
             const pt = content.match(TRAILING_PT);
             if (!pt) throw new Rejection('leveler-level-pt');
             const abilities = content.replace(TRAILING_PT, '').trim();
-            parts.push(`LEVEL ${marker[1]}`, pt[1].trim(), ...(abilities ? [abilities] : []));
+            parts.push(`LEVEL ${marker[1].replace(/\s+/g, '')}`, pt[1].trim(), ...(abilities ? [abilities] : []));
         });
         return { rulesText: parts.join('\n'), pt: basePT };
     }

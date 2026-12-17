@@ -1,7 +1,7 @@
 """Unit tests for rules.py:  .venv/bin/python -m unittest discover layout"""
 import unittest
 
-from rules import card_facts
+from rules import card_facts, facts
 
 SEEN = {'renderer': 'card-magician', 'layout': 'normal', 'rarity': 'rare', 'indicator': [0] * 5, 'face': 'none'}
 
@@ -24,6 +24,16 @@ class CardFacts(unittest.TestCase):
     def test_indicator_colors_in_wubrg_order(self):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'indicator': [1, 0, 0, 0, 1]})
         self.assertEqual(found['colorIndicator'], ['W', 'G'])
+
+
+class Facts(unittest.TestCase):
+    def test_level_labels_make_a_leveler(self):
+        lines = [{'region': 'name', 'text': 'Champion', 'baseline': 94, 'left': 64, 'right': 300, 'em': 30},
+                 {'region': 'type', 'text': 'Creature', 'baseline': 628, 'left': 64, 'right': 300, 'em': 30},
+                 {'region': 'rules', 'text': 'Haste', 'baseline': 681, 'left': 66, 'right': 122, 'em': 22},
+                 {'region': 'rules', 'text': 'LEVEL', 'baseline': 790, 'left': 71, 'right': 111, 'em': 15}]
+        self.assertEqual(facts(lines)['family'], 'leveler')
+        self.assertEqual(facts(lines[:3])['family'], 'main')
 
 
 if __name__ == '__main__':

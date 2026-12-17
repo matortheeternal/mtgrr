@@ -1,5 +1,5 @@
 {
-  "cardMagicianCommit": "7cae2f1a155de101155743cd5c500518f9a3fd59",
+  "cardMagicianCommit": "bef7d3650c20eda0252431e936feae98ac8e8f07",
   "templates": {
     "magic/Classic/Main": {
       "fieldValues": {},
@@ -2653,22 +2653,6 @@
             },
             {
               "id": "brawl"
-            },
-            {
-              "id": "disabled"
-            }
-          ]
-        },
-        {
-          "id": "vehicleStyle",
-          "type": "select",
-          "choices": [
-            {
-              "id": "auto",
-              "computed": true
-            },
-            {
-              "id": "standard"
             },
             {
               "id": "disabled"

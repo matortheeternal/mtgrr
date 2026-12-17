@@ -37,3 +37,14 @@ export function symbolFromAsset(src) {
     const [, folder, key] = match;
     return FOLDERS[folder]?.(key) ?? `{?${folder}/${key}}`;
 }
+
+// Symbols Card Magician draws as inline SVG in the text color, by their
+// viewBox (the recorder notes it): energy, since Card Magician 85ea2988
+// (extensions/games/magic/src/domain/symbols/art/energySvg.js).
+const INLINE_SYMBOLS = { '0 0 279 300': '{E}' };
+
+/** The symbol a recorded image draws: an asset's, or an inline SVG's. */
+export function symbolFromImage(image) {
+    if (image.src === 'blob' && image.svg) return INLINE_SYMBOLS[image.svg] ?? null;
+    return symbolFromAsset(image.src);
+}

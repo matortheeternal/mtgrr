@@ -14,7 +14,7 @@ layout shows in where its lines sit:
   the ones with no loyalty to read, such as some back faces.
 - Some regions only appear on some templates: loyalty on planeswalkers,
   chapter numbers on sagas, a second name in the text box on adventures, and
-  level labels ("LEVEL", "1-3") squeezed against the left edge on level-up cards.
+  "LEVEL" labels in the arrows at the left of a level-up card's bands.
 
 Positions are in the detector's pixels (cards scaled to 750 px wide). Split,
 aftermath and room cards have rotated text, which the detector does not read;
@@ -38,8 +38,7 @@ TOKEN_TYPE_BASELINE = 680       # token type lines sit below a normal card's (62
 TOKEN_NAME_LEFT = 90            # ... and their names never start at the margin (108 or more)
 LOW_TYPE_BASELINE = 880         # sagas and class cards have their type line at the bottom
 TALL_WALKER_TYPE_BASELINE = 590  # a tall planeswalker text box starts higher
-LEVEL_LABEL_RIGHT = 110         # level-up labels ("LEVEL") sit left of the text margin (x=64)
-LEVEL_LABEL_LEFT = 60
+LEVEL_LABEL_RIGHT = 225         # level-up "LEVEL" labels end at 111 (156 in a wider margin)
 
 
 def first(lines):
@@ -61,8 +60,8 @@ def family(regions, name, kind):
         return 'token'
     if kind and kind['baseline'] > LOW_TYPE_BASELINE:
         return 'class' if regions.get('pre') else 'saga'
-    if sum(line['right'] < LEVEL_LABEL_RIGHT and line['left'] < LEVEL_LABEL_LEFT
-           for line in regions.get('rules', [])) >= 2:
+    if any(line['right'] < LEVEL_LABEL_RIGHT and line.get('text', '').strip().upper() == 'LEVEL'
+           for line in regions.get('rules', [])):
         return 'leveler'
     return 'main'
 

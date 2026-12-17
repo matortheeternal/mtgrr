@@ -215,6 +215,19 @@ describe('leveler', () => {
         assert.deepEqual([card.power, card.toughness], ['1', '1']);
     });
 
+    test('reads level markers with stray spaces', () => {
+        const card = front({
+            shape: 'leveler', card_name: 'Student', cost: '{W}', type: 'Creature — Human',
+            special_text: 'Level up {2} [1/1]\n[level 3-14 ] Trample [3/3]\n[Level 15 +] [5/5]'
+        });
+        assert.equal(card.rulesText, 'Level up {2}\nLEVEL 3-14\n3/3\nTrample\nLEVEL 15+\n5/5');
+        const missing = convert({
+            shape: 'leveler', card_name: 'Student', cost: '{W}', type: 'Creature — Human',
+            special_text: 'Level up {2} [1/1]\n[level 3-14 ] Trample\n[level 15+] [5/5]'
+        });
+        assert.equal(missing.rejected, 'leveler-level-pt');
+    });
+
     test('rejects single-number levels, which Card Magician cannot express', () => {
         const card = convert({
             shape: 'leveler', card_name: 'Student', cost: '{W}', type: 'Creature — Human',

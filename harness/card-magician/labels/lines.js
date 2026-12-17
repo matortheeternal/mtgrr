@@ -7,7 +7,7 @@
 // and aftermath halves) is cropped upright. The transcription is what was
 // drawn: curly quotes, dashes and symbols such as {T}, with spaces read from
 // the gaps between them.
-import { symbolFromAsset } from './symbols.js';
+import { symbolFromImage } from './symbols.js';
 import { regionKey } from './visibleText.js';
 
 // Text that is drawn twice: the hint bar (it repeats the other face) and the
@@ -64,7 +64,7 @@ function symbolItems(label) {
     return label.images.flatMap(image => {
         const source = label.sources[image.source];
         if (!source?.module || !source.path.some(entry => entry.startsWith('abbr.sym'))) return [];
-        const text = symbolFromAsset(image.src);
+        const text = symbolFromImage(image);
         const region = regionKey(source);
         if (!text || SKIPPED.test(region) || image.args.length < 4) return [];
         const [x, y, width, height] = image.args.slice(-4);

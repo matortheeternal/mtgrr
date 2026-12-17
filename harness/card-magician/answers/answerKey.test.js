@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { answerKey } from './answerKey.js';
 import { loadManaScribe } from '../designs/symbols.js';
-import { symbolFromAsset } from '../labels/symbols.js';
+import { symbolFromAsset, symbolFromImage } from '../labels/symbols.js';
 
 const CARD_MAGICIAN_ROOT = process.env.CARD_MAGICIAN_ROOT
     ?? path.join(os.homedir(), 'git/card-magician');
@@ -256,6 +256,15 @@ describe('answerKey', () => {
     test('expects the default common symbol on cards without a rarity', () => {
         const card = { front: { ...BEAR.front, rarity: undefined } };
         assert.equal(keyFor(card, { regions: BEAR_REGIONS }).check.ok, true);
+    });
+});
+
+describe('symbolFromImage', () => {
+    test('reads inline SVG symbols by their viewBox', () => {
+        assert.equal(symbolFromImage({ src: 'blob', svg: '0 0 279 300' }), '{E}');
+        assert.equal(symbolFromImage({ src: 'blob', svg: '0 0 10 10' }), null);
+        assert.equal(symbolFromImage({ src: 'blob' }), null);
+        assert.equal(symbolFromImage({ src: 'extensions/games/magic/assets/symbols/flat/single/b.webp' }), '{B}');
     });
 });
 

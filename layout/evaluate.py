@@ -35,6 +35,10 @@ TEMPLATE_FAMILIES = {
 
 
 def truth(key, template, lines):
+    """The expected facts, or None for a template the rules have no family
+    for (Classic, M20, Battle and the rotated templates, for now)."""
+    if (key['template'] if key else template) not in TEMPLATE_FAMILIES:
+        return None
     if key:
         found = 'leveler' if key['layout'] == 'leveler' else TEMPLATE_FAMILIES[key['template']]
         # Card Magician's SagaCreature template draws no face symbol on
@@ -81,6 +85,9 @@ def main():
         scaled = [{**line, **{k: line[k] * scale for k in ('baseline', 'left', 'right', 'em')}} for line in lines]
         found = facts(scaled)
         expected = truth(keys.get(image), templates[image], labelled.get(image, []))
+        if expected is None:
+            counts[source]['skipped'] += 1
+            continue
         confusion[(expected['family'], found['family'])] += 1
         wrong = [field for field in ('family', 'faceSymbol', 'colorIndicator')
                  if field in expected and expected[field] != found[field]]

@@ -69,6 +69,35 @@ class Assemble(unittest.TestCase):
                          ('Genegrafted Charger', '{2}{G}', 'Creature — Beast Mutant'))
         self.assertEqual((fields['power'], fields['toughness'], fields['flavorText']), ('2', '2', '"A quote."'))
 
+    def test_leveler_bands(self):
+        # Card Magician's geometry (Ghost Sigil Champion, cards 750 wide).
+        def at(text, baseline, left, right, em=22, region='rules'):
+            return line(text, baseline, region, left, right, em)
+        lines = [at('Haste', 681, 66, 122), at('1/1', 716, 615, 667, 39, 'pt'),
+                 at('Ambition (Whenever you cast a noncreature spell, put a', 724, 66, 563),
+                 at('level counter on this creature.)', 746, 66, 329),
+                 at('LEVEL', 790, 71, 111, 15), at('Haste', 811, 166, 242, 30), at('2/2', 811, 612, 669, 39),
+                 at('1-2', 818, 72, 110, 30),
+                 at('LEVEL', 896, 71, 111, 15), at('Menace, haste', 917, 166, 353, 30),
+                 at('3/2', 917, 613, 669, 39), at('3+', 924, 74, 108, 30)]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual(fields['rulesText'], 'Haste\nAmbition (Whenever you cast a noncreature spell, put a level '
+                         'counter on this creature.)\nLEVEL 1-2\n2/2\nHaste\nLEVEL 3+\n3/2\nMenace, haste')
+        self.assertEqual((fields['power'], fields['toughness']), ('1', '1'))
+
+    def test_leveler_band_text_above_its_label(self):
+        # Three lines of band text start above the label (Ivy, a wider margin).
+        def at(text, baseline, left, right, em=22):
+            return line(text, baseline, 'rules', left, right, em)
+        lines = [at('Flying', 733, 96, 156), at('Whenever Ivy attacks, put a', 761, 210, 541, 28),
+                 at('LEVEL', 768, 104, 156, 15), at('+1/+1 counter on another', 788, 210, 521, 28),
+                 at('3/4', 791, 595, 654, 45), at('1-3', 805, 104, 156, 45),
+                 at('target attacking creature.', 814, 210, 508, 28),
+                 at('LEVEL', 854, 104, 156, 15), at('4/5', 877, 595, 654, 45), at('4+', 891, 111, 149, 45)]
+        self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['rulesText'],
+                         'Flying\nLEVEL 1-3\n3/4\nWhenever Ivy attacks, put a +1/+1 counter on another target '
+                         'attacking creature.\nLEVEL 4+\n4/5')
+
     def test_a_cost_read_into_the_name_is_the_mana_cost(self):
         lines = [line('Tracker of the Long Road {2}{G}', 94, 'name', 64, 696), line('Creature — Elf', 629, 'type')]
         fields = assemble(lines, 'cc/m15Regular')['fields']
