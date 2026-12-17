@@ -1,0 +1,160 @@
+"""Reads card images into card JSON: the whole pipeline, with nothing taken
+from an answer key.
+
+    .venv/bin/python pipeline/read.py card.png other.jpg --out cards.jsonl
+    .venv/bin/python pipeline/read.py --dataset data/datasets/cm-m15-v3 --split val --out data/pipeline/v1-cm-v3-val
+
+The first form reads the images given. The second reads a dataset split and
+scores the result against its answer keys (eval/cli.js).
+
+Per card:
+1. The line detector finds the text lines and their regions.
+2. The visual model looks at the whole card (renderer; split, aftermath and
+   room cards, whose text is rotated) and at the symbols beside the lines
+   (rarity, color indicator, face symbol).
+3. The layout rules read the card's template family from where its lines
+   sit (layout/rules.py), and the two together give layout and template.
+4. Lines outside where that template puts text are dropped (text masks),
+   and the rest are read.
+5. Assembly turns the read lines into fields (assembly/assemble.py).
+
+Rotated cards are recognized but not yet read: they get their layout,
+template and renderer, with no fields.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import time
+
+import torch
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..')
+# Detector modules first: layout/ and assembly/ also have an evaluate.py.
+for directory in ('assembly', 'layout', 'visual', 'detector'):
+    sys.path.insert(0, os.path.join(ROOT, directory))
+from data import card_tensor, rescale, scaled_card  # noqa: E402
+from detect import crop_line, detect  # noqa: E402
+import masks as text_masks  # noqa: E402
+from model import load as load_detector  # noqa: E402
+from evaluate import Reader, recognizer_crops  # noqa: E402
+from extract import card_inputs  # noqa: E402
+from predict import VisualModel  # noqa: E402
+from rules import card_facts, facts  # noqa: E402
+
+# assembly/assemble.py by path: its directory's evaluate.py is not the detector's.
+_spec = importlib.util.spec_from_file_location('assemble', os.path.join(ROOT, 'assembly/assemble.py'))
+assembly = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(assembly)
+
+DEFAULTS = {
+    'detector': 'data/detector/det-3/best.pt',
+    'masks': 'data/detector/det-3/masks.npz',
+    'recognizer': 'data/recognizer/crnn-4/best.pt',
+    'visual': 'data/visual/vis-1',
+}
+FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'power', 'toughness',
+          'loyalty', 'colorIndicator', 'rarity']
+
+
+class Pipeline:
+    def __init__(self, detector, masks, recognizer, visual, device):
+        self.device = device
+        self.detector = load_detector(detector, device)
+        self.masks = text_masks.load(masks)
+        self.reader = Reader(recognizer, device)
+        self.visual = VisualModel(visual, device)
+
+    def read(self, images):
+        """Card JSON for a batch of open RGB images."""
+        scaled = [scaled_card(image) for image in images]
+        tensors = [card_tensor(image, done) for image, done in zip(images, scaled)]
+        batch = torch.stack([tensor for tensor, _, _ in tensors]).to(self.device)
+        found_all = detect(self.detector, batch.contiguous(memory_format=torch.channels_last),
+                           [size for _, size, _ in tensors])
+        seen_all = self.visual.predict([VisualModel.inputs(*card_inputs(card, found)[:2])
+                                        for (card, _), found in zip(scaled, found_all)])
+        cards, crops, owners = [], [], []
+        for index, (image, (_, scale), found, seen) in enumerate(zip(images, scaled, found_all, seen_all)):
+            card = card_facts(facts(found), seen)
+            if card['layout'] in ('split', 'aftermath', 'room'):
+                found = []  # rotated text is not read yet
+            kept = text_masks.keep(found, self.masks.get(card['sourceTemplate']))
+            kept = [rescale(line, 1 / scale) for line in kept]  # the file's pixels, for crops
+            for line in kept:
+                crops.append(recognizer_crops.cut(image, crop_line(line)))
+                owners.append((index, line))
+            cards.append((card, []))
+        for (index, line), text in zip(owners, self.reader.read(crops) if crops else []):
+            cards[index][1].append({**line, 'text': text})
+        return [self.assemble(card, lines) for card, lines in cards]
+
+    @staticmethod
+    def assemble(card, lines):
+        result = {'renderer': card['renderer'], 'layout': card['layout'], 'template': card['template'],
+                  'faceSymbol': card['faceSymbol']}
+        if card['layout'] in ('split', 'aftermath', 'room'):
+            return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
+        assembled = assembly.assemble(lines, card['sourceTemplate'])
+        fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': card['rarity']}
+        result['fields'] = {field: fields.get(field) for field in FIELDS}
+        if assembled.get('parts'):
+            result['parts'] = assembled['parts']
+        return result
+
+
+def batches(items, size):
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('images', nargs='*')
+    parser.add_argument('--dataset', help='read and score a dataset split instead')
+    parser.add_argument('--split', default='val')
+    parser.add_argument('--out', required=True, help='JSON lines for images; a directory for a dataset')
+    parser.add_argument('--batch', type=int, default=8)
+    parser.add_argument('--failures', default='20')
+    for name, path in DEFAULTS.items():
+        parser.add_argument(f'--{name}', default=os.path.join(ROOT, path))
+    args = parser.parse_args()
+    if bool(args.images) == bool(args.dataset):
+        parser.error('give images or --dataset, not both')
+
+    pipeline = Pipeline(args.detector, args.masks, args.recognizer, args.visual, torch.device('cuda'))
+    if args.dataset:
+        with open(os.path.join(args.dataset, 'index', f'{args.split}.jsonl')) as file:
+            paths = [json.loads(line)['image'] for line in file if line.strip()]
+        os.makedirs(args.out, exist_ok=True)
+        predictions = os.path.join(args.out, 'predictions.jsonl')
+    else:
+        paths, predictions = args.images, args.out
+
+    seconds = 0.0
+    with open(predictions, 'w') as out:
+        for chunk in batches(paths, args.batch):
+            began = time.time()
+            images = []
+            for path in chunk:
+                with Image.open(os.path.join(args.dataset or '', path)) as image:
+                    images.append(image.convert('RGB'))
+            cards = pipeline.read(images)
+            seconds += time.time() - began
+            for path, card in zip(chunk, cards):
+                out.write(json.dumps({'image': path, **card}, ensure_ascii=False) + '\n')
+    print(f'{len(paths)} cards, {1000 * seconds / max(len(paths), 1):.0f} ms per card '
+          f'(batches of {args.batch}, image decoding included)', flush=True)
+
+    if args.dataset:
+        subprocess.run(['node', os.path.join(ROOT, 'eval/cli.js'), '--dataset', args.dataset, '--split', args.split,
+                        '--predictions', predictions, '--failures', args.failures,
+                        '--report', os.path.join(args.out, 'report.json')], check=True)
+
+
+if __name__ == '__main__':
+    main()
