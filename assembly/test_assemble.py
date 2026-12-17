@@ -1,0 +1,170 @@
+"""Unit tests for assemble.py:  .venv/bin/python -m unittest discover assembly"""
+import unittest
+
+from assemble import assemble, glue, paragraphs
+
+EM = 30
+
+
+def line(text, baseline, region='rules', left=60, right=600, em=EM):
+    return {'text': text, 'baseline': baseline, 'left': left, 'right': right, 'em': em, 'region': region}
+
+
+def stack(texts, start, steps, region='rules', **kwargs):
+    """Lines one below another; steps[i] is the step in em before texts[i + 1]."""
+    result, baseline = [], start
+    for index, text in enumerate(texts):
+        result.append(line(text, baseline, region, **kwargs))
+        if index < len(steps):
+            baseline += steps[index] * kwargs.get('em', EM)
+    return result
+
+
+class Paragraphs(unittest.TestCase):
+    def test_wraps_and_breaks(self):
+        lines = stack(['Flying', 'When this creature enters,', 'draw a card.'], 600, [1.47, 0.97])
+        self.assertEqual([[row['text'] for row in group] for group in paragraphs(lines)],
+                         [['Flying'], ['When this creature enters,', 'draw a card.']])
+
+    def test_overestimated_size_of_one_line(self):
+        lines = stack(['first line', 'second line'], 600, [1.25])
+        lines[0]['em'] = EM * 1.1
+        self.assertEqual(len(paragraphs(lines)), 2)
+
+    def test_same_baseline_joins_with_space_only_at_a_gap(self):
+        lines = [line('{2/G}{2/U}', 422, left=389, right=433.8), line(':', 420, left=433.8, right=441.4),
+                 line('Level 2', 419, left=606, right=682)]
+        self.assertEqual(paragraphs(lines)[0][0]['text'], '{2/G}{2/U}: Level 2')
+
+
+class Glue(unittest.TestCase):
+    def test_space_by_default(self):
+        self.assertEqual(glue('of each combat, this', 'creature deals'), ' ')
+
+    def test_no_space_after_attached_hyphen_or_parenthesis(self):
+        self.assertEqual(glue('target non-', 'Human creature'), '')
+        self.assertEqual(glue('basic land type. (', '{T}: Add {W}'), '')
+        self.assertEqual(glue('"Ward—', 'mill nine cards"'), '')
+
+    def test_negative_number(self):
+        self.assertEqual(glue('target creature gets -', 'X/-X until end'), '')
+        self.assertEqual(glue('Repartee -', 'Whenever you cast'), ' ')
+
+    def test_dash_run_into_next_word(self):
+        self.assertEqual(glue('has flying and "Ward', '—Discard a card."'), '')
+        self.assertEqual(glue('Favor of the Divine', '— {2}{W}: Creatures'), ' ')
+
+
+class Assemble(unittest.TestCase):
+    def test_main_card(self):
+        lines = [line('Genegrafted Charger', 94, 'name', 64, 440), line('{2}{G}', 100, 'cost', 618, 692),
+                 line('Creature — Beast Mutant', 629, 'type'), line('2/2', 974, 'pt', 612, 668),
+                 *stack(['Trample', 'When this creature enters, put a +1/+1', 'counter on target creature.'],
+                        688, [1.47, 0.97]),
+                 line('"A quote."', 900, 'flavor'), line('pre text', 150, 'pre')]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual(fields['rulesText'],
+                         'Trample\nWhen this creature enters, put a +1/+1 counter on target creature.')
+        self.assertEqual((fields['name'], fields['manaCost'], fields['typeLine']),
+                         ('Genegrafted Charger', '{2}{G}', 'Creature — Beast Mutant'))
+        self.assertEqual((fields['power'], fields['toughness'], fields['flavorText']), ('2', '2', '"A quote."'))
+
+    def test_a_cost_read_into_the_name_is_the_mana_cost(self):
+        lines = [line('Tracker of the Long Road {2}{G}', 94, 'name', 64, 696), line('Creature — Elf', 629, 'type')]
+        fields = assemble(lines, 'cc/m15Regular')['fields']
+        self.assertEqual((fields['name'], fields['manaCost']), ('Tracker of the Long Road', '{2}{G}'))
+
+    def test_walker_costs_go_before_their_ability(self):
+        lines = [*stack(['Static ability that wraps', 'onto a second line.'], 685, [0.95], left=102),
+                 *stack(['Up to one target creature can\'t block', 'this turn.'], 836, [0.95], left=138),
+                 line('+1 :', 849, 'loyaltyCost', 58, 130, em=36),
+                 line('Each opponent sacrifices a creature.', 914, left=138),
+                 line('0', 914, 'loyaltyCost', 32, 42, em=36), line(':', 914, 'loyaltyCost', 60, 65, em=36)]
+        self.assertEqual(assemble(lines, 'magic/M15/Walker')['fields']['rulesText'],
+                         "Static ability that wraps onto a second line.\n"
+                         "+1: Up to one target creature can't block this turn.\n"
+                         "0: Each opponent sacrifices a creature.")
+
+    def test_a_hyphen_in_a_cost_badge_reads_as_minus(self):
+        lines = [line('Exile target creature.', 914, left=138), line('-3 :', 914, 'loyaltyCost', 58, 130, em=36),
+                 line('Draw a card.', 990, left=138), line('−1 :', 990, 'loyaltyCost', 58, 130, em=36)]
+        self.assertEqual(assemble(lines, 'magic/M15/Walker')['fields']['rulesText'],
+                         '−3: Exile target creature.\n−1: Draw a card.')
+
+    def test_adventure_page_is_its_own_part(self):
+        lines = [line('Zooble', 94, 'name', 64, 186), line('{3}', 100, 'cost', 656, 692),
+                 line('Legendary Creature — Avatar', 629, 'type', 64, 510),
+                 *stack(['Whenever you cast', 'a noncreature spell.'], 688.6, [0.97], left=404, right=680),
+                 line('Therapy', 694, 'name', 64, 171), line('{1}', 700, 'cost', 326, 358),
+                 line('Instant — Adventure', 740, 'type', 64, 332),
+                 *stack(['Draw a card, then', 'discard a card.'], 854, [0.97], left=64, right=327),
+                 line('3/3', 974, 'pt', 613, 668)]
+        result = assemble(lines, 'magic/M15/Adventure')
+        self.assertEqual(result['fields']['rulesText'], 'Whenever you cast a noncreature spell.')
+        self.assertEqual(result['fields']['power'], '3')
+        adventure = result['parts']['adventure']
+        self.assertEqual((adventure['name'], adventure['manaCost'], adventure['typeLine'], adventure['rulesText']),
+                         ('Therapy', '{1}', 'Instant — Adventure', 'Draw a card, then discard a card.'))
+
+    def test_saga_chapters_are_numbered_in_order(self):
+        lines = stack(['Draw a card.', 'Scry 2.', 'Exile this Saga.'], 300, [2.0, 2.0])
+        self.assertEqual(assemble(lines, 'magic/M15/Saga')['fields']['rulesText'],
+                         'I — Draw a card.\nII — Scry 2.\nIII — Exile this Saga.')
+
+    def test_stacked_badges_are_spaced_by_renderer(self):
+        # MSE stacks one chapter's badges 0.18 badge heights apart, which in
+        # Card Magician would be two chapters' badges.
+        badge = 68
+        lines = [line('I', 442, 'chapter', 28, 88, em=badge), line('II', 522, 'chapter', 28, 88, em=badge),
+                 line('III', 742, 'chapter', 28, 88, em=badge),
+                 *stack(['Draw a card.'], 490, []), *stack(['Scry 2.'], 718, [])]
+        self.assertEqual(assemble(lines, 'mse/m15-saga')['fields']['rulesText'],
+                         'I, II — Draw a card.\nIII — Scry 2.')
+        self.assertEqual(assemble(lines, 'magic/M15/Saga')['fields']['rulesText'],
+                         'I — \nII — Draw a card.\nIII — Scry 2.')
+
+
+class Reminders(unittest.TestCase):
+    STANDARD = '(As this Saga enters and after your draw step, add a lore counter. Sacrifice after {}.)'
+
+    def saga(self, reminder, template='magic/M15/Saga'):
+        badge = 68
+        return [*stack([reminder], 200, [], region='pre'),
+                line('I', 320, 'chapter', 28, 88, em=badge), line('II', 460, 'chapter', 28, 88, em=badge),
+                *stack(['Draw a card.'], 300, []), *stack(['Scry 2.'], 440, []),
+                line('Enchantment Creature — Saga Spirit', 834, 'type')]
+
+    def test_the_templates_own_reminder_is_not_pretext(self):
+        fields = assemble(self.saga(self.STANDARD.format('II')), 'magic/M15/Saga')['fields']
+        self.assertIsNone(fields['preText'])
+        self.assertEqual(fields['rulesText'], 'I — Draw a card.\nII — Scry 2.')
+
+    def test_spacing_does_not_make_a_reminder_the_cards_own(self):
+        reminder = self.STANDARD.format('II').replace('Saga ', 'Saga  ')
+        self.assertIsNone(assemble(self.saga(reminder), 'magic/M15/Saga')['fields']['preText'])
+
+    def test_a_reminder_naming_another_chapter_is_the_cards_own(self):
+        reminder = self.STANDARD.format('III')
+        self.assertEqual(assemble(self.saga(reminder), 'magic/M15/Saga')['fields']['preText'], reminder)
+
+    def test_a_custom_reminder_is_pretext(self):
+        self.assertEqual(assemble(self.saga('Read ahead'), 'magic/M15/Saga')['fields']['preText'], 'Read ahead')
+
+    def test_class_reminder(self):
+        lines = [*stack(['(Gain the next level as a sorcery', 'to add its ability.)'], 200, [0.97], region='pre'),
+                 *stack(['Creatures you control get +1/+0.'], 300, [])]
+        self.assertIsNone(assemble(lines, 'magic/M15/Class')['fields']['preText'])
+        lines[0]['text'] = '(Level up as a sorcery'
+        self.assertEqual(assemble(lines, 'magic/M15/Class')['fields']['preText'],
+                         '(Level up as a sorcery to add its ability.)')
+
+    def test_saga_creature_text_below_the_type_line_is_posttext(self):
+        lines = [*self.saga(self.STANDARD.format('II')), line('Flying', 900, left=200, right=300)]
+        fields = assemble(lines, 'magic/M15/SagaCreature')['fields']
+        self.assertEqual(fields['postText'], 'Flying')
+        self.assertEqual(fields['rulesText'], 'I — Draw a card.\nII — Scry 2.')
+        self.assertIsNone(assemble(lines, 'magic/M15/Saga')['fields']['postText'])
+
+
+if __name__ == '__main__':
+    unittest.main()

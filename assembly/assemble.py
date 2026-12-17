@@ -1,0 +1,342 @@
+"""Assembly: turns one card image's read lines into answer-key fields.
+
+A deliberately simple first version, built to find out where card structure
+is actually hard. It uses only what the line detector gives for each line
+(baseline, left, right, em and region) plus the recognizer's text, and the
+template (from the template classifier, once it exists).
+
+- Paragraphs: a wrapped line sits about 0.95-0.97 em below the one before it;
+  a new paragraph starts at least 1.27 em below (measured on cm-m15-v2 val).
+  The break is set between the two, at 1.15 em.
+- Lines on the same baseline (a class level's cost and "Level 2", a leveler's
+  boxes) are read left to right as one line, with a space where there is a gap.
+- A wrap is a space, except at hyphens, opening parentheses and some dashes.
+- A second name starts a part where the template has one (an adventure's
+  page), and that part takes the lines below its name and left of the main
+  text column.
+- Planeswalker loyalty costs go in front of the paragraph beside them, with
+  a hyphen in a cost read as the minus sign printed cards use.
+- Saga chapters follow the chapter badges beside them: badges stacked
+  together number one chapter ("I, II"), and a chapter's text runs to the
+  widest gap before the next. Without badges, each paragraph is a chapter,
+  numbered in order.
+- The reminder above a saga's or class's text (the "pre" region) is the
+  card's own preText only when it differs from the one the template writes
+  itself; sagas' name their last chapter.
+- A saga creature's text below its type line is its postText.
+- A name never holds mana symbols: from the first one on, a name line is
+  the mana cost run into it (Card Conjurer sets long names that close).
+"""
+import re
+
+BREAK_EM = 1.15
+SAME_ROW_EM = 0.5
+GAP_EM = 0.15  # a gap wider than this between lines on one baseline is a space
+# Badges of one chapter ("I, II") are closer than this, in badge heights. The
+# renderers space them differently: Card Magician's badges of one chapter are
+# 0.06 apart and of separate chapters 0.12 or more; MSE's are 0.18 apart and
+# separate chapters' 1.06 or more.
+STACKED_BADGES = {'mse': 0.5}
+STACKED_BADGES_DEFAULT = 0.09
+CHAPTERS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
+# The part a template's second name starts.
+SUBPARTS = {'magic/M15/Adventure': 'adventure'}
+SAGAS = {'magic/M15/Saga', 'magic/M15/SagaCreature', 'mse/m15-saga'}
+CLASSES = {'magic/M15/Class'}
+POST_TEXT_TEMPLATES = {'magic/M15/SagaCreature'}
+CLASS_PRE_TEXT = '(Gain the next level as a sorcery to add its ability.)'
+# Typography that does not make a reminder the card's own.
+FOLD = [(r'[“”„‟″]', '"'), (r'[‘’‚′]', "'"), (r'[—–−]', '-'), (r'…', '...'), (r'\s+', ' ')]
+FIELD_REGIONS = {'name': 'name', 'cost': 'manaCost', 'type': 'typeLine'}
+
+
+def by_position(lines):
+    return sorted(lines, key=lambda line: (line['baseline'], line['left']))
+
+
+def rows(lines):
+    """Lines in reading order, with lines on the same baseline joined left to right."""
+    result = []
+    for line in by_position(lines):
+        last = result[-1] if result else None
+        if last and abs(line['baseline'] - last[0]['baseline']) < SAME_ROW_EM * min(line['em'], last[0]['em']):
+            last.append(line)
+        else:
+            result.append([line])
+    return [{
+        'baseline': row[0]['baseline'], 'em': max(line['em'] for line in row),
+        'left': min(line['left'] for line in row), 'right': max(line['right'] for line in row),
+        'text': row_text(row),
+    } for row in result]
+
+
+def row_text(row):
+    """Lines on one baseline, left to right, with a space where there is a gap."""
+    text, last = '', None
+    for line in sorted(row, key=lambda line: line['left']):
+        if not line['text']:
+            continue
+        if last is not None and line['left'] - last['right'] > GAP_EM * min(line['em'], last['em']):
+            text += ' '
+        text += line['text']
+        last = line
+    return text
+
+
+def paragraphs(lines):
+    """Rows grouped into paragraphs wherever the baseline steps down by more
+    than BREAK_EM. The em is the smaller of the two lines', as the detector
+    sometimes overestimates one line's size by several percent, and a
+    paragraph can be set smaller than the next."""
+    groups = []
+    for row in rows(lines):
+        last = groups[-1][-1] if groups else None
+        if last and row['baseline'] - last['baseline'] < BREAK_EM * min(row['em'], last['em']):
+            groups[-1].append(row)
+        else:
+            groups.append([row])
+    return groups
+
+
+def glue(before, after):
+    """What a wrap stands for between two lines of a paragraph: a space,
+    except after an opening parenthesis or a dash attached to a word
+    ("non-" | "Human", "Ward—" | "mill"), inside a negative number
+    ("gets -" | "X/-X"), or before a dash run into the next word ("Ward" |
+    "—Discard"). These match the answer keys of cm-m15-v2 train nearly every
+    time (.ai/assembly/wraps.py)."""
+    if before.endswith('(') or re.search(r'\S[-—]$', before):
+        return ''
+    if re.search(r'\s-$', before) and re.match(r'[\dX]', after):
+        return ''
+    if re.match(r'—\S', after):
+        return ''
+    return ' '
+
+
+def join(paragraph):
+    """A paragraph's rows as one line."""
+    text = ''
+    for row in paragraph:
+        if row['text']:
+            text = text + glue(text, row['text']) + row['text'] if text else row['text']
+    return text
+
+
+def loyalty_cost(lines):
+    """'+1 :' -> '+1:'; a zero cost is read as two lines, '0' and ':'. A
+    minus cost may be drawn with a minus sign (Card Magician, printed cards)
+    or a hyphen (MSE); both become the minus sign. Only cost badges are
+    normalized: a hyphen in rules text stays as read."""
+    text = re.sub(r'\s+', '', ''.join(line['text'] for line in sorted(lines, key=lambda line: line['left'])))
+    text = re.sub(r'^[-–]', '−', text)
+    return text if text.endswith(':') else text + ':'
+
+
+def walker_text(rules, costs):
+    groups = paragraphs(rules)
+    prefixes = [''] * len(groups)
+    for badge in rows(costs):
+        middle = badge['baseline'] - badge['em'] / 2
+        def distance(group):
+            top, bottom = group[0]['baseline'] - group[0]['em'], group[-1]['baseline']
+            return 0 if top <= middle <= bottom else min(abs(middle - top), abs(middle - bottom))
+        if groups:
+            best = min(range(len(groups)), key=lambda index: distance(groups[index]))
+            same_row = [line for line in costs if abs(line['baseline'] - badge['baseline']) < SAME_ROW_EM * line['em']]
+            prefixes[best] = loyalty_cost(same_row) + ' '
+    return '\n'.join(prefix + join(group) for prefix, group in zip(prefixes, groups))
+
+
+def renderer(template):
+    return (template or '').split('/')[0]
+
+
+def badge_groups(badges, template=None):
+    """Chapter badges, top to bottom, with badges stacked beside one chapter
+    ("I, II") in one group."""
+    stacked = STACKED_BADGES.get(renderer(template), STACKED_BADGES_DEFAULT)
+    groups = []
+    for badge in by_position(badges):
+        last = groups[-1][-1] if groups else None
+        if last and badge['baseline'] - badge['em'] - last['baseline'] < stacked * badge['em']:
+            groups[-1].append(badge)
+        else:
+            groups.append([badge])
+    return groups
+
+
+def saga_text(rules, badges, template=None):
+    """Chapters: each badge group goes with the paragraph nearest its middle,
+    and a chapter's further paragraphs run to the widest gap before the next
+    chapter's. A badge whose paragraph a nearer badge has taken has no text
+    ("III —"). Without badges, every paragraph is a chapter, numbered in
+    order. Text from a '---' line on (a saga creature's) follows the chapters."""
+    groups = paragraphs(rules)
+    cut = next((index for index, group in enumerate(groups) if join(group).strip() == '---'), len(groups))
+    chapters, rest = groups[:cut], [join(group) for group in groups[cut:]]
+    if not badges:
+        numbered = [f'{CHAPTERS[min(index, len(CHAPTERS) - 1)]} — {join(group)}' for index, group in enumerate(chapters)]
+        return '\n'.join(numbered + rest)
+
+    def distance(middle, group):
+        top, bottom = group[0]['baseline'] - group[0]['em'], group[-1]['baseline']
+        return 0 if top <= middle <= bottom else min(abs(middle - top), abs(middle - bottom))
+
+    marks = []  # [middle, numerals, anchor paragraph or None]
+    for stack in badge_groups(badges, template):
+        middle = (stack[0]['baseline'] - stack[0]['em'] + stack[-1]['baseline']) / 2
+        numerals = ', '.join(badge['text'] for badge in stack)
+        anchor = min(range(len(chapters)), key=lambda index: distance(middle, chapters[index]), default=None)
+        marks.append([middle, numerals, anchor])
+    for mark in marks:  # a paragraph goes with the nearest of the badges that chose it
+        rivals = [other for other in marks if other[2] == mark[2]]
+        if mark[2] is not None and min(rivals, key=lambda other: distance(other[0], chapters[mark[2]])) is not mark:
+            mark[2] = None
+    anchored = sorted((mark for mark in marks if mark[2] is not None), key=lambda mark: mark[2])
+    starts = {}
+    for index, mark in enumerate(anchored):
+        if index == 0:
+            starts[mark[2]] = 0
+            continue
+        previous = anchored[index - 1][2]
+        gaps = {start: chapters[start][0]['baseline'] - chapters[start - 1][-1]['baseline'] for start in range(previous + 1, mark[2] + 1)}
+        starts[mark[2]] = max(gaps, key=gaps.get)
+    ends = sorted(starts.values())[1:] + [len(chapters)]
+    spans = dict(zip(sorted(starts.values()), ends))
+    lines = []
+    for middle, numerals, anchor in sorted(marks, key=lambda mark: mark[0]):
+        if anchor is None:
+            lines.append(f'{numerals} — ')
+            continue
+        start = starts[anchor]
+        texts = [join(group) for group in chapters[start:spans[start]]]
+        lines.append(f'{numerals} — {texts[0]}')
+        lines.extend(texts[1:])
+    return '\n'.join(lines + rest)
+
+
+def text_of(lines, template):
+    rules = [line for line in lines if line['region'] == 'rules']
+    costs = [line for line in lines if line['region'] == 'loyaltyCost']
+    badges = [line for line in lines if line['region'] == 'chapter']
+    if costs:
+        return walker_text(rules, costs)
+    if template in SAGAS or badges:
+        return saga_text(rules, badges, template)
+    return '\n'.join(join(group) for group in paragraphs(rules))
+
+
+def flavor_of(lines):
+    flavor = [line for line in lines if line['region'] == 'flavor']
+    # Flavor text has no extra space between paragraphs; an attribution starts one.
+    result = []
+    for row in rows(flavor):
+        if result and not row['text'].startswith(('—', '-')):
+            result[-1] += ' ' + row['text']
+        else:
+            result.append(row['text'])
+    return '\n'.join(result) or None
+
+
+def fields_of(lines, template, with_stats=True):
+    fields = {}
+    for region, field in FIELD_REGIONS.items():
+        found = [line for line in lines if line['region'] == region]
+        joiner = '' if region == 'cost' else ' '
+        fields[field] = joiner.join(line['text'] for line in sorted(found, key=lambda line: (line['baseline'], line['left']))) or None
+    split_name_cost(fields)
+    fields['rulesText'] = text_of(lines, template) or None
+    fields['flavorText'] = flavor_of(lines)
+    if with_stats:
+        pt = ' '.join(line['text'] for line in by_position(line for line in lines if line['region'] == 'pt'))
+        power, _, toughness = pt.partition('/')
+        fields['power'], fields['toughness'] = power.strip() or None, toughness.strip() or None
+        fields['loyalty'] = ' '.join(line['text'] for line in lines if line['region'] == 'loyalty') or None
+    else:
+        fields.update(power=None, toughness=None, loyalty=None)
+    return fields
+
+
+def split_name_cost(fields):
+    """Moves a mana cost read as part of the name to manaCost."""
+    name = fields.get('name') or ''
+    start = name.find('{')
+    if start < 0:
+        return
+    cost = re.sub(r'\s+', '', name[start:])
+    fields['name'] = name[:start].strip() or None
+    fields['manaCost'] = fields.get('manaCost') or cost
+
+
+def split_parts(lines, template):
+    """{'': main lines, part: its lines} for a template with a second name."""
+    part = SUBPARTS.get(template)
+    names = by_position(line for line in lines if line['region'] == 'name')
+    if not part or len(names) < 2:
+        return {'': lines}
+    sub = names[1]
+    text = [line for line in lines if line['region'] in ('rules', 'flavor')]
+    # The main text column: text lines that do not overlap the part's name.
+    main_left = min((line['left'] for line in text if line['left'] >= sub['right']), default=float('inf'))
+    def in_part(line):
+        return (line['region'] not in ('pt', 'loyalty') and line['left'] < main_left
+                and line['baseline'] > sub['baseline'] - SAME_ROW_EM * sub['em'])
+    return {'': [line for line in lines if not in_part(line)], part: [line for line in lines if in_part(line)]}
+
+
+def fold(text):
+    for pattern, replacement in FOLD:
+        text = re.sub(pattern, replacement, text)
+    return text.strip()
+
+
+def saga_pre_text(lines):
+    """The reminder Card Magician writes on a saga: it names the last chapter,
+    from the badges, or by count when there are none."""
+    badges = [line['text'] for line in lines if line['region'] == 'chapter' and line['text'] in CHAPTERS]
+    if badges:
+        last = max(badges, key=CHAPTERS.index)
+    else:
+        count = len(paragraphs([line for line in lines if line['region'] == 'rules']))
+        last = CHAPTERS[min(max(count, 1), len(CHAPTERS)) - 1]
+    return ('(As this Saga enters and after your draw step, add a lore counter. '
+            f'Sacrifice after {last}.)')
+
+
+def pre_text(pre, lines, template):
+    """The card's own reminder, or None when it is the template's."""
+    if template in SAGAS:
+        standard = saga_pre_text(lines)
+    elif template in CLASSES:
+        standard = CLASS_PRE_TEXT
+    else:
+        return None
+    text = '\n'.join(join(group) for group in paragraphs(pre))
+    return None if not text or fold(text) == fold(standard) else text
+
+
+def post_text_split(lines, template):
+    """(rules lines below a saga creature's type line, the other lines)."""
+    types = [line['baseline'] for line in lines if line['region'] == 'type']
+    if template not in POST_TEXT_TEMPLATES or not types:
+        return [], lines
+    below = max(types)
+    post = [line for line in lines if line['region'] == 'rules' and line['baseline'] > below]
+    return post, [line for line in lines if not (line['region'] == 'rules' and line['baseline'] > below)]
+
+
+def assemble(lines, template):
+    """Fields and parts of one image, in answer-key form."""
+    lines = [line for line in lines if line.get('text') is not None]
+    pre = [line for line in lines if line['region'] == 'pre']
+    lines = [line for line in lines if line['region'] != 'pre']
+    post, lines = post_text_split(lines, template)
+    parts = split_parts(lines, template)
+    result = {'fields': fields_of(parts.pop(''), template)}
+    result['fields']['preText'] = pre_text(pre, lines, template)
+    result['fields']['postText'] = '\n'.join(join(group) for group in paragraphs(post)) or None
+    if parts:
+        result['parts'] = {name: fields_of(part_lines, template, with_stats=False) for name, part_lines in parts.items()}
+    return result
