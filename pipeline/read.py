@@ -17,6 +17,12 @@ Per card:
 4. Lines outside where that template puts text are dropped (text masks),
    and the rest are read.
 5. Assembly turns the read lines into fields (assembly/assemble.py).
+6. The art's place follows from the template (layout/art.py): "art" lists
+   each art slot's box, [left, top, width, height] in the image's pixels.
+   With --art DIR, each is also cut out and saved as a PNG named after the
+   image (" - Top" and " - Bottom" for split halves), and its entry gets a
+   "file". A cut is the whole box, with what the frame covers left
+   transparent (--art-fill black to fill it instead).
 
 With --onnx, the models exported by export/to_onnx.py run in ONNX Runtime
 on the CPU instead of PyTorch, as an app without Python would run them.
@@ -53,6 +59,7 @@ from evaluate import Reader, recognizer_crops  # noqa: E402
 from extract import card_inputs  # noqa: E402
 from predict import VisualModel  # noqa: E402
 from rules import card_facts, facts  # noqa: E402
+from art import art_boxes, cut, load_visibility, visibility_for  # noqa: E402
 
 # assembly/assemble.py by path: its directory's evaluate.py is not the detector's.
 _spec = importlib.util.spec_from_file_location('assemble', os.path.join(ROOT, 'assembly/assemble.py'))
@@ -64,6 +71,7 @@ DEFAULTS = {
     'masks': 'data/detector/det-3/masks.npz',
     'recognizer': 'data/recognizer/crnn-4/best.pt',
     'visual': 'data/visual/vis-1',
+    'art_visibility': 'data/layout/art-visibility.npz',
 }
 NOT_A_CARD = 'not a card: no name or type line found'
 FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'power', 'toughness',
@@ -89,8 +97,9 @@ class OnnxNet:
 
 
 class Pipeline:
-    def __init__(self, detector, masks, recognizer, visual, device):
+    def __init__(self, detector, masks, recognizer, visual, device, art_visibility=None):
         self.device = device
+        self.art_maps = load_visibility(art_visibility) if art_visibility and os.path.exists(art_visibility) else {}
         self.detector = load_detector(detector, device)
         self.masks = text_masks.load(masks)
         self.reader = Reader(recognizer, device)
@@ -105,8 +114,10 @@ class Pipeline:
         self.visual.models = {task: OnnxNet(os.path.join(directory, f'visual-{task}.onnx'))
                               for task in self.visual.models}
 
-    def read(self, images):
-        """Card JSON for a batch of open RGB images."""
+    def read(self, images, art_fill=False):
+        """Card JSON for a batch of open RGB images. With art_fill (None for
+        transparent, or an RGB color), each art entry also gets its cut
+        ("image", a PIL image, layout/art.py cut())."""
         scaled = [scaled_card(image) for image in images]
         tensors = [card_tensor(image, done) for image, done in zip(images, scaled)]
         batch = torch.stack([tensor for tensor, _, _ in tensors]).to(self.device)
@@ -117,6 +128,13 @@ class Pipeline:
         cards, crops, owners = [], [], []
         for index, (image, (_, scale), found, seen) in enumerate(zip(images, scaled, found_all, seen_all)):
             card = card_facts(facts(found), seen)
+            card['art'] = []
+            for index, (slot, box) in enumerate(art_boxes(card, found, clear=seen.get('clear', False))):
+                entry = {'slot': slot, 'box': [round(value / scale) for value in box]}
+                if art_fill is not False:
+                    shown = visibility_for(self.art_maps, card['sourceTemplate'], index, box)
+                    entry['image'] = cut(image, entry['box'], shown, art_fill)
+                card['art'].append(entry)
             if card['layout'] in ('split', 'aftermath', 'room'):
                 found = []  # rotated text is not read yet
             elif not any(line['region'] in ('name', 'type') for line in found):
@@ -136,7 +154,7 @@ class Pipeline:
         if card.get('error'):
             return {'error': card['error']}
         result = {'renderer': card['renderer'], 'layout': card['layout'], 'template': card['template'],
-                  'faceSymbol': card['faceSymbol']}
+                  'faceSymbol': card['faceSymbol'], 'art': card['art']}
         if card['layout'] in ('split', 'aftermath', 'room'):
             return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
         assembled = assembly.assemble(lines, card['sourceTemplate'])
@@ -145,6 +163,19 @@ class Pipeline:
         if assembled.get('parts'):
             result['parts'] = assembled['parts']
         return result
+
+
+ART_SUFFIXES = {'artImage': '', 'top.artImage': ' - Top', 'bottom.artImage': ' - Bottom'}
+
+
+def save_art(path, card, directory):
+    """Saves each art cut of a card (read(art_fill=...)) as a PNG in
+    `directory`, named after the image, in place of its "image"."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    for entry in card.get('art', []):
+        name = f"{stem}{ART_SUFFIXES.get(entry['slot'], ' - ' + entry['slot'])}.png"
+        entry.pop('image').save(os.path.join(directory, name))
+        entry['file'] = name
 
 
 def batches(items, size):
@@ -161,6 +192,9 @@ def main():
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--failures', default='20')
     parser.add_argument('--progress', action='store_true', help='report progress on stderr')
+    parser.add_argument('--art', help='also save each card\'s art, cut out, as PNGs in this folder')
+    parser.add_argument('--art-fill', choices=['transparent', 'black'], default='transparent',
+                        help='what goes where the frame covers the art')
     parser.add_argument('--onnx', help='run the ONNX models exported to this folder (export/to_onnx.py), on the CPU')
     for name, path in DEFAULTS.items():
         parser.add_argument(f'--{name}', default=os.path.join(ROOT, path))
@@ -169,7 +203,8 @@ def main():
         parser.error('give images or --dataset, not both')
 
     pipeline = Pipeline(args.detector, args.masks, args.recognizer, args.visual,
-                        torch.device('cpu' if args.onnx else 'cuda'))
+                        torch.device('cpu' if args.onnx else 'cuda'), args.art_visibility)
+    art_fill = False if not args.art else (0, 0, 0) if args.art_fill == 'black' else None
     if args.onnx:
         pipeline.use_onnx(args.onnx)
     if args.dataset:
@@ -179,6 +214,8 @@ def main():
         predictions = os.path.join(args.out, 'predictions.jsonl')
     else:
         paths, predictions = args.images, args.out
+    if args.art:
+        os.makedirs(args.art, exist_ok=True)
 
     seconds, done = 0.0, 0
     with open(predictions, 'w') as out:
@@ -192,9 +229,11 @@ def main():
                     readable.append(path)
                 except (OSError, ValueError) as error:  # not an image Pillow can read
                     out.write(json.dumps({'image': path, 'error': f'unreadable image: {error}'}, ensure_ascii=False) + '\n')
-            cards = pipeline.read(images) if images else []
+            cards = pipeline.read(images, art_fill) if images else []
             seconds += time.time() - began
             for path, card in zip(readable, cards):
+                if args.art and not card.get('error'):
+                    save_art(path, card, args.art)
                 out.write(json.dumps({'image': path, **card}, ensure_ascii=False) + '\n')
             done += len(chunk)
             if args.progress:
