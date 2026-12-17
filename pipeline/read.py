@@ -19,7 +19,10 @@ Per card:
 5. Assembly turns the read lines into fields (assembly/assemble.py).
 
 Rotated cards are recognized but not yet read: they get their layout,
-template and renderer, with no fields.
+template and renderer, no fields, and "unread": "rotated text". A file that
+isn't a readable image gets a line {"image", "error"}. Each output line has
+the image path as given; --progress writes {"done", "total"} lines to stderr
+after each batch.
 """
 import argparse
 import importlib.util
@@ -120,6 +123,7 @@ def main():
     parser.add_argument('--out', required=True, help='JSON lines for images; a directory for a dataset')
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--failures', default='20')
+    parser.add_argument('--progress', action='store_true', help='report progress on stderr')
     for name, path in DEFAULTS.items():
         parser.add_argument(f'--{name}', default=os.path.join(ROOT, path))
     args = parser.parse_args()
@@ -135,18 +139,25 @@ def main():
     else:
         paths, predictions = args.images, args.out
 
-    seconds = 0.0
+    seconds, done = 0.0, 0
     with open(predictions, 'w') as out:
         for chunk in batches(paths, args.batch):
             began = time.time()
-            images = []
+            images, readable = [], []
             for path in chunk:
-                with Image.open(os.path.join(args.dataset or '', path)) as image:
-                    images.append(image.convert('RGB'))
-            cards = pipeline.read(images)
+                try:
+                    with Image.open(os.path.join(args.dataset or '', path)) as image:
+                        images.append(image.convert('RGB'))
+                    readable.append(path)
+                except (OSError, ValueError) as error:  # not an image Pillow can read
+                    out.write(json.dumps({'image': path, 'error': f'unreadable image: {error}'}, ensure_ascii=False) + '\n')
+            cards = pipeline.read(images) if images else []
             seconds += time.time() - began
-            for path, card in zip(chunk, cards):
+            for path, card in zip(readable, cards):
                 out.write(json.dumps({'image': path, **card}, ensure_ascii=False) + '\n')
+            done += len(chunk)
+            if args.progress:
+                print(json.dumps({'done': done, 'total': len(paths)}), file=sys.stderr, flush=True)
     print(f'{len(paths)} cards, {1000 * seconds / max(len(paths), 1):.0f} ms per card '
           f'(batches of {args.batch}, image decoding included)', flush=True)
 
