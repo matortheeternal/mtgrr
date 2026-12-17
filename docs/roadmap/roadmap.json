@@ -1,6 +1,6 @@
 {
   "schema": "mtgrr/roadmap@1",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "destination": {
     "title": "Custom cards back to data",
     "text": "Turn images of custom Magic cards back into structured data, so designers can move their sets between card-making tools.",
@@ -336,20 +336,23 @@
         },
         {
           "title": "Art crop",
-          "status": "next",
+          "status": "done",
           "track": "Pipeline",
-          "summary": "Cut each card's artwork out of its image, so the art comes along on import.",
+          "summary": "Each card's artwork is cut out of its image, the size of the template's art window, so it drops back into place on import. Parts the frame covers are left blank.",
           "facts": [
-            "no new model needed: each template's art window is known"
-          ]
+            "art window within 2 px on 2,130 of 2,148 held-out Card Magician cards",
+            "Card Magician import still to pick it up"
+          ],
+          "date": "2026-12-16"
         },
         {
           "title": "Watermarks",
-          "status": "next",
+          "status": "active",
           "track": "Models",
           "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol.",
           "facts": [
-            "Card Magician offers about 105",
+            "Card Magician offers 89",
+            "full-color mana watermarks only on cards without text, as designers use them",
             "an addition to the image model"
           ]
         },
