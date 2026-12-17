@@ -3,16 +3,19 @@
 // An image counts as an error when any primary field differs from its key
 // after typography folding (CM draws straight quotes curly, and so on). Text
 // keeps its line structure: a paragraph break in the wrong place is an error.
-// Flavor text is scored but reported separately; CM's own reminder text
-// (answer-key autoText) is not scored.
+// Flavor text is scored but reported separately. A saga's or class's own
+// reminder (preText) and a saga creature's post text are primary, as they can
+// hold abilities ("Read ahead"); the reminder CM writes itself when a card
+// sets none (answer-key autoText) is not scored, so reading it as anything
+// else is a preText error.
 
 export const PRIMARY_FIELDS = [
-    'layout', 'template', 'name', 'manaCost', 'typeLine', 'rulesText',
+    'layout', 'template', 'name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText',
     'power', 'toughness', 'loyalty', 'colorIndicator', 'rarity'
 ];
 const PART_FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'power', 'toughness', 'loyalty'];
 const SHARED_FIELDS = ['fuseText', 'roomText'];
-const TEXT_FIELDS = new Set(['name', 'typeLine', 'rulesText', 'flavorText', 'fuseText', 'roomText']);
+const TEXT_FIELDS = new Set(['name', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'fuseText', 'roomText']);
 
 const TYPOGRAPHY = [
     [/[“”„‟″]/g, '"'],

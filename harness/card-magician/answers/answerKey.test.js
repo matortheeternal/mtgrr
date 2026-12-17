@@ -24,6 +24,8 @@ const REGION_SOURCES = {
     'Text/rules': { module: 'Text', path: ['auto-fit-text.text', 'div.rules-text', 'p'] },
     'Text/flavor': { module: 'Text', path: ['auto-fit-text.text', 'div.flavor-text', 'p'] },
     'SagaText/rules': { module: 'SagaText', path: ['auto-fit-text.text', 'div.rules-text', 'div.saga-chapter', 'div.chapter-content', 'p'] },
+    'SagaText:renderPreText/pre': { module: 'SagaText', render: 'renderPreText', path: ['auto-fit-text', 'div.pre-text', 'p'] },
+    'SagaText:renderPostText/post': { module: 'SagaText', render: 'renderPostText', path: ['auto-fit-text', 'div.post-text', 'p'] },
     'PT:renderPT': { module: 'PT', render: 'renderPT', path: ['div.pt-text', 'span'] },
     Loyalty: { module: 'Loyalty', path: ['div.loyalty-text', 'div'] }
 };
@@ -99,7 +101,7 @@ describe('answerKey', () => {
         assert.deepEqual(key.fields, {
             name: 'Bear', manaCost: '{1}{G}', typeLine: 'Creature — Bear', rulesText: 'Trample',
             flavorText: '"Grr."', power: '2', toughness: '2', loyalty: null,
-            colorIndicator: null, rarity: 'common'
+            preText: null, postText: null, colorIndicator: null, rarity: 'common'
         });
         assert.deepEqual(key.check, { ok: true, mismatches: [] });
     });
@@ -167,6 +169,56 @@ describe('answerKey', () => {
         }, 'saga');
         assert.equal(key.fields.rulesText, 'I, II — Draw a card.\nIII — Scry 2.');
         assert.deepEqual(key.check, { ok: true, mismatches: [] });
+    });
+
+    describe('saga reminders and post text', () => {
+        const DEFAULT_REMINDER = '(As this Saga enters and after your draw step, add a lore counter. Sacrifice after II.)';
+        const tale = extra => ({
+            front: {
+                template: 'magic/M15/Saga', name: 'Tale', manaCost: { symbols: '1G' },
+                superType: 'Enchantment', subType: 'Saga',
+                rulesText: 'I — Draw a card.\nII — Scry 2.', rarity: 'common', ...extra
+            }
+        });
+        const regions = (pre, extra = {}) => ({
+            Name: ['Tale'], Cost: [[{ symbol: '{1}' }, { symbol: '{G}' }]],
+            'SagaText:renderPreText/pre': [pre],
+            Type: ['Enchantment — Saga'],
+            'SagaText/rules': [[{ chapter: 'I' }, 'Draw a card.'], [{ chapter: 'II' }, 'Scry 2.']],
+            ...extra
+        });
+
+        test("leaves Card Magician's own reminder out of the fields", () => {
+            const key = keyFor(tale(), { template: 'magic/M15/Saga', regions: regions(DEFAULT_REMINDER) }, 'saga');
+            assert.equal(key.fields.preText, null);
+            assert.deepEqual(key.autoText, { 'SagaText:renderPreText/pre': DEFAULT_REMINDER });
+            assert.deepEqual(key.check, { ok: true, mismatches: [] });
+        });
+
+        test("keeps the card's own reminder as preText", () => {
+            const pre = '(Add a quest counter as this enters.)';
+            const key = keyFor(tale({ preText: pre }), { template: 'magic/M15/Saga', regions: regions(pre) }, 'saga');
+            assert.equal(key.fields.preText, pre);
+            assert.equal(key.autoText, undefined);
+            assert.deepEqual(key.check, { ok: true, mismatches: [] });
+        });
+
+        test('flags a preText that was not drawn', () => {
+            const key = keyFor(tale({ preText: 'Read ahead' }), { template: 'magic/M15/Saga', regions: regions(DEFAULT_REMINDER) }, 'saga');
+            assert.equal(key.check.ok, false);
+            assert.equal(key.check.mismatches[0].field, 'preText');
+        });
+
+        test("checks a saga creature's postText", () => {
+            const card = tale({ template: 'magic/M15/SagaCreature', postText: 'Flying' });
+            const key = keyFor(card, {
+                template: 'magic/M15/SagaCreature',
+                regions: regions(DEFAULT_REMINDER, { 'SagaText:renderPostText/post': ['Flying'] })
+            }, 'saga');
+            assert.equal(key.fields.postText, 'Flying');
+            assert.equal(key.fields.rulesText, 'I — Draw a card.\nII — Scry 2.');
+            assert.deepEqual(key.check, { ok: true, mismatches: [] });
+        });
     });
 
     test('expects the default common symbol on cards without a rarity', () => {

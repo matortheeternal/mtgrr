@@ -110,6 +110,60 @@ describe('saga', () => {
         assert.equal(saga.rulesText, 'I, II — Draw a card.\nIII — Gain 3 life.');
     });
 
+    test('leaves the standard reminder to Card Magician', () => {
+        const saga = front({
+            shape: 'saga', card_name: 'Tale', cost: '{1}{B}', type: 'Enchantment — Saga',
+            special_text: `${reminder}\nI — Draw a card.\nII — Scry 2.\nIII — Gain 3 life.`
+        });
+        assert.equal(saga.preText, undefined);
+    });
+
+    test('keeps a reminder of its own as preText', () => {
+        const saga = front({
+            shape: 'saga', card_name: 'Quest', cost: '{1}{B}', type: 'Enchantment — Saga',
+            special_text: '[i](Add a quest counter as this enters. Sacrifice after 3.)[/i]\n'
+                + 'I — Draw a card.\nII — Scry 2.\nIII — Gain 3 life.'
+        });
+        assert.equal(saga.preText, '(Add a quest counter as this enters. Sacrifice after 3.)');
+        assert.equal(saga.rulesText, 'I — Draw a card.\nII — Scry 2.\nIII — Gain 3 life.');
+    });
+
+    test('keeps a standard reminder whose chapter count differs from the chapters', () => {
+        const saga = front({
+            shape: 'saga', card_name: 'Tale', cost: '{1}{B}', type: 'Enchantment — Saga',
+            special_text: `${reminder}\nI, II, III — Draw a card.\nIV — Gain 3 life.`
+        });
+        assert.equal(saga.preText,
+            '(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)');
+    });
+
+    test('puts the text after "---" in postText', () => {
+        const saga = front({
+            shape: 'saga', card_name: 'Tale', cost: '{1}{B}', type: 'Enchantment Creature — Saga Spirit',
+            pt: '3/3', special_text: `${reminder}\nI — Draw a card.\nII — Scry 2.\nIII — Gain 3 life.\n---\nFlying`
+        });
+        assert.equal(saga.rulesText, 'I — Draw a card.\nII — Scry 2.\nIII — Gain 3 life.');
+        assert.equal(saga.postText, 'Flying');
+        assert.equal(saga.preText, undefined);
+    });
+
+    test('rejects text after "---" on a saga that is not a creature', () => {
+        const saga = convert({
+            shape: 'saga', card_name: 'Tale', cost: '{1}{B}', type: 'Enchantment — Saga',
+            special_text: 'I — Draw a card.\nII — Scry 2.\n---\nYou have no maximum hand size.'
+        });
+        assert.equal(saga.rejected, 'saga-post-text');
+    });
+
+    test('ignores a "---" with nothing after it', () => {
+        const saga = front({
+            shape: 'saga', card_name: 'Tale', cost: '{1}{B}', type: 'Enchantment — Saga',
+            special_text: 'I — Draw a card.\nII — Scry 2.\n---'
+        });
+        assert.equal(saga.rulesText, 'I — Draw a card.\nII — Scry 2.');
+        assert.equal(saga.postText, undefined);
+    });
+
     test('uses the creature saga template for creatures', () => {
         const saga = front({
             shape: 'saga', card_name: 'Tale', cost: '{1}{B}', type: 'Enchantment Creature — Saga Spirit',
@@ -130,6 +184,17 @@ describe('class', () => {
         assert.equal(card.template, 'magic/M15/Class');
         assert.equal(card.rulesText,
             'You have no maximum hand size.\n{2}{U}: Level 2\nDraw two cards.\n{4}{U}: Level 3\nScry 1.');
+        assert.equal(card.preText, undefined);
+    });
+
+    test('keeps a reminder of its own as preText', () => {
+        const card = front({
+            shape: 'class', card_name: 'Page Class', cost: '{U}', type: 'Enchantment — Class',
+            special_text: '[i](Choose only one page as a sorcery to add its effects.)[/i]\n'
+                + 'Draw a card.\n{2}{U}: Level 2\nScry 1.'
+        });
+        assert.equal(card.preText, '(Choose only one page as a sorcery to add its effects.)');
+        assert.equal(card.rulesText, 'Draw a card.\n{2}{U}: Level 2\nScry 1.');
     });
 
     test('rejects class-shaped designs that are not Classes', () => {

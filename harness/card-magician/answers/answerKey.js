@@ -9,12 +9,19 @@
 // (whether a color indicator or rarity symbol was drawn) come from the label.
 import { regionTexts } from '../labels/visibleText.js';
 
-export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@1';
+// @2 added preText and postText: a saga's or class's own reminder, and a saga
+// creature's text below its type line.
+export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@2';
 
 const PARTS = ['adventure', 'top', 'bottom'];
 const SAGA_CHAPTER = /^[IVX]+(?:, [IVX]+)* [—-] /gm;
 const LEVELER_MARKER = /^LEVEL \d+(?:-\d+|\+)$/m;
 const RARITY_CLASS = /\brarity-([a-z]+)\b/;
+// Sagas and classes print a reminder above their text: preText when the card
+// sets one, else Card Magician's own (autoText). Saga creatures print
+// postText below the type line.
+const PRE_TEXT_REGIONS = ['SagaText:renderPreText/pre', 'ClassText/pre'];
+const POST_TEXT_REGION = 'SagaText:renderPostText/post';
 const WUBRG = 'WUBRG';
 
 // Typography Card Magician applies while drawing (curly quotes, dashes) and
@@ -225,10 +232,14 @@ export function answerKey({ label, card, design, manaScribe }) {
 
     const fields = {
         ...partFields(face, manaScribe),
+        preText: plainText(present(face.preText), face, manaScribe),
+        postText: plainText(present(face.postText), face, manaScribe),
         colorIndicator: colorIndicator(face, drawn),
         rarity: drawnRarity(label)
     };
     checkPart(checker, fields, '', kind);
+    if (fields.preText) checker.compare('preText', fields.preText, PRE_TEXT_REGIONS);
+    checker.compare('postText', fields.postText, POST_TEXT_REGION);
     // The rarity field defaults to common; tokens are rendered without one.
     const rarity = present(face.rarity) ?? 'common';
     if (fields.rarity !== rarity)
@@ -239,9 +250,10 @@ export function answerKey({ label, card, design, manaScribe }) {
         partKeys[part] = partFields(face[part], manaScribe);
         checkPart(checker, partKeys[part], `${part}.`, rulesKind(face[part]));
     }
-    // Text Card Magician writes on its own: saga and class reminders, and the
-    // Room reminder when the design gives no shared text.
-    const autoText = Object.fromEntries(Object.entries(visible).filter(([key]) => key.endsWith('/pre')));
+    // Text Card Magician writes on its own: saga and class reminders when the
+    // card sets none, and the Room reminder when it gives no shared text.
+    const autoText = Object.fromEntries(Object.entries(visible)
+        .filter(([key]) => key.endsWith('/pre') && !checker.consumed.has(key)));
     const shared = {};
     for (const [field, region] of [['fuseText', 'FuseText/rules'], ['roomText', 'RoomText/rules']]) {
         if (present(face[field])) {

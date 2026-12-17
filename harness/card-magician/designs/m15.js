@@ -36,17 +36,42 @@ const LOYALTY_ABILITY = /^\[([+−-]?)(\d+|X)\]:\s*/gm;
 const TALL_WALKER_ABILITIES = 5;
 const TALL_WALKER_PARAGRAPHS = 6;
 const CONVERTED_LOYALTY_ABILITY = /^[+−]?(?:\d+|X): /;
-const SAGA_REMINDER = /^\(.*\blore counter\b.*\)$/i;
 const SACRIFICE_AFTER = /Sacrifice after ([IVX]+)\b/i;
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const CHAPTER_PREFIX = /^[IVX]+(?:, [IVX]+)* [—-] /;
 const BBCODE_TAG = /\[\/?[ib]\]/g;
 
 // Class levels: EggHub has "{2}{U}: Level 2" (sometimes without the colon);
-// Card Magician's ClassText reads "{2}{U}: Level 2". Its default pre-text is
-// the standard reminder, so that line is removed.
+// Card Magician's ClassText reads "{2}{U}: Level 2".
 const CLASS_LEVEL = /^\s*((?:\{[^{}]+\})+)\s*:?\s*(Level\s+\d+)\s*$/i;
-const CLASS_REMINDER = /^\(Gain the next level as a sorcery to add its ability\.\)$/i;
+
+// Sagas and Classes print a reminder above their text, which Card Magician
+// writes itself unless the card's preText says otherwise. A design's own
+// reminder (a first line in parentheses) is kept as preText only when it
+// differs from the one Card Magician would write.
+const REMINDER_LINE = /^\(.*\)$/;
+const SAGA_PRE_TEXT = lastChapter => '(As this Saga enters and after your draw step, add a lore counter. '
+    + `Sacrifice after ${lastChapter}.)`;
+const CLASS_PRE_TEXT = '(Gain the next level as a sorcery to add its ability.)';
+// EggHub sagas put text that follows the chapters (such as a saga creature's
+// other abilities) after a "---" line. Card Magician prints it as postText,
+// below the type line, but only on saga creatures: the Saga template has no
+// place for it.
+const POST_TEXT_BREAK = /^-{3,}$/;
+
+function sameText(a, b) {
+    const plain = text => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, '-')
+        .replace(/\s+/g, ' ').trim();
+    return plain(a) === plain(b);
+}
+
+// The highest chapter number in Card Magician saga text ("I, II — ...").
+function lastChapter(chapters) {
+    const numbers = chapters.flatMap(line => line.match(CHAPTER_PREFIX)?.[0].match(/[IVX]+/g) ?? []);
+    return numbers.reduce((last, number) => {
+        return ROMAN_NUMERALS.indexOf(number) > ROMAN_NUMERALS.indexOf(last) ? number : last;
+    }, 'III');
+}
 
 // Levelers: EggHub has "[level 1-3] abilities [4/4]", with the base P/T
 // ending the text before the first level. Card Magician's Main template reads
@@ -156,35 +181,49 @@ class FaceConverter {
         };
     }
 
-    // Card Magician numbers chapters from "I — " prefixes and writes the lore
-    // counter reminder itself, so the reminder is removed from the text. Most
-    // EggHub sagas drop the chapter numbers (MSE keeps them in other fields);
-    // then each line is one chapter, which the reminder's chapter count must
-    // confirm when it is present.
+    // Splits saga text into its reminder line, chapters and post text. Card
+    // Magician numbers chapters from "I — " prefixes. Most EggHub sagas drop
+    // the chapter numbers (MSE keeps them in other fields); then each line is
+    // one chapter, which the reminder's chapter count must confirm when it is
+    // present.
     // Works on EggHub text (BBCode included); rulesText converts it later.
-    sagaChapters(text) {
-        const lines = text.replace(/\r\n?/g, '\n').split('\n')
+    sagaParts(text) {
+        let lines = text.replace(/\r\n?/g, '\n').split('\n')
             .map(line => line.trim()).filter(Boolean);
         const plain = line => line.replace(BBCODE_TAG, '').trim();
-        const sacrificeAfter = lines[0]?.match(SACRIFICE_AFTER)?.[1];
-        if (lines[0] && SAGA_REMINDER.test(plain(lines[0]))) lines.shift();
+        const cut = lines.findIndex(line => POST_TEXT_BREAK.test(plain(line)));
+        const post = cut < 0 ? [] : lines.slice(cut + 1);
+        if (cut >= 0) lines = lines.slice(0, cut);
+        const reminder = lines[0] && REMINDER_LINE.test(plain(lines[0])) ? lines.shift() : null;
+        const sacrificeAfter = reminder?.match(SACRIFICE_AFTER)?.[1];
         if (lines.some(line => CHAPTER_PREFIX.test(plain(line)))) {
             if (!CHAPTER_PREFIX.test(plain(lines[0]))) throw new Rejection('saga-chapters');
-            return lines;
+            return { reminder, chapters: lines, post };
         }
         if (lines.length < 2 || lines.length > ROMAN_NUMERALS.length)
             throw new Rejection('saga-chapters');
         if (sacrificeAfter && sacrificeAfter.toUpperCase() !== ROMAN_NUMERALS[lines.length - 1])
             throw new Rejection('saga-chapters');
-        return lines.map((line, index) => `${ROMAN_NUMERALS[index]} — ${line}`);
+        return { reminder, chapters: lines.map((line, index) => `${ROMAN_NUMERALS[index]} — ${line}`), post };
+    }
+
+    // {preText} when a design's reminder differs from the template's own.
+    preText(reminder, standard) {
+        if (!reminder) return {};
+        const text = this.rulesText(reminder);
+        return sameText(text, standard) ? {} : { preText: text };
     }
 
     saga(face) {
-        const chapters = this.sagaChapters(face.specialText || face.rulesText);
+        const { reminder, chapters, post } = this.sagaParts(face.specialText || face.rulesText);
         const isCreature = /\bcreature\b/i.test(face.type);
+        if (post.length && !isCreature) throw new Rejection('saga-post-text');
+        const plain = line => line.replace(BBCODE_TAG, '').trim();
         return {
             template: isCreature ? 'magic/M15/SagaCreature' : 'magic/M15/Saga',
             ...this.coloredFields(face, chapters.join('\n')),
+            ...this.preText(reminder, SAGA_PRE_TEXT(lastChapter(chapters.map(plain)))),
+            ...(post.length ? { postText: this.rulesText(post.join('\n')) } : {}),
             ...(isCreature ? powerToughness(face.pt) : {})
         };
     }
@@ -192,7 +231,7 @@ class FaceConverter {
     classLevels(text) {
         const lines = text.replace(/\r\n?/g, '\n').split('\n').map(line => line.trim()).filter(Boolean);
         const plain = line => line.replace(BBCODE_TAG, '').trim();
-        if (lines[0] && CLASS_REMINDER.test(plain(lines[0]))) lines.shift();
+        const reminder = lines[0] && REMINDER_LINE.test(plain(lines[0])) ? lines.shift() : null;
         let levels = 0;
         const converted = lines.map(line => {
             const match = plain(line).match(CLASS_LEVEL);
@@ -201,13 +240,15 @@ class FaceConverter {
             return `${match[1]}: ${match[2]}`;
         });
         if (!levels) throw new Rejection('class-levels');
-        return converted.join('\n');
+        return { reminder, rulesText: converted.join('\n') };
     }
 
     class(face) {
+        const { reminder, rulesText } = this.classLevels(face.specialText || face.rulesText);
         return {
             template: 'magic/M15/Class',
-            ...this.coloredFields(face, this.classLevels(face.specialText || face.rulesText))
+            ...this.coloredFields(face, rulesText),
+            ...this.preText(reminder, CLASS_PRE_TEXT)
         };
     }
 

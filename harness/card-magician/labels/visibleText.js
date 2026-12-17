@@ -68,11 +68,13 @@ function collapseWhitespace(text) {
 }
 
 // Regions of a module that hold different fields: rules and flavor text share
-// the Text module, and the hint bar has a left and a right side.
+// the Text module, a saga's reminder and post text are drawn by SagaText, and
+// the hint bar has a left and a right side.
 const REGIONS = {
     'rules-text': 'rules',
     'flavor-text': 'flavor',
     'pre-text': 'pre',
+    'post-text': 'post',
     'flag-left': 'left',
     'flag-right': 'right'
 };
