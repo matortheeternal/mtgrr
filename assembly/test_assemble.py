@@ -74,6 +74,24 @@ class Assemble(unittest.TestCase):
         fields = assemble(lines, 'cc/m15Regular')['fields']
         self.assertEqual((fields['name'], fields['manaCost']), ('Tracker of the Long Road', '{2}{G}'))
 
+    def test_a_speck_beside_a_name_or_type_line_is_dropped(self):
+        # A textured name bar: specks of the art behind it read as letters.
+        lines = [line('Mechanize', 92, 'name', 64, 258, em=37.5), line('T', 93, 'name', 436, 478, em=38.7),
+                 line('Instant', 625, 'type', 64, 174, em=34.2), line('n', 626, 'type', 208, 246, em=31.6)]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual((fields['name'], fields['typeLine']), ('Mechanize', 'Instant'))
+
+    def test_a_short_word_split_from_its_line_is_kept(self):
+        lines = [line('Creature —', 625, 'type', 64, 230, em=34), line('Elf', 626, 'type', 240, 290, em=34),
+                 line('Ox', 92, 'name', 64, 110, em=37)]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual((fields['name'], fields['typeLine']), ('Ox', 'Creature — Elf'))
+
+    def test_straight_apostrophes_misread_are_mended(self):
+        lines = stack(["target creature can ’t be blocked. It’s", "that source’'s controller's turn."], 700, [0.97])
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual(fields['rulesText'], "target creature can’t be blocked. It’s that source’s controller's turn.")
+
     def test_walker_costs_go_before_their_ability(self):
         lines = [*stack(['Static ability that wraps', 'onto a second line.'], 685, [0.95], left=102),
                  *stack(['Up to one target creature can\'t block', 'this turn.'], 836, [0.95], left=138),

@@ -26,12 +26,23 @@ template (from the template classifier, once it exists).
 - A saga creature's text below its type line is its postText.
 - A name never holds mana symbols: from the first one on, a name line is
   the mana cost run into it (Card Conjurer sets long names that close).
+- A name or type line is one run of text: a speck beside it, narrower than
+  STRAY_EM and further from the rest of its line than STRAY_GAP_EM, is frame
+  or art read as a letter (a textured name bar), and is dropped. In val, no
+  name or type line is ever split this way.
+- Card Magician drew apostrophes straight (') until it set them curly in
+  December 2026, and the reader has only seen curly ones: it reads a straight
+  one as ’' or as ’ with a space before it ("can ’t"). Both are mended, as
+  neither occurs in val's lines or in any key.
 """
 import re
 
 BREAK_EM = 1.15
 SAME_ROW_EM = 0.5
 GAP_EM = 0.15  # a gap wider than this between lines on one baseline is a space
+STRAY_EM, STRAY_GAP_EM = 1.5, 0.6
+SINGLE_LINE_REGIONS = ('name', 'type')
+APOSTROPHES = [(re.compile(r"’'|'’"), '’'), (re.compile(r"(?<=[A-Za-z]) ’(?=(?:s|t|d|m|ll|re|ve)\b)"), '’')]
 # Badges of one chapter ("I, II") are closer than this, in badge heights. The
 # renderers space them differently: Card Magician's badges of one chapter are
 # 0.06 apart and of separate chapters 0.12 or more; MSE's are 0.18 apart and
@@ -327,9 +338,29 @@ def post_text_split(lines, template):
     return post, [line for line in lines if not (line['region'] == 'rules' and line['baseline'] > below)]
 
 
+def mend(text):
+    """A line's text with straight apostrophes misread (APOSTROPHES) mended."""
+    for pattern, replacement in APOSTROPHES:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def is_stray(line, lines):
+    """A narrow piece of a name or type line well apart from the rest of it."""
+    if line['region'] not in SINGLE_LINE_REGIONS or line['right'] - line['left'] >= STRAY_EM * line['em']:
+        return False
+    row = [other for other in lines if other is not line and other['region'] == line['region']
+           and abs(other['baseline'] - line['baseline']) < SAME_ROW_EM * min(other['em'], line['em'])]
+    if not any(other['right'] - other['left'] >= STRAY_EM * other['em'] for other in row):
+        return False  # nothing wider to be the line itself
+    gap = min(max(other['left'] - line['right'], line['left'] - other['right']) for other in row)
+    return gap > STRAY_GAP_EM * line['em']
+
+
 def assemble(lines, template):
     """Fields and parts of one image, in answer-key form."""
-    lines = [line for line in lines if line.get('text') is not None]
+    lines = [{**line, 'text': mend(line['text'])} for line in lines if line.get('text') is not None]
+    lines = [line for line in lines if not is_stray(line, lines)]
     pre = [line for line in lines if line['region'] == 'pre']
     lines = [line for line in lines if line['region'] != 'pre']
     post, lines = post_text_split(lines, template)
