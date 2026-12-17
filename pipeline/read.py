@@ -18,9 +18,13 @@ Per card:
    and the rest are read.
 5. Assembly turns the read lines into fields (assembly/assemble.py).
 
+With --onnx, the models exported by export/to_onnx.py run in ONNX Runtime
+on the CPU instead of PyTorch, as an app without Python would run them.
+
 Rotated cards are recognized but not yet read: they get their layout,
 template and renderer, no fields, and "unread": "rotated text". A file that
-isn't a readable image gets a line {"image", "error"}. Each output line has
+isn't a readable image, or shows no card (no name or type line found: a card
+back, a blank), gets a line {"image", "error"}. Each output line has
 the image path as given; --progress writes {"done", "total"} lines to stderr
 after each batch.
 """
@@ -32,6 +36,7 @@ import subprocess
 import sys
 import time
 
+import numpy as np
 import torch
 from PIL import Image
 
@@ -60,8 +65,27 @@ DEFAULTS = {
     'recognizer': 'data/recognizer/crnn-4/best.pt',
     'visual': 'data/visual/vis-1',
 }
+NOT_A_CARD = 'not a card: no name or type line found'
 FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'power', 'toughness',
           'loyalty', 'colorIndicator', 'rarity']
+
+
+class OnnxNet:
+    """An exported model in ONNX Runtime, called like its PyTorch original."""
+
+    def __init__(self, path, regions=None, stride=None):
+        import onnxruntime
+        self.session = onnxruntime.InferenceSession(path, providers=['CPUExecutionProvider'])
+        self.input = self.session.get_inputs()[0].name
+        self.regions, self.stride = regions, stride
+
+    def __call__(self, inputs):
+        array = np.ascontiguousarray(inputs.detach().cpu().numpy())
+        return torch.from_numpy(self.session.run(None, {self.input: array})[0]).to(inputs.device)
+
+    def frames(self, widths):
+        """The reader's output length for lines of these widths."""
+        return torch.div(widths, self.stride, rounding_mode='floor')
 
 
 class Pipeline:
@@ -71,6 +95,15 @@ class Pipeline:
         self.masks = text_masks.load(masks)
         self.reader = Reader(recognizer, device)
         self.visual = VisualModel(visual, device)
+
+    def use_onnx(self, directory):
+        """Runs the exported models in `directory` instead of PyTorch's."""
+        with open(os.path.join(directory, 'config.json')) as file:
+            config = json.load(file)
+        self.detector = OnnxNet(os.path.join(directory, 'detector.onnx'), regions=config['detector']['regions'])
+        self.reader.model = OnnxNet(os.path.join(directory, 'reader.onnx'), stride=config['reader']['stride'])
+        self.visual.models = {task: OnnxNet(os.path.join(directory, f'visual-{task}.onnx'))
+                              for task in self.visual.models}
 
     def read(self, images):
         """Card JSON for a batch of open RGB images."""
@@ -86,6 +119,8 @@ class Pipeline:
             card = card_facts(facts(found), seen)
             if card['layout'] in ('split', 'aftermath', 'room'):
                 found = []  # rotated text is not read yet
+            elif not any(line['region'] in ('name', 'type') for line in found):
+                card['error'], found = NOT_A_CARD, []
             kept = text_masks.keep(found, self.masks.get(card['sourceTemplate']))
             kept = [rescale(line, 1 / scale) for line in kept]  # the file's pixels, for crops
             for line in kept:
@@ -98,6 +133,8 @@ class Pipeline:
 
     @staticmethod
     def assemble(card, lines):
+        if card.get('error'):
+            return {'error': card['error']}
         result = {'renderer': card['renderer'], 'layout': card['layout'], 'template': card['template'],
                   'faceSymbol': card['faceSymbol']}
         if card['layout'] in ('split', 'aftermath', 'room'):
@@ -124,13 +161,17 @@ def main():
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--failures', default='20')
     parser.add_argument('--progress', action='store_true', help='report progress on stderr')
+    parser.add_argument('--onnx', help='run the ONNX models exported to this folder (export/to_onnx.py), on the CPU')
     for name, path in DEFAULTS.items():
         parser.add_argument(f'--{name}', default=os.path.join(ROOT, path))
     args = parser.parse_args()
     if bool(args.images) == bool(args.dataset):
         parser.error('give images or --dataset, not both')
 
-    pipeline = Pipeline(args.detector, args.masks, args.recognizer, args.visual, torch.device('cuda'))
+    pipeline = Pipeline(args.detector, args.masks, args.recognizer, args.visual,
+                        torch.device('cpu' if args.onnx else 'cuda'))
+    if args.onnx:
+        pipeline.use_onnx(args.onnx)
     if args.dataset:
         with open(os.path.join(args.dataset, 'index', f'{args.split}.jsonl')) as file:
             paths = [json.loads(line)['image'] for line in file if line.strip()]
