@@ -18,13 +18,18 @@ sees it):
 - indicator: the left end of the type bar, where a color indicator sits.
 - face: the left end of the name bar, where a face symbol sits, anchored on
   the first name's baseline.
+- watermark: the text box below the first type line, at a quarter of the
+  size: a watermark is large and faint, drawn behind the text.
 Windows keep a margin for training jitter, which stands in for the
 detector's position error. A card without the line a window hangs from (no
 type line; rotated text) has no window, and its labels for it are not used.
 
 Labels: the renderer, the layout the thumb must find (normal, split,
-aftermath, room), rarity, the color indicator's colors, and the face symbol.
-Card Magician's answer keys give all of them. MSE and Card Conjurer draw only
+aftermath, room), whether the card has Card Magician's clear frame (its art
+runs under the frame, so the art box is wider: from the render label's Art
+module), rarity, the color indicator's colors, the face symbol and the
+watermark. Card Magician's answer keys give all of them; keys before
+answer-key@3 come from renders without watermarks. MSE and Card Conjurer draw only
 the main, planeswalker and saga layouts with no color indicator or face
 symbol; their rarity comes from the cards they rendered (MSE's set files,
 Card Conjurer's run.json). Card Conjurer's rarity is recorded but not drawn:
@@ -50,6 +55,23 @@ LAYOUTS = ['normal', 'split', 'aftermath', 'room']
 RARITIES = ['common', 'uncommon', 'rare', 'mythic', 'special']
 COLORS = 'WUBRG'
 FACES = ['none', 'day', 'night', 'modal_front', 'modal_back']
+# Card Magician's watermarks, as harness/card-magician/project/watermarks.js
+# lists them.
+_GUILDS = ['wu', 'wr', 'ub', 'ur', 'bg', 'rg', 'wb', 'br', 'wg', 'ug']
+WATERMARKS = ['none', *(f'mana/{c}' for c in 'wubrgc'),
+              *(f'{group}/{guild}' for group in ('mana-pair', 'ravnica', 'og-ravnica', 'ancient-ravnica')
+                for guild in _GUILDS),
+              *(f'{group}/{name}' for group, names in (
+                  ('strixhaven', ['lorehold', 'prismari', 'quandrix', 'silverquill', 'witherbloom']),
+                  ('alara', ['bant', 'esper', 'grixis', 'jund', 'naya']),
+                  ('capenna', ['brokers', 'cabaretti', 'maestros', 'obscura', 'riveteers']),
+                  ('innistrad', ['gavony', 'kessig', 'nephalia', 'stensia']),
+                  ('tarkir', ['abzan', 'jeskai', 'mardu', 'sultai', 'temur', 'atarka', 'dromoka', 'kolaghan',
+                              'ojutai', 'silumgar']),
+                  ('theros', ['akros', 'meletis', 'setessa']),
+                  ('mirrodin', ['mirrodin', 'phyrexia']),
+                  ('other', ['aetherprint', 'chaos', 'colorpie', 'desparked', 'foretell', 'jace-consortium',
+                             'phyrexia', 'planeswalker', 'seekersofcarmot'])) for name in names)]
 
 THUMB = (96, 134)  # width, height
 # Windows in the 750 px card: (left, right) in x, (top, bottom) in y from the
@@ -57,13 +79,19 @@ THUMB = (96, 134)  # width, height
 # at x 650-694, y -33 to +11 from the type baseline; the color indicator at
 # x 64-94, y -26 to +4; the face symbol at x 36-103, y -44 to +17 from the
 # name's baseline. MSE and Card Conjurer draw theirs within a few pixels.
+# A window with a scale is stored that much smaller (its size and margin in
+# the stored pixels). Card Magician draws a watermark centered in the text
+# box (x 56-694, y +13 to +333 from the type baseline on Main), at most 52%
+# of its width and 78% of its height.
 WINDOWS = {
     'rarity': {'anchor': 'type', 'x': (570, 750), 'y': (-68, 36)},
     'indicator': {'anchor': 'type', 'x': (24, 136), 'y': (-60, 28)},
     'face': {'anchor': 'name', 'x': (8, 140), 'y': (-72, 36)},
+    'watermark': {'anchor': 'type', 'x': (22, 726), 'y': (-12, 356), 'scale': 4},
 }
 # The model sees each window less this margin, offset at random in training.
 MARGIN = {'x': 12, 'y': 8}
+CLEAR_ART_LEFT = 40  # Card Magician's clear frame draws Main art from x 30, others from 56
 
 MSE_RARITIES = {'common': 'common', 'uncommon': 'uncommon', 'rare': 'rare', 'mythic rare': 'mythic',
                 'special': 'special'}
@@ -71,7 +99,8 @@ MSE_RARITIES = {'common': 'common', 'uncommon': 'uncommon', 'rare': 'rare', 'myt
 
 def window_shape(kind):
     window = WINDOWS[kind]
-    return window['y'][1] - window['y'][0], window['x'][1] - window['x'][0]
+    scale = window.get('scale', 1)
+    return (window['y'][1] - window['y'][0]) // scale, (window['x'][1] - window['x'][0]) // scale
 
 
 def mse_rarities(root='data/mse'):
@@ -109,19 +138,29 @@ def face_symbol(key):
     return symbol
 
 
-def labels(row, rarities):
+def clear_frame(image_path):
+    """Whether a Card Magician render has the clear frame: its label's Art
+    module starts at the card's edge."""
+    with open(os.path.splitext(image_path)[0] + '.json') as file:
+        label = json.load(file)
+    lefts = [module['box'][0] for module in label['modules'] if module['module'] == 'Art' and module['visible']]
+    return int(label['card']['template'] == 'magic/M15/Main' and bool(lefts) and min(lefts) < CLEAR_ART_LEFT)
+
+
+def labels(row, rarities, image_path):
     """The labels of one index row; None where the renderer doesn't draw it."""
     key = row.get('key')
     if key:
         layout = key['layout'] if key['layout'] in LAYOUTS else 'normal'
         indicator = key['fields'].get('colorIndicator') or []
-        return {'renderer': 'card-magician', 'layout': layout, 'rarity': key['fields'].get('rarity'),
-                'indicator': [int(color in indicator) for color in COLORS], 'face': face_symbol(key)}
+        return {'renderer': 'card-magician', 'layout': layout, 'clear': clear_frame(image_path),
+                'rarity': key['fields'].get('rarity'), 'indicator': [int(color in indicator) for color in COLORS],
+                'face': face_symbol(key), 'watermark': key['fields'].get('watermark') or 'none'}
     renderer = row['renderer']
-    return {'renderer': renderer, 'layout': 'normal',
+    return {'renderer': renderer, 'layout': 'normal', 'clear': 0,
             'rarity': rarities[renderer].get(base_name(row['image'])) if renderer == 'mse' else None,
             'rarityRendered': rarities[renderer].get(base_name(row['image'])),
-            'indicator': [0] * len(COLORS), 'face': 'none'}
+            'indicator': [0] * len(COLORS), 'face': 'none', 'watermark': 'none'}
 
 
 def anchors(lines, scale):
@@ -137,7 +176,11 @@ def anchors(lines, scale):
 def cut(image, kind, anchor):
     window = WINDOWS[kind]
     box = (window['x'][0], round(anchor + window['y'][0]), window['x'][1], round(anchor + window['y'][1]))
-    return np.asarray(image.crop(box))  # outside the card is black
+    pixels = image.crop(box)  # outside the card is black
+    if window.get('scale'):
+        pixels = pixels.resize((pixels.width // window['scale'], pixels.height // window['scale']),
+                               Image.Resampling.BOX)
+    return np.asarray(pixels)
 
 
 def extract(task):
@@ -207,7 +250,8 @@ def main():
             arrays['thumb'][index] = thumb
             for kind, pixels in windows.items():
                 arrays[kind][index] = pixels
-            record = {'image': row['image'], 'source': row['image'].split('/')[1], **labels(row, rarities),
+            record = {'image': row['image'], 'source': row['image'].split('/')[1] if row['image'].startswith('runs/') else 'all',
+                      **labels(row, rarities, tasks[index][0]),
                       'windows': sorted(windows), 'anchors': found}
             if record['renderer'] == 'mse' and record['rarity'] is None:
                 missing += 1

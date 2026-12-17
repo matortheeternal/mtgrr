@@ -10,8 +10,9 @@ scores the result against its answer keys (eval/cli.js).
 Per card:
 1. The line detector finds the text lines and their regions.
 2. The visual model looks at the whole card (renderer; split, aftermath and
-   room cards, whose text is rotated) and at the symbols beside the lines
-   (rarity, color indicator, face symbol).
+   room cards, whose text is rotated; the clear frame), at the symbols beside
+   the lines (rarity, color indicator, face symbol) and at the text box
+   (watermark, in Card Magician's names, such as "ravnica/wu").
 3. The layout rules read the card's template family from where its lines
    sit (layout/rules.py), and the two together give layout and template.
 4. Lines outside where that template puts text are dropped (text masks),
@@ -75,7 +76,7 @@ DEFAULTS = {
 }
 NOT_A_CARD = 'not a card: no name or type line found'
 FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'power', 'toughness',
-          'loyalty', 'colorIndicator', 'rarity']
+          'loyalty', 'colorIndicator', 'rarity', 'watermark']
 
 
 class OnnxNet:
@@ -158,7 +159,8 @@ class Pipeline:
         if card['layout'] in ('split', 'aftermath', 'room'):
             return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
         assembled = assembly.assemble(lines, card['sourceTemplate'])
-        fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': card['rarity']}
+        fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': card['rarity'],
+                  'watermark': card['watermark']}
         result['fields'] = {field: fields.get(field) for field in FIELDS}
         if assembled.get('parts'):
             result['parts'] = assembled['parts']

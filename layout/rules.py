@@ -99,6 +99,8 @@ SOURCE_TEMPLATES = {
     'card-conjurer': {None: 'cc/m15Regular'},
 }
 FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal'}
+# Templates that draw a watermark (Card Magician's M15 Main only).
+WATERMARK_TEMPLATES = {'magic/M15/Main'}
 COLORS = 'WUBRG'
 
 
@@ -116,7 +118,9 @@ def card_facts(line_facts, visual):
     colors = [color for color, shown in zip(COLORS, visual.get('indicator') or []) if shown]
     renderer_templates = SOURCE_TEMPLATES.get(visual['renderer'], {})
     source = renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
+    watermark = visual.get('watermark') if template in WATERMARK_TEMPLATES and not rotated else None
     return {'renderer': visual['renderer'], 'layout': layout, 'template': template,
             'sourceTemplate': template if rotated else source,
             'faceSymbol': visual.get('face') if visual.get('face') not in (None, 'none') else None,
-            'rarity': visual.get('rarity'), 'colorIndicator': colors or None}
+            'rarity': visual.get('rarity'), 'colorIndicator': colors or None,
+            'watermark': watermark if watermark != 'none' else None}

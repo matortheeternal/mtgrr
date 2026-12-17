@@ -1,9 +1,11 @@
-"""The visual model: four small CNNs, one per input (visual/extract.py).
+"""The visual model: five small CNNs, one per input (visual/extract.py).
 
-- thumb: renderer, and the layouts with rotated text (split, aftermath, room)
+- thumb: renderer, the layouts with rotated text (split, aftermath, room),
+  and Card Magician's clear frame (one yes/no output)
 - rarity: the set symbol's rarity
 - indicator: the color indicator's colors, one yes/no output per color
 - face: the face symbol (none, day, night, modal front, modal back)
+- watermark: the watermark behind the text, or none
 
 Each is a plain stack of 3x3 convolutions with max pooling, then average and
 max pooling over the whole map, so the symbol may sit anywhere in its window.
@@ -11,15 +13,15 @@ max pooling over the whole map, so the symbol may sit anywhere in its window.
 import torch
 from torch import nn
 
-from extract import COLORS, FACES, LAYOUTS, RARITIES, RENDERERS
+from extract import COLORS, FACES, LAYOUTS, RARITIES, RENDERERS, WATERMARKS
 
 WIDTHS = (16, 32, 64, 96)
 
 
 def outputs(task):
     """The number of outputs of a task's network."""
-    return {'thumb': len(RENDERERS) + len(LAYOUTS), 'rarity': len(RARITIES), 'indicator': len(COLORS),
-            'face': len(FACES)}[task]
+    return {'thumb': len(RENDERERS) + len(LAYOUTS) + 1, 'rarity': len(RARITIES), 'indicator': len(COLORS),
+            'face': len(FACES), 'watermark': len(WATERMARKS)}[task]
 
 
 class SmallNet(nn.Module):
@@ -39,3 +41,22 @@ class SmallNet(nn.Module):
         features = self.features(images.float() / 255 - 0.5)
         pooled = torch.cat([features.mean((2, 3)), features.amax((2, 3))], 1)
         return self.head(pooled)
+
+
+def read_thumb(row):
+    """The thumb network's renderer, layout and (if it has the output) clear frame."""
+    result = {'renderer': RENDERERS[row[:len(RENDERERS)].argmax()],
+              'layout': LAYOUTS[row[len(RENDERERS):len(RENDERERS) + len(LAYOUTS)].argmax()]}
+    if len(row) > len(RENDERERS) + len(LAYOUTS):
+        result['clear'] = int(row[len(RENDERERS) + len(LAYOUTS)] > 0)
+    return result
+
+
+def load_nets(path, device='cpu'):
+    """{task: SmallNet} from a model.pt, each sized by its saved head."""
+    nets = {}
+    for task, state in torch.load(path, map_location='cpu')['models'].items():
+        net = SmallNet(state['head.weight'].shape[0])
+        net.load_state_dict(state)
+        nets[task] = net.to(device).eval()
+    return nets

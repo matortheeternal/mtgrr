@@ -35,8 +35,8 @@ from onnx import helper, numpy_helper
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, os.path.join(ROOT, 'visual'))
-from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WINDOWS  # noqa: E402
-from nets import SmallNet, outputs  # noqa: E402
+from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS  # noqa: E402
+from nets import load_nets  # noqa: E402
 
 
 def load_module(name, path):
@@ -60,17 +60,15 @@ def load_models(detector, recognizer, visual):
     reader = recognizer_model.CRNN(len(config['tokens']), height=config['height'], stride=config['stride'])
     reader.load_state_dict(checkpoint['model'])
     reader.eval()
-    nets = {}
-    for task, state in torch.load(os.path.join(visual, 'model.pt'), map_location='cpu')['models'].items():
-        net = SmallNet(outputs(task))
-        net.load_state_dict(state)
-        nets[task] = net.eval()
+    nets = load_nets(os.path.join(visual, 'model.pt'))
     settings = {
         'detector': {'regions': det.regions, 'width': 750, 'multiple': 32, 'stride': 2,
                      'channels': det_config.get('width')},
         'reader': {'tokens': config['tokens'], 'height': config['height'], 'stride': config['stride'], 'blank': 0},
         'visual': {'renderers': RENDERERS, 'layouts': LAYOUTS, 'rarities': RARITIES, 'colors': COLORS,
-                   'faces': FACES, 'windows': WINDOWS, 'margin': MARGIN, 'thumb': {'width': THUMB[0], 'height': THUMB[1]}},
+                   'faces': FACES, 'watermarks': WATERMARKS, 'windows': WINDOWS, 'margin': MARGIN,
+                   'thumb': {'width': THUMB[0], 'height': THUMB[1]},
+                   'outputs': {task: net.head.out_features for task, net in nets.items()}},
     }
     return det, reader, nets, settings
 
@@ -161,6 +159,8 @@ def examples(dataset, visual_data):
     crops = torch.rand(3, 3, 48, 320) - 0.5
     windows = {}
     for task in ('thumb', *WINDOWS):
+        if not os.path.exists(os.path.join(visual_data, f'val-{task}.npy')):
+            continue
         array = np.load(os.path.join(visual_data, f'val-{task}.npy'), mmap_mode='r')[:4]
         if task != 'thumb':
             my, mx = MARGIN['y'], MARGIN['x']

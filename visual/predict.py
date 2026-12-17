@@ -21,8 +21,8 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, WINDOWS, extract, found_lines  # noqa: E402
-from nets import SmallNet, outputs  # noqa: E402
+from extract import FACES, MARGIN, RARITIES, WATERMARKS, extract, found_lines  # noqa: E402
+from nets import load_nets, read_thumb  # noqa: E402
 
 sys.path.insert(0, os.path.join(HERE, '../layout'))
 from rules import card_facts, facts  # noqa: E402
@@ -33,13 +33,8 @@ from data import WIDTH, image_scale  # noqa: E402
 
 class VisualModel:
     def __init__(self, directory, device):
-        checkpoint = torch.load(os.path.join(directory, 'model.pt'), map_location='cpu')
         self.device = device
-        self.models = {}
-        for task, state in checkpoint['models'].items():
-            model = SmallNet(outputs(task))
-            model.load_state_dict(state)
-            self.models[task] = model.to(device).eval()
+        self.models = load_nets(os.path.join(directory, 'model.pt'), device)
 
     @staticmethod
     def inputs(thumb, windows):
@@ -61,8 +56,9 @@ class VisualModel:
                 logits = model(images).float().cpu()
             for i, row in zip(have, logits):
                 if task == 'thumb':
-                    results[i]['renderer'] = RENDERERS[row[:len(RENDERERS)].argmax()]
-                    results[i]['layout'] = LAYOUTS[row[len(RENDERERS):].argmax()]
+                    results[i].update(read_thumb(row))
+                elif task == 'watermark':
+                    results[i]['watermark'] = WATERMARKS[row.argmax()]
                 elif task == 'rarity':
                     results[i]['rarity'] = RARITIES[row.argmax()]
                 elif task == 'indicator':
