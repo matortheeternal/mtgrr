@@ -14,6 +14,7 @@ import M15Converter from './designs/m15.js';
 import { sampleDesigns } from './designs/sample.js';
 import SymbolNormalizer, { loadManaScribe } from './designs/symbols.js';
 import { listArt, pickArtSlots } from './project/art.js';
+import { withWatermarks } from './project/watermarks.js';
 import { loadSymbolPool, pickSymbol } from '../symbols/pool.js';
 import { runBatch } from './runBatch.js';
 import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../splits/split.js';
@@ -33,6 +34,8 @@ const options = {
     // Keeps only designs whose converted card JSON matches this regular
     // expression, to render more of what is rare (e.g. "û|\\{H/").
     'text-pattern': { type: 'string' },
+    // The share of M15 Main faces given a random watermark (0 to 1).
+    watermarks: { type: 'string', default: '0' },
     // Renders even when Card Magician has uncommitted changes, which then
     // cannot be reproduced from the recorded commit.
     'allow-dirty': { type: 'boolean', default: false },
@@ -135,8 +138,10 @@ async function main() {
         symbolPool = poolSplit(symbolPool, symbol => symbol.id, split, setSplits.salt);
     }
     log(`${artPool.length} art images, ${symbolPool.length} set symbols`);
+    const watermarkRate = parseFloat(values.watermarks);
     const entries = designs.map(design => ({
         ...design,
+        card: withWatermarks(design.card, design.id, values.seed, watermarkRate),
         art: pickArtSlots(artPool, design, values.seed),
         symbol: pickSymbol(symbolPool, design.id, values.seed)
     }));

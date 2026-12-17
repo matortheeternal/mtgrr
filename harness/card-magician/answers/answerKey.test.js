@@ -36,7 +36,7 @@ const SYMBOL_ASSETS = { '{1}': 'num/1', '{2}': 'num/2', '{G}': 'single/g', '{W}'
  * Builds a label. Each region is a list of blocks (paragraphs); a block is a
  * list of runs: a string of glyphs, {symbol: '{G}'}, or {chapter: 'II'}.
  */
-function label({ template = 'magic/M15/Main', faceKey = 'front', regions = {}, rarity = 'common' }) {
+function label({ template = 'magic/M15/Main', faceKey = 'front', regions = {}, rarity = 'common', watermark = false }) {
     const result = {
         card: { baseName: 'Card', faceKey, template },
         image: { file: 'Card.jpg' },
@@ -71,6 +71,10 @@ function label({ template = 'magic/M15/Main', faceKey = 'front', regions = {}, r
         const source = addSource({ module: 'Rarity', path: [`svg.set-icon.rarity-${rarity}`] }, [99]);
         result.images.push({ source, src: 'blob' });
     }
+    if (watermark) {
+        const source = addSource({ module: 'Watermark', path: ['img'] }, [98]);
+        result.images.push({ source, src: 'blob' });
+    }
     return result;
 }
 
@@ -101,9 +105,19 @@ describe('answerKey', () => {
         assert.deepEqual(key.fields, {
             name: 'Bear', manaCost: '{1}{G}', typeLine: 'Creature — Bear', rulesText: 'Trample',
             flavorText: '"Grr."', power: '2', toughness: '2', loyalty: null,
-            preText: null, postText: null, colorIndicator: null, rarity: 'common'
+            preText: null, postText: null, colorIndicator: null, rarity: 'common', watermark: null
         });
         assert.deepEqual(key.check, { ok: true, mismatches: [] });
+    });
+
+    test('keys a drawn watermark, and flags one the card has but the image lacks', () => {
+        const card = { front: { ...BEAR.front, watermark: 'ravnica/wg' } };
+        const drawn = keyFor(card, { regions: BEAR_REGIONS, watermark: true });
+        assert.equal(drawn.fields.watermark, 'ravnica/wg');
+        assert.equal(drawn.check.ok, true);
+        const missing = keyFor(card, { regions: BEAR_REGIONS });
+        assert.equal(missing.fields.watermark, null);
+        assert.deepEqual(missing.check.mismatches.map(mismatch => mismatch.field), ['watermark']);
     });
 
     test('flags text drawn differently from the card data', () => {

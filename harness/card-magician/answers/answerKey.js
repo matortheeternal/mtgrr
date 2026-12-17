@@ -10,8 +10,8 @@
 import { regionTexts } from '../labels/visibleText.js';
 
 // @2 added preText and postText: a saga's or class's own reminder, and a saga
-// creature's text below its type line.
-export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@2';
+// creature's text below its type line. @3 added the watermark.
+export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@3';
 
 const PARTS = ['adventure', 'top', 'bottom'];
 const SAGA_CHAPTER = /^[IVX]+(?:, [IVX]+)* [—-] /gm;
@@ -235,11 +235,14 @@ export function answerKey({ label, card, design, manaScribe }) {
         preText: plainText(present(face.preText), face, manaScribe),
         postText: plainText(present(face.postText), face, manaScribe),
         colorIndicator: colorIndicator(face, drawn),
-        rarity: drawnRarity(label)
+        rarity: drawnRarity(label),
+        watermark: drawn.has('Watermark') ? present(face.watermark) : null
     };
     checkPart(checker, fields, '', kind);
     if (fields.preText) checker.compare('preText', fields.preText, PRE_TEXT_REGIONS);
     checker.compare('postText', fields.postText, POST_TEXT_REGION);
+    if (Boolean(present(face.watermark)) !== drawn.has('Watermark'))
+        checker.mismatches.push({ field: 'watermark', expected: present(face.watermark), visible: drawn.has('Watermark') });
     // The rarity field defaults to common; tokens are rendered without one.
     const rarity = present(face.rarity) ?? 'common';
     if (fields.rarity !== rarity)
