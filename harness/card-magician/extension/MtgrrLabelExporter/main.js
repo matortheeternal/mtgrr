@@ -41,9 +41,9 @@ function useCardSymbol(sheet) {
 }
 
 // Project settings a card renders with (card.mtgrr.project), such as where
-// the footer puts the rarity. Settings a card leaves out go back to their
+// the footer puts the rarity and which cards get a stamp. Settings a card leaves out go back to their
 // defaults, so one card's settings don't carry over to the next.
-const PROJECT_DEFAULTS = { rarityOrder: 'before' };
+const PROJECT_DEFAULTS = { rarityOrder: 'before', stampBehavior: 'raresHolo' };
 
 function useCardProject(sheet) {
     const settings = sheet.cards[0]?.card.baseCard.mtgrr?.project ?? {};

@@ -102,6 +102,31 @@ function isParagraph(text) {
 const BASIC = /\bbasic\b/i;
 const SNOW = /\bsnow\b/i;
 
+// M15 and M20 tokens center short text, as the templates do when a designer
+// picks them, and use the tall text box for text of more than TALL_TOKEN_LINES
+// lines, at about TOKEN_LINE_CHARACTERS characters a line (rules and flavor).
+const TALL_TOKEN_LINES = 4;
+const TOKEN_LINE_CHARACTERS = 40;
+const MARKUP = /\[\/?[a-z]+\]/gi;
+const SYMBOL = /\{[^}]*\}/g;
+
+export function textLines(face) {
+    const paragraphs = [face.rulesText, face.flavorText]
+        .flatMap(text => String(text ?? '').split('\n'))
+        .map(line => line.replace(MARKUP, '').replace(SYMBOL, 'xx').trim())
+        .filter(Boolean);
+    return paragraphs.reduce((sum, line) => sum + Math.ceil(line.length / TOKEN_LINE_CHARACTERS), 0);
+}
+
+function token(face) {
+    return {
+        ...face,
+        rarity: 'token',
+        centerText: 'short',
+        otherFrameOptions: { ...face.otherFrameOptions, tall: textLines(face) > TALL_TOKEN_LINES }
+    };
+}
+
 // Face restyles by target template: (face, design) -> face. Fields a
 // template's form does not have are dropped; text it cannot show is a
 // rejection. Templates that set a default rarity when picked (their
@@ -114,8 +139,8 @@ const FACES = {
         return { ...without(face, ['faceSymbol', 'setCode', 'postText']), flavorText: null };
     },
     'magic/Classic/Token': face => ({ ...without(face, ['setCode']), rarity: 'token' }),
-    'magic/M15/Token': face => ({ ...face, rarity: 'token' }),
-    'magic/M20/Token': face => ({ ...face, rarity: 'token' }),
+    'magic/M15/Token': token,
+    'magic/M20/Token': token,
     'magic/Spotlight/Map': face => {
         if (hasManaCost(face)) throw new Rejection('map-mana-cost');
         return without(face, ['manaCost', 'colorOverride', 'watermark', 'power', 'toughness', 'showPT']);
@@ -141,7 +166,7 @@ const FACES = {
     }
 };
 
-// Half of the mechanic emblems with two to six paragraphs draw each in a
+// Three in four mechanic emblems with two to six paragraphs draw each in a
 // section of its own, as The Ring does (sections are separated by a blank
 // line). A list stays one section; more sections than fit run off the card.
 const LIST_ITEM = /^\s*[-•*] /;
@@ -150,7 +175,7 @@ const MAX_SECTIONS = 6;
 function hasSections(paragraphs, seed) {
     if (paragraphs.length < 2 || paragraphs.length > MAX_SECTIONS) return false;
     if (paragraphs.some(line => LIST_ITEM.test(line))) return false;
-    return parseInt(sha256(`${seed}:sections`).slice(0, 8), 16) % 2 === 0;
+    return parseInt(sha256(`${seed}:sections`).slice(0, 8), 16) % 4 !== 0;
 }
 
 // Card-level restyles, for templates whose parts are not faces.
@@ -162,10 +187,10 @@ const CARDS = {
 };
 
 // Art slots by target template, when they differ from the layout's. Emblems
-// show a planeswalker symbol without art, so half of them keep it.
+// can show a planeswalker symbol without art; one in four does.
 const ART_SLOTS = {
     'magic/M20/MechanicEmblem': () => ['front.artImage'],
-    'magic/M20/Emblem': (design, seed) => (seed % 2 ? ['front.artImage'] : [])
+    'magic/M20/Emblem': (design, seed) => (seed % 4 ? ['front.artImage'] : [])
 };
 
 /**

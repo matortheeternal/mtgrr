@@ -17,6 +17,7 @@ import { listArt, pickArtSlots } from './project/art.js';
 import { withWatermarks } from './project/watermarks.js';
 import { withOptions } from './project/options.js';
 import { creditNames, withFooter } from './project/footer.js';
+import { stampProject } from './project/stamps.js';
 import { loadSymbolPool, pickSymbol } from '../symbols/pool.js';
 import { runBatch } from './runBatch.js';
 import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../splits/split.js';
@@ -168,7 +169,7 @@ async function main() {
         return {
             ...design,
             card,
-            project,
+            project: { ...stampProject(design.id, values.seed), ...project },
             art: pickArtSlots(artPool, design, values.seed),
             symbol: pickSymbol(symbolPool, design.id, values.seed)
         };

@@ -10,6 +10,11 @@
 // designers put them only on cards without text, such as basic lands: a face
 // with rules or flavor text gets one of the tinted watermarks, and a face
 // without always gets a watermark, a full-color one three times in four.
+//
+// Basic lands without text always show their own color's mana watermark, as
+// Card Magician's Auto watermark draws it and printed basics do (a basic with
+// two land types, its color pair's). Printed basics with flavor text have no
+// watermark, so neither do these.
 import { sha256 } from '../../lib/hash.js';
 
 const GUILDS = ['wu', 'wr', 'ub', 'ur', 'bg', 'rg', 'wb', 'br', 'wg', 'ug'];
@@ -35,6 +40,21 @@ export const FULL_COLOR = WATERMARKS.filter(id => /^mana(-pair)?\//.test(id));
 const TINTED = WATERMARKS.filter(id => !FULL_COLOR.includes(id));
 const TEXTLESS_FULL_COLOR = 0.75;
 
+const BASIC_COLORS = { plains: 'w', island: 'u', swamp: 'b', mountain: 'r', forest: 'g', wastes: 'c' };
+const COLOR_ORDER = 'wubrg';
+
+/** A basic land's own watermark (mana/g, mana-pair/ub), or null. */
+export function basicWatermark(face) {
+    if (!/\bbasic\b/i.test(face.superType ?? '')) return null;
+    const words = String(face.subType ?? '').toLowerCase().match(/[a-z]+/g) ?? [];
+    const colors = [...new Set(words.map(word => BASIC_COLORS[word]).filter(Boolean))];
+    if (colors.length === 1) return `mana/${colors[0]}`;
+    if (colors.length !== 2 || colors.includes('c')) return null;
+    const pair = colors.sort((a, b) => COLOR_ORDER.indexOf(a) - COLOR_ORDER.indexOf(b)).join('');
+    const id = GUILDS.includes(pair) ? pair : [...pair].reverse().join('');
+    return `mana-pair/${id}`;
+}
+
 function hasText(face) {
     return Boolean(String(face.rulesText ?? '').trim() || String(face.flavorText ?? '').trim());
 }
@@ -48,19 +68,24 @@ function fraction(hash, start) {
 }
 
 /**
- * The card with watermarks on its Main faces: on `rate` of faces with text,
- * and on every face without.
+ * The card with watermarks on its Main faces: a textless basic land's own; on
+ * `rate` of faces with text, and on every face without.
  * @param {object} card - A converted card ({front, back?}).
  * @param {string} designId
  * @param {string} seed
  * @param {number} rate - The share of faces with text that get one, 0 to 1.
  */
 export function withWatermarks(card, designId, seed, rate) {
-    if (!rate) return card;
     const result = structuredClone(card);
     for (const faceKey of ['front', 'back']) {
         const face = result[faceKey];
         if (!face || !WATERMARK_TEMPLATES.has(face.template)) continue;
+        const basic = basicWatermark(face);
+        if (basic) {
+            if (!hasText(face)) face.watermark = basic;
+            continue;
+        }
+        if (!rate) continue;
         const hash = sha256(`${seed}:watermark:${designId}:${faceKey}`);
         if (hasText(face)) {
             if (fraction(hash, 0) < rate) face.watermark = pick(TINTED, fraction(hash, 8));

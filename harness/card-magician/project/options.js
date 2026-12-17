@@ -36,6 +36,12 @@ const FIT_RANGES = { chopTop: [4, 40], chopBottom: [4, 40], maxFontSize: [12, 26
 // art size change most of what is drawn around the text.
 const WEIGHTS = { frame: 4, artSize: 3, borderColor: 2, cardStamp: 2 };
 const OPTION_COUNTS = [[1, 0.5], [2, 0.3], [3, 0.2]];
+// Options that make a template what it is get a share of their own, on top of
+// the style options, so that each of their values is drawn often enough: an
+// adventure's frame (normal, Spotlight, reversed) and its page style.
+const FEATURED = {
+    'magic/M15/Adventure': { frame: 0.25, pageStyle: 0.25 }
+};
 // A border color is one of the presets or, this often, any color.
 const HEX_BORDER = 0.3;
 
@@ -176,6 +182,15 @@ export function faceOptions(face, key, { style = 0, fit = 0 } = {}) {
     if (random() < style) {
         const count = weightedPick(OPTION_COUNTS, random);
         Object.assign(values, sampleFrom(available.filter(option => !FIT.has(option.id)), count, random));
+    }
+    if (style > 0) {
+        for (const [id, rate] of Object.entries(FEATURED[face.template] ?? {})) {
+            const option = available.find(entry => entry.id === id);
+            const roll = random();
+            if (!option || Object.hasOwn(values, id) || roll >= rate) continue;
+            const value = optionValue(option, random);
+            if (value !== null) values[id] = value;
+        }
     }
     if (random() < fit) {
         const count = random() < 0.7 ? 1 : 2;

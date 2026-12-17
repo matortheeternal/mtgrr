@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FULL_COLOR, WATERMARKS, withWatermarks } from './watermarks.js';
+import { FULL_COLOR, WATERMARKS, basicWatermark, withWatermarks } from './watermarks.js';
 
 const face = (rulesText, flavorText = '') => ({ template: 'magic/M15/Main', rulesText, flavorText });
 
@@ -29,5 +29,16 @@ describe('withWatermarks', () => {
         const card = { front: { ...face('Flying'), template: 'magic/M15/Walker' } };
         assert.equal(withWatermarks(card, 'd', 's', 1).front.watermark, undefined);
         assert.equal(withWatermarks({ front: face('Flying') }, 'd', 's', 0).front.watermark, undefined);
+    });
+
+    test('gives basic lands their own mana watermark, at any rate', () => {
+        const basic = (subType, superType = 'Basic Land') => ({ ...face(''), superType, subType });
+        assert.equal(withWatermarks({ front: basic('Forest') }, 'd', 's', 0).front.watermark, 'mana/g');
+        assert.equal(basicWatermark(basic('Island', 'Basic Snow Land')), 'mana/u');
+        assert.equal(basicWatermark(basic('Swamp Island')), 'mana-pair/ub');
+        assert.equal(basicWatermark(basic('Forest Plains')), 'mana-pair/wg');
+        assert.equal(basicWatermark(basic('Forest', 'Land')), null);
+        const flavored = { ...basic('Forest'), flavorText: '"Grow."' };
+        assert.equal(withWatermarks({ front: flavored }, 'd', 's', 1).front.watermark, undefined);
     });
 });

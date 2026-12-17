@@ -11,7 +11,9 @@ const SYMBOL_FILE = 'symbol.svg';
 function projectData(exportConfig) {
     return {
         game: 'magic',
-        version: 1,
+        // Version 1 projects predate stamps, and Card Magician leaves them
+        // unstamped.
+        version: 2,
         title: 'MTGRR harness',
         author: '',
         description: '',
@@ -21,6 +23,7 @@ function projectData(exportConfig) {
         language: 'EN',
         collectorNumberFormat: 'cardCodes',
         rarityOrder: 'before',
+        stampBehavior: 'raresHolo',
         exportInfo: {},
         export: {
             CardSheetExporter: { columns: '1', rows: '1', backFaceMode: 'adjacent', leaveLastEmpty: false },

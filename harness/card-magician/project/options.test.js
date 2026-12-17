@@ -97,4 +97,17 @@ describe('withOptions', () => {
         const card = { front: face() };
         assert.equal(withOptions(card, 'd', 's', {}), card);
     });
+
+    test('gives an adventure\'s frame and page style a share of their own', () => {
+        const adventure = { template: 'magic/M15/Adventure' };
+        const counts = { frame: 0, pageStyle: 0, spotlight: 0 };
+        for (let index = 0; index < 1000; index++) {
+            const values = faceOptions(adventure, `a${index}`, { style: 0.2 });
+            if (values.frame) counts.frame++;
+            if (values.frame === 'spotlight') counts.spotlight++;
+            if (values.pageStyle) counts.pageStyle++;
+        }
+        assert.ok(counts.frame > 230 && counts.pageStyle > 230 && counts.spotlight > 70, JSON.stringify(counts));
+        assert.deepEqual(faceOptions(adventure, 'a1', { style: 0 }), {});
+    });
 });

@@ -131,9 +131,19 @@ describe('restyling', () => {
         assert.equal(convert('M15/Token,M20/Token', SOLDIER, 5).template, convert('M15/Token,M20/Token', SOLDIER, 5).template);
     });
 
-    test('shows an emblem\'s default art on half of the emblems', () => {
+    test('shows art on three in four emblems', () => {
         const emblem = { shape: 'token', card_name: 'Rheila', type: 'Emblem — Rheila', rules_text: 'Draw.' };
         assert.deepEqual(convert('M20/Emblem', emblem, 1).artSlots, ['front.artImage']);
-        assert.deepEqual(convert('M20/Emblem', emblem, 2).artSlots, []);
+        assert.deepEqual(convert('M20/Emblem', emblem, 2).artSlots, ['front.artImage']);
+        assert.deepEqual(convert('M20/Emblem', emblem, 4).artSlots, []);
+    });
+
+    test('centers short token text and gives long token text the tall box', () => {
+        const short = convert('M15/Token', SOLDIER, 1).card.front;
+        assert.equal(short.centerText, 'short');
+        assert.equal(short.otherFrameOptions.tall, false);
+        const long = { ...SOLDIER, rules_text: 'When this creature dies, target creature an opponent controls gets -X/-X until end of turn, where X is its power.', flavor_text: 'A long line of flavor text that runs past the edge of the token text box, twice over.' };
+        assert.equal(convert('M20/Token', long, 1).card.front.otherFrameOptions.tall, true);
+        assert.equal(convert('Classic/Token', long, 1).card.front.centerText, undefined);
     });
 });
