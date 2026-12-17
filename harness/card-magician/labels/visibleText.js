@@ -48,7 +48,7 @@ function symbolItems(label) {
 }
 
 // Saga chapter numbers are drawn as icons (SagaText/assets/chapters/II.png).
-const CHAPTER_ICON = /\/chapters\/([IVX]+)\.png$/;
+const CHAPTER_ICON = /\/chapters\/([IVX]+)\.(?:png|webp)$/;
 
 function chapterItems(label) {
     return label.images
@@ -79,7 +79,34 @@ const REGIONS = {
     'flag-right': 'right'
 };
 
+// The footer's parts. M15's footer draws two rows of plain divs (rarity
+// character and collector number; set code • language and the credits), or
+// two columns when the rarity goes after the number (number and set code •
+// language; rarity and the credits), then the footnote and legal line.
+// Classic's draws only the illustrator credit, and its legal line ends with
+// the collector number.
+export const FOOTER_PARTS = ['rarity', 'number', 'setLanguage', 'illustrator', 'designer', 'footnote', 'legal'];
+const FOOTER_GRID = {
+    row: [['rarity', 'number'], ['setLanguage', null]],
+    column: [['number', 'setLanguage'], ['rarity', null]]
+};
+
+function footerRegion(source) {
+    const classes = source.path.flatMap(entry => entry.split('.').slice(1));
+    if (source.render === 'renderLegal') return classes.includes('footnote') ? 'footnote' : 'legal';
+    if (classes.includes('credit-designer')) return 'designer';
+    if (classes.includes('credit-illustrator')) return 'illustrator';
+    const grid = FOOTER_GRID[classes[0]];
+    if (!grid || source.path.length !== 2) return 'illustrator';
+    // DOM child indices of the container and the div in it (whitespace text
+    // nodes come between, so the first child is at 0 or 1).
+    const trailing = source.path.length + (source.kind === 'text' ? 1 : 0);
+    const [outer, inner] = source.order.slice(source.order.length - trailing);
+    return grid[outer > 1 ? 1 : 0][inner > 1 ? 1 : 0] ?? 'illustrator';
+}
+
 function regionOf(source) {
+    if (source.module === 'Footer') return footerRegion(source);
     for (const entry of source.path) {
         for (const className of entry.split('.').slice(1))
             if (Object.hasOwn(REGIONS, className)) return REGIONS[className];

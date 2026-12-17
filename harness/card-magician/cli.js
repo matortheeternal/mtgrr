@@ -10,11 +10,13 @@ import { parseArgs } from 'node:util';
 import { cardMagicianProvenance, staleBuildWarnings } from './app/provenance.js';
 import { prepareExtensions } from './app/extensions.js';
 import { readEgghubCards } from './designs/egghub.js';
-import M15Converter from './designs/m15.js';
+import CardMagicianConverter, { parseTemplates } from './designs/templates.js';
 import { sampleDesigns } from './designs/sample.js';
 import SymbolNormalizer, { loadManaScribe } from './designs/symbols.js';
 import { listArt, pickArtSlots } from './project/art.js';
 import { withWatermarks } from './project/watermarks.js';
+import { withOptions } from './project/options.js';
+import { creditNames, withFooter } from './project/footer.js';
 import { loadSymbolPool, pickSymbol } from '../symbols/pool.js';
 import { runBatch } from './runBatch.js';
 import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../splits/split.js';
@@ -26,6 +28,10 @@ const options = {
     'batch-size': { type: 'string', default: '500' },
     workers: { type: 'string', default: '1' },
     layouts: { type: 'string' },
+    // Templates to render: ids ("Classic/Main") or presets (m15, classic,
+    // m20, spotlight, all; held-out templates only by name or "held-out").
+    // Each design goes to one of them that can show it.
+    templates: { type: 'string', default: 'm15' },
     // A held-out split (train, val or test) of the frozen --splits file:
     // designs, art and set symbols all come from that split only.
     split: { type: 'string' },
@@ -36,6 +42,14 @@ const options = {
     'text-pattern': { type: 'string' },
     // The share of M15 Main faces given a random watermark (0 to 1).
     watermarks: { type: 'string', default: '0' },
+    // The share of faces given one to three template options (frame, art
+    // size, border, stamp, ...), and the share given text-fit options (chop,
+    // maximum font size, centering), 0 to 1.
+    options: { type: 'string', default: '0' },
+    'text-fit': { type: 'string', default: '0' },
+    // The share of cards whose footer is filled in (collector number, set
+    // code, language, designer, footnote, legal text), 0 to 1.
+    footers: { type: 'string', default: '0' },
     // Renders even when Card Magician has uncommitted changes, which then
     // cannot be reproduced from the recorded commit.
     'allow-dirty': { type: 'boolean', default: false },
@@ -116,7 +130,8 @@ async function main() {
 
     log(`Sampling designs from EggHub${split ? ` (${split} split of ${setSplits.version})` : ''}`);
     const manaScribe = await loadManaScribe(cardMagicianRoot);
-    const converter = new M15Converter(new SymbolNormalizer(manaScribe));
+    const templates = parseTemplates(values.templates);
+    const converter = new CardMagicianConverter(new SymbolNormalizer(manaScribe), templates);
     const { designs, stats } = await sampleDesigns({
         cards: readEgghubCards(values.egghub),
         converter,
@@ -139,12 +154,23 @@ async function main() {
     }
     log(`${artPool.length} art images, ${symbolPool.length} set symbols`);
     const watermarkRate = parseFloat(values.watermarks);
-    const entries = designs.map(design => ({
-        ...design,
-        card: withWatermarks(design.card, design.id, values.seed, watermarkRate),
-        art: pickArtSlots(artPool, design, values.seed),
-        symbol: pickSymbol(symbolPool, design.id, values.seed)
-    }));
+    const optionRates = { style: parseFloat(values.options), fit: parseFloat(values['text-fit']) };
+    const footerRate = parseFloat(values.footers);
+    // People to credit come from the run's own designs, so a held-out split
+    // credits only its own names.
+    const names = creditNames(designs);
+    const entries = designs.map(design => {
+        const styled = withOptions(withWatermarks(design.card, design.id, values.seed, watermarkRate),
+            design.id, values.seed, optionRates);
+        const { card, project } = withFooter(styled, design.id, values.seed, names, footerRate);
+        return {
+            ...design,
+            card,
+            project,
+            art: pickArtSlots(artPool, design, values.seed),
+            symbol: pickSymbol(symbolPool, design.id, values.seed)
+        };
+    });
 
     await mkdir(runDirectory, { recursive: true });
     const extensionsDir = await prepareExtensions(

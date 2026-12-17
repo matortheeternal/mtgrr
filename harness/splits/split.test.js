@@ -24,7 +24,12 @@ describe('leakKeys', () => {
         const card = { front: { name: 'Lightning Bolt!' }, back: { name: 'Other Side' } };
         assert.deepEqual(leakKeys({ card, layout: 'double-faced' }), ['lightning bolt', 'other side']);
         const token = { front: { name: 'Soldier', superType: 'Token Creature', subType: 'Soldier', rulesText: '' } };
-        assert.deepEqual(leakKeys({ card: token, layout: 'token' }), ['soldier|token creature|soldier|']);
+        assert.deepEqual(leakKeys({ card: token, layout: 'token' }), ['soldier|token creature|soldier||']);
+    });
+
+    test('keys lands by name, type and illustrator', () => {
+        const land = { front: { name: 'Forest', superType: 'Basic Land', subType: 'Forest', illustrator: 'J. Avon' } };
+        assert.deepEqual(leakKeys({ card: land, layout: 'land' }), ['forest|basic land|forest|j avon']);
     });
 });
 

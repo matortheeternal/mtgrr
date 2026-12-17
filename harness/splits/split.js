@@ -42,7 +42,9 @@ export function poolSplit(pool, idOf, split, salt) {
 // A card's names, which a design in a later split must not repeat: reprints
 // and revisions of a card across sets would otherwise leak its text. Token
 // names ("Soldier") are shared by unrelated cards, so a token is keyed by its
-// whole text instead.
+// whole text instead, as are emblems and helper cards ("Emblem", "Draft
+// Archetypes"). Basic lands have nothing but a name and type, so a land is
+// keyed by those and its illustrator, which its footer prints.
 function faces(card) {
     return [card.front, card.back, card.front?.top, card.front?.bottom, card.front?.adventure]
         .filter(Boolean);
@@ -52,13 +54,17 @@ function normalized(text) {
     return (text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+const TEXT_KEYED = new Set(['token', 'emblem', 'reminder', 'archetypes']);
+
 export function leakKeys(design) {
     const keys = [];
     for (const face of faces(design.card)) {
         if (!face.name) continue;
-        const key = design.layout === 'token'
-            ? [face.name, face.superType, face.subType, face.rulesText].map(normalized).join('|')
-            : normalized(face.name);
+        let key = normalized(face.name);
+        if (TEXT_KEYED.has(design.layout))
+            key = [face.name, face.superType, face.subType, face.preText, face.rulesText].map(normalized).join('|');
+        if (design.layout === 'land')
+            key = [face.name, face.superType, face.subType, face.illustrator].map(normalized).join('|');
         if (key) keys.push(key);
     }
     return keys;

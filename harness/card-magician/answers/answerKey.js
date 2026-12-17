@@ -7,11 +7,15 @@
 // recorded on the image, so a key that disagrees with what was drawn is
 // flagged instead of silently trusted. Facts that only the render knows
 // (whether a color indicator or rarity symbol was drawn) come from the label.
-import { regionTexts } from '../labels/visibleText.js';
+import { FOOTER_PARTS, regionTexts } from '../labels/visibleText.js';
+import { setOptions } from '../project/options.js';
 
 // @2 added preText and postText: a saga's or class's own reminder, and a saga
-// creature's text below its type line. @3 added the watermark.
-export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@3';
+// creature's text below its type line. @3 added the watermark. @4 made rarity
+// the card's rarity (what its footer prints: token, land, emblem, ...) and
+// added raritySymbol, the rarity the set symbol is drawn in. @5 added the
+// footer (the text of each part drawn) and the template options a face sets.
+export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@5';
 
 const PARTS = ['adventure', 'top', 'bottom'];
 const SAGA_CHAPTER = /^[IVX]+(?:, [IVX]+)* [—-] /gm;
@@ -20,9 +24,12 @@ const RARITY_CLASS = /\brarity-([a-z]+)\b/;
 // Sagas and classes print a reminder above their text: preText when the card
 // sets one, else Card Magician's own (autoText). Saga creatures print
 // postText below the type line.
-const PRE_TEXT_REGIONS = ['SagaText:renderPreText/pre', 'ClassText/pre'];
+const PRE_TEXT_REGIONS = ['SagaText:renderPreText/pre', 'ClassText/pre', 'Text:renderPreText/pre'];
 const POST_TEXT_REGION = 'SagaText:renderPostText/post';
 const WUBRG = 'WUBRG';
+// Rarities with a set symbol color of their own; others (token, land, ...)
+// draw the symbol as a common.
+const SYMBOL_RARITIES = new Set(['common', 'uncommon', 'rare', 'mythic', 'special']);
 
 // Typography Card Magician applies while drawing (curly quotes, dashes) and
 // line wrapping are not differences in content.
@@ -64,10 +71,17 @@ function orderSymbols(text, face, manaScribe) {
     });
 }
 
+// Templates that print bold text in capitals (an archetype card's keywords);
+// the key holds it as printed.
+const CAPITAL_STRONG = new Set(['magic/M20/Archetypes']);
+const STRONG_SPAN = /\*([^*]*)\*/g;
+
 function plainText(text, face, manaScribe) {
     if (!text) return null;
     const legendName = (face.name ?? '').split(',')[0];
-    const plain = text
+    const shown = CAPITAL_STRONG.has(face.template)
+        ? text.replace(STRONG_SPAN, (span, inner) => `*${inner.toUpperCase()}*`) : text;
+    const plain = shown
         .replace(EMPHASIS, '')
         .replace(CARD_NAME, face.name ?? '')
         .replace(LEGEND_NAME, legendName);
@@ -146,9 +160,17 @@ class Checker {
         return null;
     }
 
+    // Fields some templates print in capitals (an archetype card's name)
+    // match their capitals; the key then holds them as printed.
+    uppercased = new Set();
+
     compare(field, expected, keys, normalize = comparable) {
         const seen = this.take(keys);
         if (normalize(expected) === normalize(seen)) return;
+        if (expected && seen && seen === seen.toUpperCase() && normalize(expected).toUpperCase() === normalize(seen)) {
+            this.uppercased.add(field);
+            return;
+        }
         this.mismatches.push({ field, expected: expected ?? null, visible: seen });
     }
 
@@ -194,6 +216,18 @@ function drawnRarity(label) {
     return null;
 }
 
+// The footer as drawn, by part (rarity, number, setLanguage, ...): what a
+// reader sees there, including Card Magician's automatic collector number and
+// the project's defaults, which the card YAML does not hold.
+function footerText(visible) {
+    const footer = {};
+    for (const [key, text] of Object.entries(visible)) {
+        const part = key.match(/^Footer:\w+\/(\w+)$/)?.[1];
+        if (part && FOOTER_PARTS.includes(part) && text) footer[part] = text;
+    }
+    return footer;
+}
+
 function colorIndicator(face, drawn) {
     if (!drawn.has('ColorIndicator')) return null;
     const colors = (face.colorOverride ?? []).map(color => color.toUpperCase());
@@ -235,7 +269,9 @@ export function answerKey({ label, card, design, manaScribe }) {
         preText: plainText(present(face.preText), face, manaScribe),
         postText: plainText(present(face.postText), face, manaScribe),
         colorIndicator: colorIndicator(face, drawn),
-        rarity: drawnRarity(label),
+        // The rarity field defaults to common; templates that set one set it.
+        rarity: present(face.rarity) ?? 'common',
+        raritySymbol: drawn.has('Rarity') ? drawnRarity(label) : null,
         watermark: drawn.has('Watermark') ? present(face.watermark) : null
     };
     checkPart(checker, fields, '', kind);
@@ -243,10 +279,12 @@ export function answerKey({ label, card, design, manaScribe }) {
     checker.compare('postText', fields.postText, POST_TEXT_REGION);
     if (Boolean(present(face.watermark)) !== drawn.has('Watermark'))
         checker.mismatches.push({ field: 'watermark', expected: present(face.watermark), visible: drawn.has('Watermark') });
-    // The rarity field defaults to common; tokens are rendered without one.
-    const rarity = present(face.rarity) ?? 'common';
-    if (fields.rarity !== rarity)
-        checker.mismatches.push({ field: 'rarity', expected: rarity, visible: fields.rarity });
+    if (fields.raritySymbol && SYMBOL_RARITIES.has(fields.rarity) && fields.raritySymbol !== fields.rarity)
+        checker.mismatches.push({ field: 'raritySymbol', expected: fields.rarity, visible: fields.raritySymbol });
+    const footer = footerText(visible);
+    const rarityCharacter = fields.rarity.slice(0, 1).toUpperCase();
+    if (footer.rarity && footer.rarity !== rarityCharacter)
+        checker.mismatches.push({ field: 'footer.rarity', expected: rarityCharacter, visible: footer.rarity });
 
     const partKeys = {};
     for (const part of parts) {
@@ -272,6 +310,11 @@ export function answerKey({ label, card, design, manaScribe }) {
             ? { left: visible['Flag/left'] ?? null, right: visible['Flag/right'] ?? null } : undefined,
         notchPT: visible['PT:renderNotchPT']
     };
+    for (const field of checker.uppercased) {
+        const [part, name] = field.includes('.') ? field.split('.') : [null, field];
+        const target = part ? partKeys[part] : fields;
+        if (target && typeof target[name] === 'string') target[name] = target[name].toUpperCase();
+    }
     const unexpected = checker.unconsumed(NOT_FIELDS);
     for (const key of unexpected) checker.mismatches.push({ field: key, expected: null, visible: visible[key] });
 
@@ -284,7 +327,9 @@ export function answerKey({ label, card, design, manaScribe }) {
         layout: layoutOf(design, face),
         template: label.card.template,
         faceSymbol: face.faceSymbol ?? null,
+        options: setOptions(face),
         fields,
+        footer,
         ...(parts.length ? { parts: partKeys } : {}),
         ...(Object.keys(shared).length ? { shared } : {}),
         ...(Object.keys(autoText).length ? { autoText } : {}),

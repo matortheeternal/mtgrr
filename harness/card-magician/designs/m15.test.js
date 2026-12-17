@@ -304,3 +304,66 @@ describe('split', () => {
         assert.equal(card.roomText, 'Shared text.');
     });
 });
+
+describe('emblem', () => {
+    test('keeps its type line and takes the emblem rarity', () => {
+        const result = convert({
+            shape: 'token', card_name: 'Rheila, Haunted Healer', type: 'Emblem — Rheila',
+            rules_text: 'You may cast creature spells from your graveyard.'
+        });
+        assert.equal(result.layout, 'emblem');
+        const card = result.card.front;
+        assert.equal(card.template, 'magic/M20/Emblem');
+        assert.deepEqual([card.superType, card.subType, card.rarity], ['Emblem', 'Rheila', 'emblem']);
+    });
+
+    test('rejects an emblem without text', () => {
+        assert.equal(convert({ shape: 'token', card_name: 'Emblem', type: 'Emblem' }).rejected, 'emblem-without-text');
+    });
+});
+
+describe('helper cards', () => {
+    test('reads a card of color-pair lines as draft archetypes, keeping its bold names', () => {
+        const result = convert({
+            shape: 'token', card_name: 'Set Guide', type: '',
+            rules_text: '{W}{U} [b]Fliers[/b] Go up.\n{U}{B} [b][b] Mill[/b][/b] Go down.\n{B}{R} [b]Sacrifice[/b] Go out.'
+        });
+        assert.equal(result.layout, 'archetypes');
+        assert.deepEqual(result.artSlots, []);
+        assert.equal(result.card.front.template, 'magic/M20/Archetypes');
+        assert.equal(result.card.front.rulesText, '{W}{U} *Fliers* Go up.\n{U}{B} *Mill* Go down.\n{B}{R} *Sacrifice* Go out.');
+        assert.equal(result.card.front.rarity, 'ad');
+    });
+
+    test('makes reminder cards mechanic cards, captioned by their kind half of the time', () => {
+        const card = { shape: 'token', card_name: 'Blessing', type: 'Token Reminder', rules_text: 'You have it.' };
+        const odd = converter.convert({ ...card }, { seed: 1 });
+        assert.equal(odd.layout, 'reminder');
+        assert.equal(odd.card.front.template, 'magic/M20/Mechanic');
+        assert.deepEqual([odd.card.front.preText, odd.card.front.rulesText], ['Reminder', 'You have it.']);
+        assert.equal(converter.convert({ ...card }, { seed: 2 }).card.front.preText, '');
+    });
+
+    test('leads with the first paragraph on some uncaptioned cards', () => {
+        const card = { shape: 'token', card_name: 'Loan', type: '', rules_text: 'Track debt here.\nPay it back.' };
+        const front = converter.convert(card, { seed: 0 }).card.front;
+        assert.deepEqual([front.preText, front.rulesText], ['Track debt here.', 'Pay it back.']);
+    });
+
+    test('leaves typed tokens and untyped cards alone', () => {
+        assert.equal(convert({ shape: 'token', card_name: 'Clue', type: 'Token Artifact — Clue' }).layout, 'token');
+        assert.equal(convert({ shape: 'normal', card_name: 'UW03', type: '', cost: '{1}' }).layout, 'main');
+    });
+});
+
+describe('land', () => {
+    test('takes lands without rules text, and leaves the others main', () => {
+        const forest = convert({ shape: 'normal', card_name: 'Forest', type: 'Basic Land — Forest' });
+        assert.equal(forest.layout, 'land');
+        assert.equal(forest.card.front.template, 'magic/M15/Main');
+        const grove = convert({
+            shape: 'normal', card_name: 'Grove', type: 'Land', rules_text: '{T}: Add {G}.'
+        });
+        assert.equal(grove.layout, 'main');
+    });
+});

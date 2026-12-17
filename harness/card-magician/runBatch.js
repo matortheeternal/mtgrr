@@ -30,9 +30,12 @@ async function readLabels(outputDirectory) {
     for (const file of files.filter(name => name.endsWith('.json') && !name.endsWith('.error.json'))) {
         const label = JSON.parse(await readFile(path.join(outputDirectory, file), 'utf8'));
         const list = faces.get(label.card.baseName) ?? [];
+        // A face drawn on an empty canvas has an empty image file.
+        const empty = !label.image.width || !label.image.height;
         list.push({
             faceKey: label.card.faceKey, image: label.image.file, label: file,
-            errors: label.errors, overflow: textOverflow(label)
+            errors: empty ? [...(label.errors ?? []), 'empty image (0 x 0 canvas)'] : label.errors,
+            overflow: textOverflow(label)
         });
         faces.set(label.card.baseName, list);
     }

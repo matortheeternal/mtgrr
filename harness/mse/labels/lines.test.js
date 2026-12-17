@@ -63,9 +63,22 @@ describe('faceLines', () => {
             [['Text/chapter', 'I', 187], ['Text/chapter', 'II', 281], ['Text/chapter', 'III', 375]]);
     });
 
-    test('leaves out fields that are not read, such as the illustrator', () => {
-        const face = { fields: {}, symbols: [], glyphs: glyphs('illustrator', 'Someone') };
+    test('leaves out fields that are not read, such as the alias', () => {
+        const face = { fields: {}, symbols: [], glyphs: glyphs('alias', 'Someone') };
         assert.deepEqual(faceLines(face), []);
+    });
+
+    test('reads the footer: the collector line as rarity and number, and the illustrator', () => {
+        const face = {
+            fields: {}, symbols: [],
+            glyphs: [...glyphs('card_code', 'R 0116 ', { start: 8, baseline: 40 }), ...glyphs('illustrator', 'Ann', { baseline: 50 })]
+        };
+        const lines = faceLines(face).map(line => [line.region, line.text]);
+        assert.deepEqual(lines.sort(), [
+            ['Footer:renderInfo/illustrator', 'Ann'], ['Footer:renderInfo/number', '0116'], ['Footer:renderInfo/rarity', 'R']
+        ]);
+        const numberOnly = faceLines({ fields: {}, symbols: [], glyphs: glyphs('card_code', '0116/250') });
+        assert.deepEqual(numberOnly.map(line => [line.region, line.text]), [['Footer:renderInfo/number', '0116/250']]);
     });
 });
 

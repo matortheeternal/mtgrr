@@ -5,7 +5,9 @@
 // Card Magician does; other emphasis (Card Magician's _..._) becomes {i}..{/i}.
 import { Rejection } from '../../card-magician/designs/m15.js';
 
-export const LAYOUTS = ['main'];
+// Lands without rules text are main cards too (m15.js gives them a layout
+// of their own for Card Magician's textless land template).
+export const LAYOUTS = ['main', 'land'];
 
 const EMPHASIS = /_([^_]+)_/g;
 // Phyrexian mana: Card Magician writes {H/G}, Scryfall {G/P}.

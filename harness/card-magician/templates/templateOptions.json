@@ -1,0 +1,3027 @@
+{
+  "cardMagicianCommit": "bf1ac5261d8a0903141e3486cbbe6a44c6fcea22",
+  "templates": {
+    "magic/Classic/Main": {
+      "fieldValues": {},
+      "form": [
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "watermark",
+        "power",
+        "toughness",
+        "collectorNumber",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "frame",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "classic"
+            },
+            {
+              "id": "shifted"
+            },
+            {
+              "id": "clear"
+            }
+          ]
+        },
+        {
+          "id": "artSize",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "extended"
+            },
+            {
+              "id": "frameless"
+            },
+            {
+              "id": "borderless"
+            }
+          ]
+        },
+        {
+          "id": "dualLandBlend",
+          "type": "select",
+          "choices": [
+            {
+              "id": "gradient"
+            },
+            {
+              "id": "alpha"
+            }
+          ]
+        },
+        {
+          "id": "nonbasicLandColoring",
+          "type": "select",
+          "choices": [
+            {
+              "id": "trimAndTextbox"
+            },
+            {
+              "id": "textbox"
+            },
+            {
+              "id": "trim"
+            },
+            {
+              "id": "none"
+            }
+          ]
+        },
+        {
+          "id": "multicolorGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "artifactGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "colorlessStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "eldrazi"
+            }
+          ]
+        },
+        {
+          "id": "frameOpacity",
+          "type": "number",
+          "default": 75,
+          "min": 0,
+          "max": 100,
+          "step": 5
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "nameFont",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "matrix"
+            },
+            {
+              "id": "magicMedieval"
+            },
+            {
+              "id": "mplantin"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        },
+        {
+          "id": "commonSymbolStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "inverted"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/Classic/Saga": {
+      "fieldValues": {},
+      "form": [
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "preText",
+        "rulesText",
+        "power",
+        "toughness",
+        "collectorNumber",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "nameFont",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "matrix"
+            },
+            {
+              "id": "magicMedieval"
+            },
+            {
+              "id": "mplantin"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        },
+        {
+          "id": "commonSymbolStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "inverted"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/Classic/Split": {
+      "fieldValues": {},
+      "form": [
+        "artImage",
+        "rarity",
+        "illustrator",
+        "collectorNumber",
+        "legalText",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "superType",
+        "subType",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness"
+      ],
+      "options": [
+        {
+          "id": "frame",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "classic"
+            },
+            {
+              "id": "shifted"
+            }
+          ]
+        },
+        {
+          "id": "multicolorGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "artifactGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "commonSymbolStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "inverted"
+            }
+          ]
+        },
+        {
+          "id": "nameFont",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "matrix"
+            },
+            {
+              "id": "magicMedieval"
+            },
+            {
+              "id": "mplantin"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/Classic/Token": {
+      "fieldValues": {
+        "rarity": "token"
+      },
+      "form": [
+        "name",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness",
+        "collectorNumber",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "multicolorGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "artifactGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "nameFont",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "matrix"
+            },
+            {
+              "id": "magicMedieval"
+            },
+            {
+              "id": "mplantin"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        },
+        {
+          "id": "commonSymbolStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "inverted"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/Classic/Walker": {
+      "fieldValues": {},
+      "form": [
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "loyalty",
+        "collectorNumber",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "dualLandBlend",
+          "type": "select",
+          "choices": [
+            {
+              "id": "gradient"
+            },
+            {
+              "id": "alpha"
+            }
+          ]
+        },
+        {
+          "id": "nonbasicLandColoring",
+          "type": "select",
+          "choices": [
+            {
+              "id": "trimAndTextbox"
+            },
+            {
+              "id": "textbox"
+            },
+            {
+              "id": "trim"
+            },
+            {
+              "id": "none"
+            }
+          ]
+        },
+        {
+          "id": "multicolorGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "artifactGradient",
+          "type": "select",
+          "choices": [
+            {
+              "id": "full"
+            },
+            {
+              "id": "trim"
+            }
+          ]
+        },
+        {
+          "id": "colorlessStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "eldrazi"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "nameFont",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "matrix"
+            },
+            {
+              "id": "magicMedieval"
+            },
+            {
+              "id": "mplantin"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "commonSymbolStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "inverted"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Adventure": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "flagLeft",
+        "flagRight",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "frame",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "normal"
+            },
+            {
+              "id": "spotlight"
+            },
+            {
+              "id": "reversed"
+            }
+          ]
+        },
+        {
+          "id": "artSize",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "frameless"
+            },
+            {
+              "id": "borderless"
+            },
+            {
+              "id": "spacecraft"
+            },
+            {
+              "id": "puma"
+            },
+            {
+              "id": "mutate"
+            },
+            {
+              "id": "pumaMutate"
+            },
+            {
+              "id": "sideBlend"
+            },
+            {
+              "id": "topBlend"
+            }
+          ]
+        },
+        {
+          "id": "crownStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "nyx"
+            },
+            {
+              "id": "companion"
+            },
+            {
+              "id": "brawl"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "nyxStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "star"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "pathStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "vehicleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "snowStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "scrollsStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "draftStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "miracleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "ubStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "pageStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "name_and_type"
+            },
+            {
+              "id": "name_and_type_omen"
+            },
+            {
+              "id": "name_and_type_flat"
+            },
+            {
+              "id": "name"
+            },
+            {
+              "id": "name_omen"
+            },
+            {
+              "id": "name_flat"
+            },
+            {
+              "id": "blank"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Aftermath": {
+      "fieldValues": {},
+      "form": [
+        "rarity",
+        "illustrator",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness"
+      ],
+      "options": [
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Class": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "preText",
+        "rulesText",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "crownStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "nyx"
+            },
+            {
+              "id": "companion"
+            },
+            {
+              "id": "brawl"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "nyxStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "star"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "pathStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Land": {
+      "fieldValues": {},
+      "form": [
+        "name",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "frame",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "basic"
+            },
+            {
+              "id": "snow"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Main": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "alias",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "watermark",
+        "flagLeft",
+        "flagRight",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "frame",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "devoid"
+            },
+            {
+              "id": "clear"
+            },
+            {
+              "id": "fnm"
+            },
+            {
+              "id": "extended"
+            },
+            {
+              "id": "inverted"
+            },
+            {
+              "id": "planeshifted"
+            }
+          ]
+        },
+        {
+          "id": "artSize",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "frameless"
+            },
+            {
+              "id": "borderless"
+            },
+            {
+              "id": "spacecraft"
+            },
+            {
+              "id": "puma"
+            },
+            {
+              "id": "mutate"
+            },
+            {
+              "id": "pumaMutate"
+            },
+            {
+              "id": "sideBlend"
+            },
+            {
+              "id": "topBlend"
+            }
+          ]
+        },
+        {
+          "id": "crownStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "nyx"
+            },
+            {
+              "id": "companion"
+            },
+            {
+              "id": "brawl"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "nyxStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "star"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "pathStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "vehicleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "snowStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "scrollsStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "draftStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "miracleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "ubStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "meldStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "none"
+            },
+            {
+              "id": "top"
+            },
+            {
+              "id": "bottom"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        },
+        {
+          "id": "mutateStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Room": {
+      "fieldValues": {},
+      "form": [
+        "artImage",
+        "rarity",
+        "illustrator",
+        "roomText",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "superType",
+        "subType",
+        "rulesText",
+        "flavorText"
+      ],
+      "options": [
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Saga": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "preText",
+        "rulesText",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "crownStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "nyx"
+            },
+            {
+              "id": "companion"
+            },
+            {
+              "id": "brawl"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "nyxStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "star"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "pathStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/SagaCreature": {
+      "fieldValues": {},
+      "form": [
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "preText",
+        "rulesText",
+        "postText",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "ubStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Split": {
+      "fieldValues": {},
+      "form": [
+        "artImage",
+        "rarity",
+        "illustrator",
+        "fuseText",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "superType",
+        "subType",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness"
+      ],
+      "options": [
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Token": {
+      "fieldValues": {
+        "rarity": "token",
+        "centerText": "short"
+      },
+      "form": [
+        "name",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "crownStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "nyx"
+            },
+            {
+              "id": "companion"
+            },
+            {
+              "id": "brawl"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "vehicleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "otherFrameOptions",
+          "type": "checkboxlist",
+          "choices": [
+            {
+              "id": "tall"
+            },
+            {
+              "id": "hideSymbol"
+            }
+          ],
+          "default": {
+            "tall": false
+          }
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Walker": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flagLeft",
+        "flagRight",
+        "loyalty",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "otherFrameOptions",
+          "type": "checkboxlist",
+          "choices": [
+            {
+              "id": "tall"
+            }
+          ],
+          "default": {
+            "tall": false
+          }
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        }
+      ]
+    },
+    "magic/M20/Archetypes": {
+      "fieldValues": {
+        "rarity": "ad"
+      },
+      "form": [
+        "name",
+        "rarity",
+        "rulesText",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M20/Emblem": {
+      "fieldValues": {
+        "rarity": "emblem"
+      },
+      "form": [
+        "name",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M20/Mechanic": {
+      "fieldValues": {
+        "rarity": "helper"
+      },
+      "form": [
+        "name",
+        "rarity",
+        "preText",
+        "rulesText",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M20/MechanicEmblem": {
+      "fieldValues": {
+        "rarity": "helper"
+      },
+      "form": [
+        "name",
+        "artImage",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M20/Token": {
+      "fieldValues": {
+        "rarity": "token",
+        "centerText": "short"
+      },
+      "form": [
+        "name",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "crownStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "nyx"
+            },
+            {
+              "id": "companion"
+            },
+            {
+              "id": "brawl"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "nyxStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "star"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "vehicleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "snowStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
+        {
+          "id": "otherFrameOptions",
+          "type": "checkboxlist",
+          "choices": [
+            {
+              "id": "tall"
+            },
+            {
+              "id": "hideSymbol"
+            }
+          ],
+          "default": {
+            "tall": false
+          }
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/Spotlight/Map": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

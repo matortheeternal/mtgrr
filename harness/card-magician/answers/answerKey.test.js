@@ -105,7 +105,7 @@ describe('answerKey', () => {
         assert.deepEqual(key.fields, {
             name: 'Bear', manaCost: '{1}{G}', typeLine: 'Creature — Bear', rulesText: 'Trample',
             flavorText: '"Grr."', power: '2', toughness: '2', loyalty: null,
-            preText: null, postText: null, colorIndicator: null, rarity: 'common', watermark: null
+            preText: null, postText: null, colorIndicator: null, rarity: 'common', raritySymbol: 'common', watermark: null
         });
         assert.deepEqual(key.check, { ok: true, mismatches: [] });
     });
@@ -131,10 +131,28 @@ describe('answerKey', () => {
         assert.deepEqual(key.check.mismatches.map(mismatch => mismatch.field), ['pt']);
     });
 
-    test('reads rarity from the drawn set symbol', () => {
+    test('keys the card\'s rarity, and checks the set symbol drawn for it', () => {
         const key = keyFor(BEAR, { regions: BEAR_REGIONS, rarity: 'rare' });
-        assert.equal(key.fields.rarity, 'rare');
-        assert.deepEqual(key.check.mismatches, [{ field: 'rarity', expected: 'common', visible: 'rare' }]);
+        assert.deepEqual([key.fields.rarity, key.fields.raritySymbol], ['common', 'rare']);
+        assert.deepEqual(key.check.mismatches, [{ field: 'raritySymbol', expected: 'common', visible: 'rare' }]);
+        const token = { front: { ...BEAR.front, rarity: 'token' } };
+        const tokenKey = keyFor(token, { regions: BEAR_REGIONS, rarity: 'common' });
+        assert.deepEqual([tokenKey.fields.rarity, tokenKey.fields.raritySymbol], ['token', 'common']);
+        assert.equal(tokenKey.check.ok, true);
+    });
+
+    test('takes a name printed in capitals as printed', () => {
+        const key = keyFor(BEAR, { regions: { ...BEAR_REGIONS, Name: ['BEAR'] } });
+        assert.equal(key.fields.name, 'BEAR');
+        assert.equal(key.check.ok, true);
+    });
+
+    test('takes an archetype card\'s bold keywords as printed, in capitals', () => {
+        const card = { front: { template: 'magic/M20/Archetypes', name: 'Archetypes', rulesText: '*Connive* Discard\nGo wide', rarity: 'ad' } };
+        const key = keyFor(card, { template: 'magic/M20/Archetypes', rarity: null,
+            regions: { Name: ['ARCHETYPES'], 'Text/rules': ['CONNIVE Discard', 'Go wide'] } });
+        assert.equal(key.fields.rulesText, 'CONNIVE Discard\nGo wide');
+        assert.equal(key.check.ok, true);
     });
 
     test('drops Card Magician emphasis markup from the key', () => {

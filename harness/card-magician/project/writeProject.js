@@ -41,14 +41,52 @@ async function writeArt(cardsDirectory, entry, card, slot, artPath) {
     parent[keys.at(-1)] = await artImageField(artPath);
 }
 
-// A card's set symbol rides along in the card YAML; the label exporter makes
-// it the project's symbol while the card renders.
+// A card's set symbol and project settings (where the footer puts the rarity)
+// ride along in the card YAML; the label exporter applies them to the
+// project while the card renders.
 async function writeCard(cardsDirectory, entry, sequence) {
     const card = { ...structuredClone(entry.card), notes: '', tags: [], sequence };
-    if (entry.symbol) card.mtgrr = { symbolId: entry.symbol.id, symbol: entry.symbol.svg };
+    const mtgrr = {
+        ...(entry.symbol ? { symbolId: entry.symbol.id, symbol: entry.symbol.svg } : {}),
+        ...(entry.project && Object.keys(entry.project).length ? { project: entry.project } : {})
+    };
+    if (Object.keys(mtgrr).length) card.mtgrr = mtgrr;
     for (const [slot, artPath] of Object.entries(entry.art))
         await writeArt(cardsDirectory, entry, card, slot, artPath);
     await writeFile(path.join(cardsDirectory, `${entry.baseName}.yml`), YAML.stringify(card));
+}
+
+// A border in any color is a custom border color of the project
+// (custom/borderColors/<id>.yml), which cards name by id, as Card Magician
+// saves them. (A card YAML with the color itself is a legacy file that Card
+// Magician converts on load.)
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const BORDER_COLORS = path.join('custom', 'borderColors');
+
+export function borderColorId(color) {
+    return `mtgrr-${color.slice(1).toLowerCase()}`;
+}
+
+function faces(card) {
+    return [card.front, card.back].filter(Boolean);
+}
+
+async function writeBorderColors(directory, entries) {
+    const colors = new Set(entries.flatMap(entry => faces(entry.card))
+        .map(face => face.borderColor).filter(color => HEX_COLOR.test(color ?? '')));
+    if (!colors.size) return;
+    await mkdir(path.join(directory, BORDER_COLORS), { recursive: true });
+    for (const color of colors) {
+        await writeFile(path.join(directory, BORDER_COLORS, `${borderColorId(color)}.yml`),
+            YAML.stringify({ color: color.toLowerCase() }));
+    }
+}
+
+function withBorderColorIds(card) {
+    const copy = structuredClone(card);
+    for (const face of faces(copy))
+        if (HEX_COLOR.test(face.borderColor ?? '')) face.borderColor = borderColorId(face.borderColor);
+    return copy;
 }
 
 export async function writeProject(directory, entries, exportConfig) {
@@ -57,7 +95,8 @@ export async function writeProject(directory, entries, exportConfig) {
     await writeFile(path.join(directory, PROJECT_FILE), YAML.stringify(projectData(exportConfig)));
     const symbol = entries.find(entry => entry.symbol)?.symbol;
     if (symbol) await writeFile(path.join(directory, SYMBOL_FILE), symbol.svg);
+    await writeBorderColors(directory, entries);
     for (const [sequence, entry] of entries.entries())
-        await writeCard(cardsDirectory, entry, sequence);
+        await writeCard(cardsDirectory, { ...entry, card: withBorderColorIds(entry.card) }, sequence);
     return path.join(directory, PROJECT_FILE);
 }

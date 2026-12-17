@@ -1,4 +1,8 @@
-// Converts EggHub designs into Card Magician M15 card data.
+// Converts EggHub designs into Card Magician card data, in the template a
+// Card Magician user would pick first: M15 for cards, M20 for emblems and
+// helper cards (reminders, draft archetypes). templates.js restyles the
+// result into the other templates; the MSE and Card Conjurer harnesses start
+// from it too.
 //
 // Each layout is a strategy: the first one whose `matches` accepts the EggHub
 // card converts it. A design that cannot be represented faithfully is rejected
@@ -116,9 +120,9 @@ class FaceConverter {
         this.symbols = symbols;
     }
 
-    rulesText(text) {
+    rulesText(text, options) {
         if (hasMarkupCharacters(text)) throw new Rejection('markup-characters');
-        const { text: normalized, invalid } = this.symbols.normalizeText(convertRulesText(text));
+        const { text: normalized, invalid } = this.symbols.normalizeText(convertRulesText(text, options));
         if (invalid.length) throw new Rejection('text-symbols');
         if (STATION_SYNTAX.test(normalized)) throw new Rejection('station-syntax');
         return normalized;
@@ -301,6 +305,144 @@ class Strategy {
 
     printing(card) {
         return { rarity: rarityOf(card, this.context.seed), setCode: String(card.set ?? '') };
+    }
+}
+
+const LAND_TYPE = /\bland\b/i;
+const TOKEN_TYPE = /\btoken\b/i;
+const EMBLEM_TYPE = /\bemblem\b/i;
+// Words in the type line of a helper card: a reminder of a mechanic, a
+// designation (the City's Blessing), and so on. Many have no type at all.
+const HELPER_TYPE = /\b(?:reminder|designation|helper|keyword|mechanics?|archetypes?)\b/i;
+const HELPER_LABEL = /\b(reminder|designation|keyword|mechanic)\b/i;
+const CARD_TYPE = /\b(?:creature|artifact|enchantment|instant|sorcery|land|planeswalker|battle|emblem)\b/i;
+// A draft archetype per color pair: "{W}{U} Fliers ...", "WU — Fliers".
+const COLOR_PAIR_LINE = /^\s*(?:\[[ib]\]\s*)*(?:\{[WUBRG]\}\{[WUBRG]\}|[WUBRG]{2}\b)/;
+const ARCHETYPES_NAME = /\barchetypes?\b/i;
+const ARCHETYPE_LINES = 3;
+// Longer helper texts are lore pages, which overflow the helper templates.
+const HELPER_TEXT_LIMIT = 600;
+
+function hasText(text) {
+    return Boolean(text.replace(BBCODE_TAG, '').replace(/[\s\u200b]/g, ''));
+}
+
+// A design with no card type: helper cards, emblems and archetype cards.
+function isHelperShaped(card, face) {
+    if (!['token', 'normal'].includes(card.shape) || face.cost || face.pt) return false;
+    if (!face.type) return card.shape === 'token';
+    return HELPER_TYPE.test(face.type) && !CARD_TYPE.test(face.type);
+}
+
+// Emblems: "Emblem — Rheila". M20/Emblem prints the type line;
+// M20/MechanicEmblem only the name.
+class EmblemStrategy extends Strategy {
+    static layout = 'emblem';
+
+    static matches(card) {
+        return ['token', 'normal'].includes(card.shape) && EMBLEM_TYPE.test(String(card.type ?? ''));
+    }
+
+    convert(card) {
+        const face = readFace(card);
+        if (!hasText(face.rulesText)) throw new Rejection('emblem-without-text');
+        return {
+            front: {
+                template: 'magic/M20/Emblem',
+                ...this.faces.textFields(face),
+                rarity: 'emblem',
+                setCode: String(card.set ?? '')
+            }
+        };
+    }
+}
+
+// A set's draft archetypes on one card: a line per color pair.
+class ArchetypesStrategy extends Strategy {
+    static layout = 'archetypes';
+
+    static artSlots = [];
+
+    static matches(card) {
+        const face = readFace(card);
+        if (!isHelperShaped(card, face)) return false;
+        const pairs = face.rulesText.split('\n').filter(line => COLOR_PAIR_LINE.test(line)).length;
+        return ARCHETYPES_NAME.test(face.name) || pairs >= ARCHETYPE_LINES;
+    }
+
+    convert(card) {
+        const face = readFace(card);
+        if (!face.name) throw new Rejection('missing-name');
+        if (!hasText(face.rulesText)) throw new Rejection('helper-without-text');
+        return {
+            front: {
+                template: 'magic/M20/Archetypes',
+                name: face.name,
+                rulesText: this.faces.rulesText(face.rulesText, { bold: true }),
+                rarity: 'ad',
+                setCode: String(card.set ?? '')
+            }
+        };
+    }
+}
+
+// Helper cards that explain a mechanic or track something: M20/Mechanic
+// prints a name, an optional caption or lead paragraph (preText) and the text.
+class ReminderStrategy extends Strategy {
+    static layout = 'reminder';
+
+    static artSlots = [];
+
+    static matches(card) {
+        return isHelperShaped(card, readFace(card));
+    }
+
+    // The caption is the helper's kind ("Reminder") when its type names one.
+    // Otherwise, for every other design with more than one paragraph, the
+    // first paragraph leads, as on Card Magician's own helper cards.
+    parts(face) {
+        const label = face.type.match(HELPER_LABEL)?.[1];
+        const paragraphs = face.rulesText.replace(/\r\n?/g, '\n').split(/\n+/).filter(hasText);
+        if (label && this.context.seed % 2) {
+            return { preText: label[0].toUpperCase() + label.slice(1).toLowerCase(), rulesText: face.rulesText };
+        }
+        if (paragraphs.length > 1 && this.context.seed % 3 === 0)
+            return { preText: paragraphs[0], rulesText: paragraphs.slice(1).join('\n') };
+        return { preText: '', rulesText: face.rulesText };
+    }
+
+    convert(card) {
+        const face = readFace(card);
+        if (!face.name) throw new Rejection('missing-name');
+        if (!hasText(face.rulesText)) throw new Rejection('helper-without-text');
+        if (face.rulesText.length > HELPER_TEXT_LIMIT) throw new Rejection('helper-text-too-long');
+        const { preText, rulesText } = this.parts(face);
+        return {
+            front: {
+                template: 'magic/M20/Mechanic',
+                name: face.name,
+                preText: preText ? this.faces.rulesText(preText, { bold: true }) : '',
+                rulesText: this.faces.rulesText(rulesText, { bold: true }),
+                rarity: 'helper',
+                setCode: String(card.set ?? '')
+            }
+        };
+    }
+}
+
+// Lands without rules text, basic lands above all. They render as main
+// cards, or in Card Magician's textless land template (templates.js).
+class LandStrategy extends Strategy {
+    static layout = 'land';
+
+    static matches(card) {
+        const face = readFace(card);
+        return card.shape === 'normal' && LAND_TYPE.test(face.type) && !TOKEN_TYPE.test(face.type)
+            && !face.cost && !face.pt && !hasText(face.rulesText);
+    }
+
+    convert(card) {
+        return { front: { ...this.faces.main(readFace(card)), ...this.printing(card) } };
     }
 }
 
@@ -535,7 +677,7 @@ class DoubleFacedStrategy extends Strategy {
 }
 
 const STRATEGIES = [
-    MainStrategy, WalkerStrategy, SagaStrategy, ClassStrategy, LevelerStrategy, TokenStrategy,
+    EmblemStrategy, ArchetypesStrategy, ReminderStrategy, LandStrategy, MainStrategy, WalkerStrategy, SagaStrategy, ClassStrategy, LevelerStrategy, TokenStrategy,
     AdventureStrategy, SplitStrategy, AftermathStrategy, DoubleFacedStrategy
 ];
 

@@ -35,16 +35,25 @@ LINE_TOP, LINE_BOTTOM = 1.0, 0.35
 CORE_TOP, CORE_BOTTOM = 0.45, 0.05
 SYMBOL_CORE = 0.25
 
-REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'loyaltyCost', 'chapter']
+# The footer's parts (labels/visibleText.js FOOTER_PARTS) come last, so the
+# first classes keep their indices in earlier models.
+FOOTER = ['rarity', 'number', 'setLanguage', 'illustrator', 'designer', 'footnote', 'legal']
+REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'loyaltyCost', 'chapter', *FOOTER]
 # Flavor text is not a primary field. Reminder text ('pre') is: a card can set
 # its own (answer-key preText), and a misread standard one reads as a custom one.
-SECONDARY = {'flavor'}
+# The footer's rarity character is the card's rarity; the rest of the footer
+# is read but not primary.
+SECONDARY = {'flavor', *(part for part in FOOTER if part != 'rarity')}
 
 
 def region_class(region, part=None):
     if part == 'loyaltyCost':  # a planeswalker ability's cost badge
         return part
     key = region.split('.')[-1]
+    if key.startswith('Footer:'):  # Footer:renderInfo/number, Footer:renderLegal/legal, ...
+        part = key.rsplit('/', 1)[-1]
+        if part in FOOTER:
+            return part
     if key == 'Name':
         return 'name'
     if key == 'Cost':

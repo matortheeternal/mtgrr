@@ -1,7 +1,9 @@
 // Maps Card Magician symbol image assets back to symbol notation.
-// Asset paths follow extensions/games/magic/src/domain/symbols/symbolToHTML.js.
+// Asset paths follow extensions/games/magic/src/domain/symbols/symbolToHTML.js:
+// flat symbols in text and M15 costs, tall (shadowed) ones in Classic costs,
+// PNG before Card Magician's HD assets and WebP since.
 
-const SYMBOL_ASSET = /symbols\/[^/]+\/([a-z0-9]+)\/([a-z0-9]+)\.png$/;
+const SYMBOL_ASSET = /symbols\/[^/]+\/([a-z0-9]+)\/([a-z0-9]+)\.(?:png|webp)$/;
 
 const COLORS = 'WUBRG';
 
@@ -24,6 +26,7 @@ const FOLDERS = {
     phyrexian: key => `{H/${key.toUpperCase()}}`,
     hybrid2: hybrid,
     hybrid3: hybrid,
+    hybrid4: hybrid,
     hybrid5: hybrid,
     half: key => `{HALF/${key.toUpperCase()}}`
 };

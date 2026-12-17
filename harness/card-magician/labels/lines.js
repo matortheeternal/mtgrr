@@ -10,9 +10,10 @@
 import { symbolFromAsset } from './symbols.js';
 import { regionKey } from './visibleText.js';
 
-// Text that is not a field, or is drawn twice: the collector line, the hint
-// bar (it repeats the other face) and the notched P/T of the other face.
-const SKIPPED = /^(?:[a-z]+\.)?(?:Footer|Flag|PT:renderNotchPT|FaceSymbol)/;
+// Text that is drawn twice: the hint bar (it repeats the other face) and the
+// notched P/T of the other face. The footer is read, each part
+// (visibleText.js FOOTER_PARTS) as lines of its own.
+const SKIPPED = /^(?:[a-z]+\.)?(?:Flag|PT:renderNotchPT|FaceSymbol)/;
 const FONT_SIZE = /([\d.]+)px/;
 // Characters that are painted but leave no mark: zero-width spaces and
 // joiners, and emoji variation selectors.
@@ -74,7 +75,7 @@ function symbolItems(label) {
 // Saga chapter numbers are drawn as badge images (SagaText/assets/chapters/II.png),
 // one per number, beside the chapter's text. Each badge is a line of its own
 // in a 'chapter' region, read as its numeral, like a symbol-only line.
-const CHAPTER_ICON = /\/chapters\/([IVX]+)\.png$/;
+const CHAPTER_ICON = /\/chapters\/([IVX]+)\.(?:png|webp)$/;
 
 function chapterItems(label) {
     return label.images.flatMap(image => {

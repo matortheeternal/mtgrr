@@ -154,7 +154,8 @@ def labels(row, rarities, image_path):
         layout = key['layout'] if key['layout'] in LAYOUTS else 'normal'
         indicator = key['fields'].get('colorIndicator') or []
         return {'renderer': 'card-magician', 'layout': layout, 'clear': clear_frame(image_path),
-                'rarity': key['fields'].get('rarity'), 'indicator': [int(color in indicator) for color in COLORS],
+                # Answer keys @4 and later key the printed rarity apart from the symbol's.
+                'rarity': key['fields'].get('raritySymbol', key['fields'].get('rarity')), 'indicator': [int(color in indicator) for color in COLORS],
                 'face': face_symbol(key), 'watermark': key['fields'].get('watermark') or 'none'}
     renderer = row['renderer']
     return {'renderer': renderer, 'layout': 'normal', 'clear': 0,

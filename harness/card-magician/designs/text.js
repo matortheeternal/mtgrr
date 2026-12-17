@@ -5,6 +5,7 @@
 // * and _ in plain text as markup, so designs containing them are rejected.
 
 const ITALIC_SPAN = /\[i\]([\s\S]*?)\[\/i\]/g;
+const BOLD_SPAN = /\[b\]([\s\S]*?)\[\/b\]/g;
 const BBCODE_TAG = /\[\/?[ib]\]/g;
 const MARKUP_CHARACTERS = /[*_]/;
 const REMINDER = /^\(.*\)$/s;
@@ -23,9 +24,29 @@ export function hasMarkupCharacters(text) {
     return MARKUP_CHARACTERS.test(text.replace(BBCODE_TAG, ''));
 }
 
-export function convertRulesText(text) {
-    return text
-        .replace(/\r\n?/g, '\n')
+// Bold spans become *strong* markup, one span per line (Card Magician's
+// toggles are safest kept within a paragraph), with spaces at their edges
+// outside. Nested and stray [b] tags, common in EggHub text, are dropped.
+function convertBoldSpan(match, content) {
+    return content.replace(/\[\/?b\]/g, '').split('\n').map(line => {
+        const [, before, word, after] = line.match(/^(\s*)([\s\S]*?)(\s*)$/);
+        return word ? `${before}*${word}*${after}` : line;
+    }).join('\n');
+}
+
+/**
+ * @param {string} text - EggHub rules text.
+ * @param {{bold?: boolean}} [options] - `bold` keeps [b] spans as *strong*
+ *   text. Without it they are dropped, as for every face before archetype
+ *   and reminder cards.
+ */
+export function convertRulesText(text, { bold = false } = {}) {
+    let converted = text.replace(/\r\n?/g, '\n');
+    if (bold) {
+        converted = converted.replace(/(\[b\])+/g, '[b]').replace(/(\[\/b\])+/g, '[/b]')
+            .replace(BOLD_SPAN, convertBoldSpan).replace(/ {2,}/g, ' ');
+    }
+    return converted
         .replace(ITALIC_SPAN, convertItalicSpan)
         .replace(BBCODE_TAG, '')
         .trim();

@@ -40,6 +40,17 @@ function useCardSymbol(sheet) {
     if (symbol) activeProject.symbol = symbol;
 }
 
+// Project settings a card renders with (card.mtgrr.project), such as where
+// the footer puts the rarity. Settings a card leaves out go back to their
+// defaults, so one card's settings don't carry over to the next.
+const PROJECT_DEFAULTS = { rarityOrder: 'before' };
+
+function useCardProject(sheet) {
+    const settings = sheet.cards[0]?.card.baseCard.mtgrr?.project ?? {};
+    for (const [key, fallback] of Object.entries(PROJECT_DEFAULTS))
+        activeProject[key] = settings[key] ?? fallback;
+}
+
 export default class MtgrrLabelExporter extends CardMagicianExporter {
     saveOutputs = true;
 
@@ -81,6 +92,7 @@ export default class MtgrrLabelExporter extends CardMagicianExporter {
     async *transform(sheet) {
         installRecorder();
         useCardSymbol(sheet);
+        useCardProject(sheet);
         const outputs = sheet.cardOutputs({ scale: this.scale });
         for (let index = 0; ; index++) {
             const recording = startRecording();
@@ -119,7 +131,8 @@ export default class MtgrrLabelExporter extends CardMagicianExporter {
                 baseName: baseCard.baseName,
                 faceKey: card.faceKey,
                 template: baseCard[card.faceKey]?.template ?? null,
-                symbol: baseCard.mtgrr?.symbolId ?? null
+                symbol: baseCard.mtgrr?.symbolId ?? null,
+                project: Object.fromEntries(Object.keys(PROJECT_DEFAULTS).map(key => [key, activeProject[key]]))
             },
             image: {
                 file: imageFile,

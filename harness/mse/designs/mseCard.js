@@ -8,6 +8,7 @@ import { Rejection } from '../../card-magician/designs/m15.js';
 
 export const STYLESHEETS = {
     main: 'm15-altered',
+    land: 'm15-altered',
     walker: 'm15-mainframe-planeswalker',
     saga: 'm15-saga'
 };
@@ -125,5 +126,6 @@ const FACES = {
 export function mseCard(design) {
     const stylesheet = STYLESHEETS[design.layout];
     if (!stylesheet) throw new Rejection(`mse-layout-${design.layout}`);
-    return { stylesheet, ...FACES[design.layout](design.card.front) };
+    const face = design.layout === 'land' ? FACES.main : FACES[design.layout];
+    return { stylesheet, ...face(design.card.front) };
 }

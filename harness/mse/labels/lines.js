@@ -7,9 +7,15 @@ import { hybrid } from '../../card-magician/labels/symbols.js';
 // MSE font sizes are in points, and its internal units are pixels at 96 dpi.
 export const EM_PER_POINT = 96 / 72;
 
-// Card Magician's region names for the fields MSE draws. Other fields (the
-// illustrator, collector line, copyright, ...) are not read.
+// Card Magician's region names for the fields MSE draws. Other fields are
+// not read. The collector line (card_code, "R 0116") holds the rarity
+// character and the collector number, which are parts of their own.
 const REGIONS = {
+    illustrator: 'Footer:renderInfo/illustrator',
+    card_code: 'Footer:renderInfo/number',
+    set_code: 'Footer:renderInfo/setLanguage',
+    auto_copyright: 'Footer:renderLegal/legal',
+    secondary_copyright: 'Footer:renderLegal/legal',
     name: 'Name',
     casting_cost: 'Cost',
     type: 'Type',
@@ -80,10 +86,22 @@ export function symbolToken(code) {
     return `{${upper}}`;
 }
 
+// The rarity character leads the collector line: its first glyph, when that
+// is a capital letter followed by a space.
+const RARITY_REGION = 'Footer:renderInfo/rarity';
+
+function rarityGlyph(glyphs) {
+    const code = glyphs.filter(glyph => glyph.field === 'card_code').sort((a, b) => a.index - b.index);
+    const first = code.findIndex(glyph => glyph.text.trim());
+    if (first < 0 || !/^[A-Z]$/.test(code[first].text) || (code[first + 1] && code[first + 1].text.trim())) return null;
+    return code[first];
+}
+
 function faceItems(face) {
     const spans = Object.fromEntries(Object.entries(face.fields ?? {}).map(([field, tagged]) => [field, flavorSpans(tagged)]));
+    const rarity = rarityGlyph(face.glyphs);
     const glyphs = onCostBaselines(face.glyphs.flatMap(glyph => {
-        const region = regionOf(glyph.field, glyph.index, spans[glyph.field] ?? []);
+        const region = glyph === rarity ? RARITY_REGION : regionOf(glyph.field, glyph.index, spans[glyph.field] ?? []);
         if (!region) return [];
         const text = glyph.text.replace(INVISIBLE, '');
         if (!text) return [];
