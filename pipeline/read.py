@@ -129,10 +129,10 @@ class Pipeline:
         for index, (image, (_, scale), found, seen) in enumerate(zip(images, scaled, found_all, seen_all)):
             card = card_facts(facts(found), seen)
             card['art'] = []
-            for index, (slot, box) in enumerate(art_boxes(card, found, clear=seen.get('clear', False))):
+            for slot_index, (slot, box) in enumerate(art_boxes(card, found, clear=seen.get('clear', False))):
                 entry = {'slot': slot, 'box': [round(value / scale) for value in box]}
                 if art_fill is not False:
-                    shown = visibility_for(self.art_maps, card['sourceTemplate'], index, box)
+                    shown = visibility_for(self.art_maps, card['sourceTemplate'], slot_index, box)
                     entry['image'] = cut(image, entry['box'], shown, art_fill)
                 card['art'].append(entry)
             if card['layout'] in ('split', 'aftermath', 'room'):
