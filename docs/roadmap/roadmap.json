@@ -9,20 +9,20 @@
       {
         "label": "Cards with errors",
         "goal": "< 1%",
-        "best": "0.71%",
-        "note": "2,119 held-out Card Magician cards; template, rarity and color indicator not yet detected"
+        "best": "2.5%",
+        "note": "2,119 held-out Card Magician cards, whole pipeline with nothing given; 0.85% apart from rarity"
       },
       {
         "label": "Time per card",
         "goal": "< 1 s",
-        "best": "31 ms",
-        "note": "on a GPU; 1.2 s on a CPU"
+        "best": "57 ms",
+        "note": "whole pipeline on a GPU, image loading included; CPU not yet measured end to end"
       },
       {
         "label": "Download size",
         "goal": "≈10 MB",
-        "best": "≈11 MB",
-        "note": "estimate for compressed models"
+        "best": "≈12 MB",
+        "note": "estimate for compressed models, image model included"
       }
     ]
   },
@@ -182,7 +182,7 @@
     },
     {
       "title": "From lines to cards",
-      "when": "Now",
+      "when": "Dec 16",
       "stops": [
         {
           "title": "Import speed",
@@ -214,8 +214,8 @@
           "summary": "Turns the lines read from a card into its fields. It works from layout alone: extra spacing marks a new paragraph, and position places planeswalker costs, adventures and saga chapters, so no per-template rules were needed.",
           "facts": [
             "given perfect lines: 0.14 wrong per 100 cards",
-            "whole pipeline: 0.71 per 100 (was 1.79)",
-            "still to add: level-up cards, a mana cost merged into a long name"
+            "with the card's template given: 0.71 per 100 (was 1.79)",
+            "still to add: level-up cards"
           ],
           "refs": [
             "assembly/"
@@ -259,15 +259,75 @@
         },
         {
           "title": "Template classifier",
-          "status": "active",
+          "status": "done",
           "track": "Models",
-          "summary": "Recognizes the card's template and layout, such as normal, planeswalker or saga, so the right text areas and assembly rules apply. Most of it can be read from where the lines sit; a small image model covers what can't, such as rarity and split cards.",
+          "summary": "Recognizes the card's template and layout, such as normal, planeswalker, saga or double-faced. Most of it is read from where the lines sit; a small image model covers the rest: the tool that drew the card, split and room cards, rarity, color indicator colors and the face symbol.",
           "facts": [
-            "from line positions alone: 1 miss in 4,076 held-out cards",
-            "still to come: rarity, color indicator colors, face symbol type, split and room cards"
+            "layout and template: 3 misses in 2,119 held-out cards, all from a Card Magician drawing quirk",
+            "rarity from the set symbol: 31 misses, where an intricate symbol hides its color",
+            "retrains in about 7 minutes when frames change"
           ],
           "refs": [
-            "layout/"
+            "layout/",
+            "visual/"
+          ],
+          "date": "2026-12-16"
+        },
+        {
+          "title": "Custom reminder text",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Pipeline",
+          "summary": "Sagas and class cards can replace their standard reminder, and saga creatures can carry text below the type line. Both are now kept as card text instead of being dropped.",
+          "facts": [
+            "≈290 designs with their own reminder",
+            "no retraining needed"
+          ]
+        },
+        {
+          "title": "Card images to card data in one step",
+          "status": "done",
+          "date": "2026-12-16",
+          "track": "Pipeline",
+          "summary": "A single command now turns card images into card data, with nothing taken from the answer keys. This is the first version that can be tried on real cards.",
+          "facts": [
+            "2.5 wrong per 100 held-out cards (0.85 apart from rarity)",
+            "57 ms per card on a GPU",
+            "Card Conjurer: a mana cost run into a long name is now split off"
+          ],
+          "refs": [
+            "pipeline/"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Into the real world",
+      "when": "Now",
+      "stops": [
+        {
+          "title": "Real-world trial",
+          "status": "next",
+          "track": "Ship",
+          "summary": "Try the whole pipeline on cards designers exported themselves, outside our own renders, to find what the training cards miss.",
+          "facts": []
+        },
+        {
+          "title": "Split, aftermath and room cards",
+          "status": "next",
+          "track": "Pipeline",
+          "summary": "These cards are recognized but not yet read: their halves have to be turned upright first.",
+          "facts": [
+            "1.4% of held-out cards"
+          ]
+        },
+        {
+          "title": "Rarity and artist from the footer",
+          "status": "next",
+          "track": "Models",
+          "summary": "Read the collector line at the bottom of the card. It names the rarity, including token and other rarities the set symbol can't show, and credits the artist.",
+          "facts": [
+            "comes with the next retraining of the text models"
           ]
         },
         {
