@@ -1,0 +1,223 @@
+"""Training data for the visual model (visual/train.py): for every card, the
+labels its harness knows, and small images cut from it.
+
+    .venv/bin/python visual/extract.py --dataset data/datasets/mixed-v1 --split train --out data/visual/mixed-v1
+    .venv/bin/python visual/extract.py --dataset data/datasets/mixed-v1 --split val --out data/visual/mixed-v1
+    .venv/bin/python visual/extract.py --dataset data/datasets/mixed-v1 --split val --out data/visual/mixed-v1 \
+        --lines data/detector/det-3/val-mixed-v1-crnn-4-lines.jsonl --name val-found
+
+Images (uint8 RGB, cut from the card scaled to 750 px wide, as the detector
+sees it):
+- thumb: the whole card, small. It finds split, aftermath and room cards,
+  whose text is rotated, so they must be found before the detector runs, and
+  the renderer. The rarity symbol is painted over: our MSE renders draw a
+  plain square and our Card Conjurer renders an uncolored symbol, which real
+  cards don't, so the renderer must not be told by them.
+- rarity: the right end of the type bar, anchored on the first type line's
+  baseline.
+- indicator: the left end of the type bar, where a color indicator sits.
+- face: the left end of the name bar, where a face symbol sits, anchored on
+  the first name's baseline.
+Windows keep a margin for training jitter, which stands in for the
+detector's position error. A card without the line a window hangs from (no
+type line; rotated text) has no window, and its labels for it are not used.
+
+Labels: the renderer, the layout the thumb must find (normal, split,
+aftermath, room), rarity, the color indicator's colors, and the face symbol.
+Card Magician's answer keys give all of them. MSE and Card Conjurer draw only
+the main, planeswalker and saga layouts with no color indicator or face
+symbol; their rarity comes from the cards they rendered (MSE's set files,
+Card Conjurer's run.json). Card Conjurer's rarity is recorded but not drawn:
+the harness gives it uncolored set symbols.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+from multiprocessing import Pool
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(HERE, '../detector'))  # after visual/: both have a train.py
+from data import REGIONS, read_split, scaled_card  # noqa: E402
+
+RENDERERS = ['card-magician', 'mse', 'card-conjurer']
+LAYOUTS = ['normal', 'split', 'aftermath', 'room']
+RARITIES = ['common', 'uncommon', 'rare', 'mythic', 'special']
+COLORS = 'WUBRG'
+FACES = ['none', 'day', 'night', 'modal_front', 'modal_back']
+
+THUMB = (96, 134)  # width, height
+# Windows in the 750 px card: (left, right) in x, (top, bottom) in y from the
+# anchor's baseline, margins included. Card Magician draws the rarity symbol
+# at x 650-694, y -33 to +11 from the type baseline; the color indicator at
+# x 64-94, y -26 to +4; the face symbol at x 36-103, y -44 to +17 from the
+# name's baseline. MSE and Card Conjurer draw theirs within a few pixels.
+WINDOWS = {
+    'rarity': {'anchor': 'type', 'x': (570, 750), 'y': (-68, 36)},
+    'indicator': {'anchor': 'type', 'x': (24, 136), 'y': (-60, 28)},
+    'face': {'anchor': 'name', 'x': (8, 140), 'y': (-72, 36)},
+}
+# The model sees each window less this margin, offset at random in training.
+MARGIN = {'x': 12, 'y': 8}
+
+MSE_RARITIES = {'common': 'common', 'uncommon': 'uncommon', 'rare': 'rare', 'mythic rare': 'mythic',
+                'special': 'special'}
+
+
+def window_shape(kind):
+    window = WINDOWS[kind]
+    return window['y'][1] - window['y'][0], window['x'][1] - window['x'][0]
+
+
+def mse_rarities(root='data/mse'):
+    """Card base name -> rarity, from every MSE run's set files (the card's
+    notes hold its base name)."""
+    found = {}
+    for path in glob.glob(os.path.join(root, '*/batches/*/cards.mse-set/set')):
+        with open(path, encoding='utf-8-sig') as file:
+            for block in re.split(r'\ncard:\n', file.read())[1:]:
+                notes = re.search(r'^\tnotes: (.*)$', block, re.M)
+                rarity = re.search(r'^\trarity: (.*)$', block, re.M)
+                if notes:
+                    found[notes.group(1).strip()] = MSE_RARITIES.get(rarity.group(1).strip() if rarity else 'common')
+    return found
+
+
+def cc_rarities(root='data/card-conjurer'):
+    found = {}
+    for path in glob.glob(os.path.join(root, '*/run.json')):
+        with open(path) as file:
+            for card in json.load(file)['cards']:
+                found[card['baseName']] = card['scryfall'].get('rarity') or 'common'
+    return found
+
+
+def base_name(image):
+    return os.path.splitext(os.path.basename(image))[0]
+
+
+def face_symbol(key):
+    symbol = (key.get('faceSymbol') or '').split('/')[0]
+    # Card Magician's SagaCreature template draws no face symbol.
+    if not symbol or key['template'] == 'magic/M15/SagaCreature':
+        return 'none'
+    return symbol
+
+
+def labels(row, rarities):
+    """The labels of one index row; None where the renderer doesn't draw it."""
+    key = row.get('key')
+    if key:
+        layout = key['layout'] if key['layout'] in LAYOUTS else 'normal'
+        indicator = key['fields'].get('colorIndicator') or []
+        return {'renderer': 'card-magician', 'layout': layout, 'rarity': key['fields'].get('rarity'),
+                'indicator': [int(color in indicator) for color in COLORS], 'face': face_symbol(key)}
+    renderer = row['renderer']
+    return {'renderer': renderer, 'layout': 'normal',
+            'rarity': rarities[renderer].get(base_name(row['image'])) if renderer == 'mse' else None,
+            'rarityRendered': rarities[renderer].get(base_name(row['image'])),
+            'indicator': [0] * len(COLORS), 'face': 'none'}
+
+
+def anchors(lines, scale):
+    """Baselines of the first type line and the first name, in 750 px."""
+    found = {}
+    for region in ('type', 'name'):
+        baselines = [line['baseline'] * scale for line in lines if line['region'] == region]
+        if baselines:
+            found[region] = min(baselines)
+    return found
+
+
+def cut(image, kind, anchor):
+    window = WINDOWS[kind]
+    box = (window['x'][0], round(anchor + window['y'][0]), window['x'][1], round(anchor + window['y'][1]))
+    return np.asarray(image.crop(box))  # outside the card is black
+
+
+def extract(task):
+    """(image path, its lines in the file's pixels or None) -> card_inputs()."""
+    path, lines = task
+    with Image.open(path) as image:
+        image, scale = scaled_card(image.convert('RGB'))
+    return card_inputs(image, lines, scale)
+
+
+def card_inputs(image, lines, scale=1.0):
+    """The thumb, the windows the lines anchor (with their margins) and the
+    anchors, for a card scaled to 750 px wide (detector/data.py scaled_card)
+    and its lines, scaled by `scale` to it."""
+    found = anchors(lines, scale) if lines is not None else {}
+    windows = {}
+    for kind, window in WINDOWS.items():
+        if window['anchor'] in found:
+            windows[kind] = cut(image, kind, found[window['anchor']])
+    thumb_source = image.copy()
+    if 'type' in found:  # paint over the rarity symbol
+        x0, x1 = WINDOWS['rarity']['x']
+        y = found['type']
+        thumb_source.paste((128, 128, 128), (x0 + MARGIN['x'], round(y - 56), x1 - MARGIN['x'], round(y + 28)))
+    thumb = np.asarray(thumb_source.resize(THUMB, Image.Resampling.BOX))
+    return thumb, windows, found
+
+
+def found_lines(path):
+    """Lines the detector found (detector/evaluate.py --lines-out), by image."""
+    with open(path) as file:
+        return {row['image']: row['lines'] for row in map(json.loads, file)}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True)
+    parser.add_argument('--split', required=True)
+    parser.add_argument('--out', required=True)
+    parser.add_argument('--lines', help='found lines to anchor windows on; default: the labelled lines')
+    parser.add_argument('--name', help='output name; default: the split')
+    parser.add_argument('--workers', type=int, default=6)
+    args = parser.parse_args()
+    name = args.name or args.split
+
+    with open(os.path.join(args.dataset, 'index', f'{args.split}.jsonl')) as file:
+        rows = [json.loads(line) for line in file if line.strip()]
+    if args.lines:
+        lines = found_lines(args.lines)
+    else:
+        lines = {image: [{**line, 'region': REGIONS[line['region']]} for line in image_lines]
+                 for image, image_lines in read_split(args.dataset, args.split).items()}
+    rarities = {'mse': mse_rarities(), 'card-conjurer': cc_rarities()}
+
+    os.makedirs(args.out, exist_ok=True)
+    count = len(rows)
+    arrays = {'thumb': np.lib.format.open_memmap(os.path.join(args.out, f'{name}-thumb.npy'), 'w+', np.uint8,
+                                                 (count, THUMB[1], THUMB[0], 3))}
+    for kind in WINDOWS:
+        arrays[kind] = np.lib.format.open_memmap(os.path.join(args.out, f'{name}-{kind}.npy'), 'w+', np.uint8,
+                                                 (count, *window_shape(kind), 3))
+    tasks = [(os.path.join(args.dataset, row['image']), lines.get(row['image'])) for row in rows]
+    missing = 0
+    with Pool(args.workers) as pool, open(os.path.join(args.out, f'{name}.jsonl'), 'w') as out:
+        for index, (thumb, windows, found) in enumerate(pool.imap(extract, tasks, chunksize=16)):
+            row = rows[index]
+            arrays['thumb'][index] = thumb
+            for kind, pixels in windows.items():
+                arrays[kind][index] = pixels
+            record = {'image': row['image'], 'source': row['image'].split('/')[1], **labels(row, rarities),
+                      'windows': sorted(windows), 'anchors': found}
+            if record['renderer'] == 'mse' and record['rarity'] is None:
+                missing += 1
+            out.write(json.dumps(record, ensure_ascii=False) + '\n')
+            if index % 5000 == 0:
+                print(f'{index}/{count}', flush=True)
+    for array in arrays.values():
+        array.flush()
+    print(f'{count} cards, {missing} MSE cards without a rarity', flush=True)
+
+
+if __name__ == '__main__':
+    main()
