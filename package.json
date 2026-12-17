@@ -9,6 +9,7 @@
   },
   "scripts": {
     "harness:cm": "node harness/card-magician/cli.js",
+    "harness:mse": "node harness/mse/cli.js",
     "test": "node --test \"harness/**/*.test.js\" \"eval/**/*.test.js\""
   },
   "dependencies": {

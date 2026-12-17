@@ -71,6 +71,22 @@ function symbolItems(label) {
     });
 }
 
+// Saga chapter numbers are drawn as badge images (SagaText/assets/chapters/II.png),
+// one per number, beside the chapter's text. Each badge is a line of its own
+// in a 'chapter' region, read as its numeral, like a symbol-only line.
+const CHAPTER_ICON = /\/chapters\/([IVX]+)\.png$/;
+
+function chapterItems(label) {
+    return label.images.flatMap(image => {
+        const source = label.sources[image.source];
+        const numeral = image.src.match(CHAPTER_ICON)?.[1];
+        if (!numeral || !source?.module || image.args.length < 4) return [];
+        const region = regionKey(source).replace(/\/[^/]*$/, '') + '/chapter';
+        const [x, y, width, height] = image.args.slice(-4);
+        return [{ region, part: null, text: numeral, symbol: true, x, right: x + width, top: y, bottom: y + height, matrix: image.matrix }];
+    });
+}
+
 // Groups the glyphs of a region by baseline, in the order they were painted.
 function baselineLines(glyphs) {
     const lines = [];
@@ -116,17 +132,32 @@ function symbolLines(symbols) {
 // A space is read from the gap between neighbors: 0–0.075 em without one,
 // 0.225–0.3 em with one, for glyphs and symbols alike. Painted space glyphs
 // cannot be used, because Card Magician paints some of them at the start of
-// the line instead of where they are.
+// the line instead of where they are. Renderers that paint them in place
+// (MSE, which also narrows the space after a comma to about 0.13 em) pass
+// `paintedSpaces`: within a field, a space is wherever one was painted
+// between two marks; between fields (a cost badge and its colon), it is
+// still read from the gap.
 const SPACE_GAP = 0.15;
 
-function transcribe(items, size) {
-    const visible = items.filter(item => !item.space).sort((a, b) => a.x - b.x);
+function transcribe(items, size, paintedSpaces) {
+    const sorted = [...items].sort((a, b) => a.x - b.x);
+    const visible = sorted.filter(item => !item.space);
     let text = '';
-    visible.forEach((item, index) => {
-        const previous = visible[index - 1];
-        if (previous && (item.x - previous.right) / size > SPACE_GAP) text += ' ';
+    let previous = null;
+    let painted = false;
+    for (const item of sorted) {
+        if (item.space) {
+            painted = previous !== null;
+            continue;
+        }
+        if (previous) {
+            const gap = (item.x - previous.right) / size > SPACE_GAP;
+            if (paintedSpaces && item.field === previous.field ? painted : gap) text += ' ';
+        }
         text += item.text;
-    });
+        previous = item;
+        painted = false;
+    }
     return { text, visible };
 }
 
@@ -152,11 +183,11 @@ function splitAtGaps(line) {
     return segments;
 }
 
-function finish(line) {
+function finish(line, paintedSpaces) {
     const glyphs = line.items.filter(item => !item.symbol && !item.space);
     const size = glyphs.length ? Math.max(...glyphs.map(item => item.size)) : null;
     const symbolHeight = Math.max(0, ...line.items.filter(item => item.symbol).map(item => item.bottom - item.top));
-    const { text, visible } = transcribe(line.items, size ?? symbolHeight);
+    const { text, visible } = transcribe(line.items, size ?? symbolHeight, paintedSpaces);
     if (!visible.length) return null;
     const left = Math.min(...visible.map(item => item.x));
     const right = Math.max(...visible.map(item => item.right));
@@ -178,13 +209,23 @@ function finish(line) {
     };
 }
 
-/** @returns {object[]} the label's text lines, in reading order. */
-export function labelLines(label) {
-    const glyphs = glyphItems(label);
-    const lines = baselineLines(glyphs.filter(glyph => !glyph.space));
-    const loose = symbolItems(label).filter(symbol => !attachSymbol(lines, symbol));
-    const all = [...lines, ...symbolLines(loose)].flatMap(splitAtGaps).map(finish).filter(Boolean);
+/**
+ * Groups drawn glyphs and symbols into text lines, in reading order. Glyphs
+ * are {region, part, text, space, x, right, baseline, size, font, matrix};
+ * symbols are {region, part, text, symbol: true, x, right, top, bottom,
+ * matrix}. Positions are in the user space of their matrix. With
+ * `paintedSpaces`, spaces come from the painted space glyphs, not from gaps.
+ */
+export function linesFromItems(glyphs, symbols, { paintedSpaces = false } = {}) {
+    const lines = baselineLines(paintedSpaces ? glyphs : glyphs.filter(glyph => !glyph.space));
+    const loose = symbols.filter(symbol => !attachSymbol(lines, symbol));
+    const all = [...lines, ...symbolLines(loose)].flatMap(splitAtGaps).map(line => finish(line, paintedSpaces)).filter(Boolean);
     // Reading order: by region as painted, then top to bottom.
     all.sort((a, b) => a.region.localeCompare(b.region) || a.box[1] - b.box[1] || a.box[0] - b.box[0]);
     return all;
+}
+
+/** @returns {object[]} the label's text lines, in reading order. */
+export function labelLines(label) {
+    return linesFromItems(glyphItems(label), [...symbolItems(label), ...chapterItems(label)]);
 }
