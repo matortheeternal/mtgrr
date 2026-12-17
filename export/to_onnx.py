@@ -4,9 +4,17 @@ Runtime in an app), and checks each export against PyTorch.
     .venv/bin/python export/to_onnx.py --out data/onnx/v1
 
 Writes detector.onnx, reader.onnx and visual-<task>.onnx (thumb, rarity,
-indicator, face), plus config.json with what code around the models needs:
-the detector's regions and scale, the reader's alphabet and stride, and the
-visual model's windows and labels. Inputs:
+indicator, face, and watermark when the visual model has it), plus
+config.json with what code around the models needs: the detector's regions
+and scale, the reader's alphabet and stride, and the visual model's windows
+and labels. Also the data the pipeline keeps beside the models, in forms any
+language reads:
+- masks.json: where each template puts text (detector/masks.py), one string
+  of 0s and 1s per row of 8 px cells on the 750 px card;
+- art.json and art/<n>.png: where the art shows through each template's
+  frame (layout/art_visibility.py), as grayscale PNGs the size of the art box
+  at 750 px wide.
+docs/inference.md describes running them. Inputs:
 
 - detector: float32 N x 3 x H x W, RGB in [-0.5, 0.5], the card scaled to
   750 px wide and padded to a multiple of 32 (detector/data.py load_image);
@@ -31,6 +39,7 @@ import numpy as np
 import onnx
 import torch
 from onnx import helper, numpy_helper
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
@@ -135,6 +144,33 @@ def int8_weights(path, out):
     return out
 
 
+def write_masks(path, out):
+    """masks.json from a masks.npz (detector/masks.py)."""
+    sys.path.insert(0, os.path.join(ROOT, 'detector'))
+    import masks as text_masks
+    templates = text_masks.load(path)
+    rows, cols = next(iter(templates.values())).shape
+    data = {'cell': text_masks.CELL, 'inside': text_masks.INSIDE, 'rows': rows, 'cols': cols,
+            'templates': {name: [''.join('1' if cell else '0' for cell in row) for row in mask]
+                          for name, mask in sorted(templates.items())}}
+    with open(os.path.join(out, 'masks.json'), 'w') as file:
+        json.dump(data, file, indent=1)
+
+
+def write_art(path, out):
+    """art.json and art/<n>.png from an art visibility file (layout/art_visibility.py)."""
+    art = load_module('layout_art', 'layout/art.py')
+    os.makedirs(os.path.join(out, 'art'), exist_ok=True)
+    maps = []
+    for template, found in sorted(art.load_visibility(path).items()):
+        for slot, box, shown in found:
+            name = f'art/{len(maps)}.png'
+            Image.fromarray(shown, 'L').save(os.path.join(out, name), optimize=True)
+            maps.append({'template': template, 'slot': slot, 'box': box, 'file': name})
+    with open(os.path.join(out, 'art.json'), 'w') as file:
+        json.dump({'shown': art.SHOWN, 'maps': maps}, file, indent=1)
+
+
 def parity(session_path, model, example):
     """Largest difference between ONNX Runtime and PyTorch on an example."""
     import onnxruntime
@@ -176,6 +212,7 @@ def main():
     parser.add_argument('--recognizer', default=os.path.join(ROOT, 'data/recognizer/crnn-4/best.pt'))
     parser.add_argument('--visual', default=os.path.join(ROOT, 'data/visual/vis-1'))
     parser.add_argument('--masks', default=os.path.join(ROOT, 'data/detector/det-3/masks.npz'))
+    parser.add_argument('--art-visibility', default=os.path.join(ROOT, 'data/layout/art-visibility.npz'))
     parser.add_argument('--dataset', default=os.path.join(ROOT, 'data/datasets/cm-m15-v3'),
                         help='cards to check the exports on')
     parser.add_argument('--visual-data', default=os.path.join(ROOT, 'data/visual/mixed-v1'))
@@ -204,8 +241,8 @@ def main():
         print(f'{name:18} {os.path.getsize(path) / 1e6:6.2f} MB, largest difference from PyTorch '
               f'{difference:.2e} (outputs up to {scale:.1f})', flush=True)
     settings['weights'] = args.weights
-    with np.load(args.masks) as masks:
-        settings['masks'] = {'cell': 8, 'templates': sorted(name.replace('|', '/') for name in masks.files)}
+    write_masks(args.masks, args.out)
+    write_art(args.art_visibility, args.out)
     with open(os.path.join(args.out, 'config.json'), 'w') as file:
         json.dump(settings, file, indent=2, ensure_ascii=False)
     with open(os.path.join(args.out, 'export.json'), 'w') as file:
