@@ -12,9 +12,13 @@ with a margin, turned upright, and the line records the matrix taking canvas
 points to them (toCrop). Training cuts these with a jittered frame
 (data.py), as a detector's lines would be cut from the image.
 
-    .venv/bin/python recognizer/crops.py --dataset <dir> --out data/lines/cm-m15-v1 [--split val] [--framed]
+With --png, each crop is stored PNG-compressed (crops.png.bin, the crop's
+`offset` and `bytes`): about 43% of the raw size, 0.7 ms to decode.
+
+    .venv/bin/python recognizer/crops.py --dataset <dir> --out data/lines/cm-m15-v1 [--split val] [--framed] [--png]
 """
 import argparse
+import io
 import json
 import os
 from collections import defaultdict
@@ -114,21 +118,28 @@ def room(line, lines):
     return round(free_left, 3), round(free_right, 3)
 
 
+def png(crop):
+    buffer = io.BytesIO()
+    Image.fromarray(crop).save(buffer, format='PNG', compress_level=6)
+    return buffer.getvalue()
+
+
 def work(job):
-    dataset, image_path, lines, framed = job
+    dataset, image_path, lines, framed, compress = job
     with Image.open(os.path.join(dataset, image_path)) as image:
         image = image.convert('RGB')
         if not framed:
-            return [(line, cut(image, line)) for line in lines]
-        results = []
-        for line in lines:
-            crop, to_crop = frame(image, line)
-            results.append(({**line, 'toCrop': to_crop, 'cropHeight': crop.shape[0], 'cropWidth': crop.shape[1],
-                             'width': output_width(line), 'room': room(line, lines)}, crop))
-        return results
+            results = [({**line, 'width': crop.shape[1]}, crop) for line in lines for crop in [cut(image, line)]]
+        else:
+            results = []
+            for line in lines:
+                crop, to_crop = frame(image, line)
+                results.append(({**line, 'toCrop': to_crop, 'cropHeight': crop.shape[0], 'cropWidth': crop.shape[1],
+                                 'width': output_width(line), 'room': room(line, lines)}, crop))
+        return [(line, png(crop) if compress else crop.tobytes()) for line, crop in results]
 
 
-def build(dataset, out, split, processes, framed=False):
+def build(dataset, out, split, processes, framed=False, compress=False):
     by_image = defaultdict(list)
     with open(os.path.join(dataset, 'lines', f'{split}.jsonl')) as source:
         for text in source:
@@ -139,21 +150,21 @@ def build(dataset, out, split, processes, framed=False):
     os.makedirs(directory, exist_ok=True)
     offset = 0
     count = 0
-    jobs = [(dataset, image, lines, framed) for image, lines in by_image.items()]
-    with open(os.path.join(directory, 'crops.u8'), 'wb') as crops, \
+    jobs = [(dataset, image, lines, framed, compress) for image, lines in by_image.items()]
+    with open(os.path.join(directory, 'crops.png.bin' if compress else 'crops.u8'), 'wb') as crops, \
             open(os.path.join(directory, 'lines.jsonl'), 'w') as index, \
             Pool(processes) as pool:
         for results in pool.imap(work, jobs, chunksize=8):
-            for line, crop in results:
-                crops.write(crop.tobytes())
+            for line, data in results:
+                crops.write(data)
                 line['offset'] = offset
-                if not framed:
-                    line['width'] = crop.shape[1]
-                offset += crop.nbytes
+                if compress:
+                    line['bytes'] = len(data)
+                offset += len(data)
                 index.write(json.dumps(line, ensure_ascii=False) + '\n')
                 count += 1
     meta = {'height': HEIGHT, 'channels': 3, 'lines': count, 'bytes': offset, 'dataset': dataset, 'split': split,
-            'framed': framed}
+            'framed': framed, 'png': compress}
     with open(os.path.join(directory, 'meta.json'), 'w') as file:
         json.dump(meta, file, indent=2)
     print(f'{split}: {count} crops, {offset / 2**30:.2f} GiB')
@@ -166,9 +177,10 @@ def main():
     parser.add_argument('--split', action='append')
     parser.add_argument('--processes', type=int, default=6)
     parser.add_argument('--framed', action='store_true', help='keep a margin around each line, for jittered training')
+    parser.add_argument('--png', action='store_true', help='store crops PNG-compressed')
     args = parser.parse_args()
     for split in args.split or ['val', 'test', 'train']:
-        build(args.dataset, args.out, split, args.processes, args.framed)
+        build(args.dataset, args.out, split, args.processes, args.framed, args.png)
 
 
 if __name__ == '__main__':

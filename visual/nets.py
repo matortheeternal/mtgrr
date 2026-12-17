@@ -43,12 +43,20 @@ class SmallNet(nn.Module):
         return self.head(pooled)
 
 
+# The thumb's layout count and whether it has a clear-frame output, by its
+# number of outputs: vis-1 (4 layouts), vis-2 (4 layouts and clear), then
+# with battles.
+THUMB_OUTPUTS = {len(RENDERERS) + 4: (4, False), len(RENDERERS) + 5: (4, True),
+                 len(RENDERERS) + len(LAYOUTS) + 1: (len(LAYOUTS), True)}
+
+
 def read_thumb(row):
     """The thumb network's renderer, layout and (if it has the output) clear frame."""
+    layouts, clear = THUMB_OUTPUTS[len(row)]
     result = {'renderer': RENDERERS[row[:len(RENDERERS)].argmax()],
-              'layout': LAYOUTS[row[len(RENDERERS):len(RENDERERS) + len(LAYOUTS)].argmax()]}
-    if len(row) > len(RENDERERS) + len(LAYOUTS):
-        result['clear'] = int(row[len(RENDERERS) + len(LAYOUTS)] > 0)
+              'layout': LAYOUTS[row[len(RENDERERS):len(RENDERERS) + layouts].argmax()]}
+    if clear:
+        result['clear'] = int(row[len(RENDERERS) + layouts] > 0)
     return result
 
 

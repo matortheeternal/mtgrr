@@ -35,7 +35,7 @@ function writeValue(lines, indent, key, value) {
 
 // Cards carry their stylesheet's installed version, as MSE saves them, so no
 // "update cards script" for older cards rewrites them on loading.
-export function setFile(cards, { stylesheet, versions }) {
+export function setFile(cards, { stylesheet, versions, info = {} }) {
     const lines = [];
     writeValue(lines, 0, 'mse_version', MSE_VERSION);
     writeValue(lines, 0, 'game', 'magic');
@@ -43,7 +43,7 @@ export function setFile(cards, { stylesheet, versions }) {
     writeValue(lines, 0, 'stylesheet', stylesheet);
     writeValue(lines, 0, 'stylesheet_version', versions[stylesheet]);
     // No reminder text is added: the designs' text is drawn as written.
-    writeValue(lines, 0, 'set_info', { automatic_reminder_text: '' });
+    writeValue(lines, 0, 'set_info', { ...info, automatic_reminder_text: '' });
     for (const card of cards) {
         const value = { stylesheet: card.stylesheet, stylesheet_version: versions[card.stylesheet] };
         if (card.styling) Object.assign(value, { has_styling: 'true', styling_data: card.styling });
@@ -59,7 +59,7 @@ export function setFile(cards, { stylesheet, versions }) {
  * version (`game`) and each stylesheet's.
  * @returns {Promise<string>} the package path
  */
-export async function writeSet(directory, name, cards, versions) {
+export async function writeSet(directory, name, cards, versions, info = {}) {
     const packagePath = path.join(directory, `${name}.mse-set`);
     await rm(packagePath, { recursive: true, force: true });
     await mkdir(packagePath, { recursive: true });
@@ -74,6 +74,6 @@ export async function writeSet(directory, name, cards, versions) {
         written.push({ ...card, fields });
     }
     const stylesheet = cards[0]?.stylesheet ?? 'm15-altered';
-    await writeFile(path.join(packagePath, 'set'), setFile(written, { stylesheet, versions }));
+    await writeFile(path.join(packagePath, 'set'), setFile(written, { stylesheet, versions, info }));
     return packagePath;
 }

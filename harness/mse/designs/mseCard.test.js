@@ -22,7 +22,7 @@ describe('mseCard', () => {
     test('writes a main card with its cost in MSE notation and flavor in <i-flavor>', () => {
         const card = mseCard({ layout: 'main', card: { front: {
             ...FACE, rulesText: 'Flying', flavorText: 'Quiet.', showPT: true, power: '2', toughness: '3'
-        } } });
+        } } }, { style: 'm15-altered' });
         assert.equal(card.stylesheet, 'm15-altered');
         assert.equal(card.fields.casting_cost, '2B/G');
         assert.equal(card.fields.super_type, '<word-list-type-en>Legendary Creature</word-list-type-en>');
@@ -51,6 +51,28 @@ describe('mseCard', () => {
     });
 
     test('rejects layouts without an MSE stylesheet', () => {
-        assert.throws(() => mseCard({ layout: 'split', card: { front: FACE } }), Rejection);
+        assert.throws(() => mseCard({ layout: 'class', card: { front: FACE } }), Rejection);
+    });
+
+    test('writes an adventure as the card plus a second card', () => {
+        const card = mseCard({ layout: 'adventure', card: { front: {
+            ...FACE, rulesText: 'Trample', adventure: { ...FACE, name: 'Go', superType: 'Sorcery', subType: 'Adventure',
+                rulesText: 'Draw a card.', flavorText: null }
+        } } });
+        assert.equal(card.stylesheet, 'm15-adventure');
+        assert.deepEqual([card.fields.name_2, card.fields.rule_text_2], ['Go', 'Draw a card.']);
+    });
+
+    test('puts a split card\'s left half first and keeps its fuse text', () => {
+        const half = name => ({ ...FACE, name, rulesText: `${name} text.` });
+        const card = mseCard({ layout: 'split', card: { front: {
+            rarity: 'rare', illustrator: 'A', top: half('Right'), bottom: half('Left'), fuseText: 'Fuse'
+        } } });
+        assert.deepEqual([card.fields.name, card.fields.name_2, card.fields.rule_text_3], ['Left', 'Right', 'Fuse']);
+    });
+
+    test('writes a battle\'s defense as its loyalty', () => {
+        const card = mseCard({ layout: 'battle', card: { front: { ...FACE, rulesText: 'Hi.', defense: '5' } } });
+        assert.equal(card.fields.loyalty, '5');
     });
 });

@@ -11,9 +11,9 @@
 
 export const PRIMARY_FIELDS = [
     'layout', 'template', 'name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText',
-    'power', 'toughness', 'loyalty', 'colorIndicator', 'rarity', 'watermark'
+    'power', 'toughness', 'loyalty', 'defense', 'colorIndicator', 'rarity', 'watermark'
 ];
-const PART_FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'power', 'toughness', 'loyalty'];
+const PART_FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'power', 'toughness', 'loyalty', 'defense'];
 const SHARED_FIELDS = ['fuseText', 'roomText'];
 const TEXT_FIELDS = new Set(['name', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'fuseText', 'roomText']);
 

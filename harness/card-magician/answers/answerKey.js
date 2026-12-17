@@ -15,7 +15,8 @@ import { setOptions } from '../project/options.js';
 // the card's rarity (what its footer prints: token, land, emblem, ...) and
 // added raritySymbol, the rarity the set symbol is drawn in. @5 added the
 // footer (the text of each part drawn) and the template options a face sets.
-export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@5';
+// @6 added a battle's defense.
+export const ANSWER_KEY_SCHEMA = 'mtgrr/answer-key@6';
 
 const PARTS = ['adventure', 'top', 'bottom'];
 const SAGA_CHAPTER = /^[IVX]+(?:, [IVX]+)* [—-] /gm;
@@ -124,7 +125,8 @@ function partFields(face, manaScribe) {
         flavorText: plainText(present(face.flavorText), face, manaScribe),
         power: face.showPT ? present(face.power) : null,
         toughness: face.showPT ? present(face.toughness) : null,
-        loyalty: present(face.loyalty)
+        loyalty: present(face.loyalty),
+        defense: present(face.defense)
     };
 }
 
@@ -138,7 +140,8 @@ function regionsFor(prefix, kind) {
         rulesText: [`${prefix}${text}/rules`, `${prefix}ClassText/rules`],
         flavorText: `${prefix}${text}/flavor`,
         pt: `${prefix}PT:renderPT`,
-        loyalty: `${prefix}Loyalty`
+        loyalty: `${prefix}Loyalty`,
+        defense: `${prefix}Defense`
     };
 }
 
@@ -196,6 +199,7 @@ function checkPart(checker, fields, prefix, kind) {
     const pt = fields.power || fields.toughness ? `${fields.power ?? ''}/${fields.toughness ?? ''}` : null;
     checker.compare(`${prefix}pt`, pt, regions.pt);
     checker.compare(`${prefix}loyalty`, fields.loyalty ?? null, regions.loyalty);
+    checker.compare(`${prefix}defense`, fields.defense ?? null, regions.defense);
 }
 
 function drawnModules(label) {

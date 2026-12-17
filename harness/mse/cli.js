@@ -15,7 +15,9 @@ import { sampleDesigns } from '../card-magician/designs/sample.js';
 import SymbolNormalizer, { loadManaScribe } from '../card-magician/designs/symbols.js';
 import { listArt, pickArtSlots } from '../card-magician/project/art.js';
 import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../splits/split.js';
-import { STYLESHEETS, mseCard } from './designs/mseCard.js';
+import { ALL_STYLESHEETS, STYLES, mseCard, mseOptions } from './designs/mseCard.js';
+import { cardFooter, setInfo } from './designs/mseFooter.js';
+import { creditNames } from '../card-magician/project/footer.js';
 import { faceLines, unreadFields } from './labels/lines.js';
 import { exportImages, prepareHome } from './render.js';
 import { packageVersion, writeSet } from './set/writeSet.js';
@@ -25,7 +27,11 @@ const options = {
     count: { type: 'string', default: '50' },
     seed: { type: 'string', default: 'mtgrr' },
     'batch-size': { type: 'string', default: '200' },
-    layouts: { type: 'string', default: Object.keys(STYLESHEETS).join(',') },
+    layouts: { type: 'string', default: Object.keys(STYLES).join(',') },
+    // The share of cards given a border color or frame options, and whether
+    // footers are filled (set code, language, numbers, credits, legal text).
+    options: { type: 'string', default: '0.2' },
+    footers: { type: 'string', default: '1' },
     split: { type: 'string' },
     splits: { type: 'string', default: path.join(import.meta.dirname, '../splits/egghub-v1.json') },
     'balance-layouts': { type: 'boolean', default: false },
@@ -60,7 +66,7 @@ class MseConverter {
 
     convert(card, context) {
         const result = this.converter.convert(card, context);
-        if (result.rejected || !STYLESHEETS[result.layout]) return result;
+        if (result.rejected || !STYLES[result.layout]) return result;
         try {
             mseCard(result);
             return result;
@@ -79,10 +85,20 @@ function fileStem(baseName) {
 }
 
 async function renderBatch({ name, directory, entries, settings }) {
-    const cards = entries.map(entry => ({
-        ...mseCard(entry), notes: fileStem(entry.baseName), art: entry.art['front.artImage']
-    }));
-    const setPath = await writeSet(directory, 'cards', cards, settings.versions);
+    const cards = entries.map(entry => {
+        const card = mseCard(entry);
+        const options = mseOptions(card, `${settings.seed}:${entry.id}`, settings.optionRate);
+        const styling = { ...card.styling, ...options.styling };
+        const footer = settings.footers ? cardFooter(entry, `${settings.seed}:${entry.id}`, settings.names) : {};
+        return {
+            ...card, fields: { ...card.fields, ...footer, ...options.fields },
+            ...(Object.keys(styling).length ? { styling } : {}),
+            notes: fileStem(entry.baseName), art: entry.art['front.artImage']
+        };
+    });
+    const info = settings.footers
+        ? setInfo(`${settings.seed}:${name}`, entries.map(entry => String(entry.card.front.setCode ?? ''))) : {};
+    const setPath = await writeSet(directory, 'cards', cards, settings.versions, info);
     const imageDirectory = path.join(directory, 'images');
     const started = Date.now();
     const { stdout, stderr } = await exportImages({
@@ -98,7 +114,8 @@ async function renderBatch({ name, directory, entries, settings }) {
         const label = await readFile(labelFile, 'utf8').then(JSON.parse).catch(() => null);
         const card = {
             baseName: entry.baseName, designId: entry.id, layout: entry.layout, origin: entry.origin,
-            stylesheet: cards[index].stylesheet, art: entry.art, image: label ? image : null
+            stylesheet: cards[index].stylesheet, styling: cards[index].styling ?? null, art: entry.art,
+            image: label ? image : null
         };
         if (label) {
             const [face] = label.faces;
@@ -149,9 +166,12 @@ async function main() {
     });
     const mseData = path.resolve(values['mse-data']);
     const versions = { game: await packageVersion(mseData, 'magic.mse-game') };
-    for (const stylesheet of Object.values(STYLESHEETS))
+    for (const stylesheet of ALL_STYLESHEETS)
         versions[stylesheet] = await packageVersion(mseData, `magic-${stylesheet}.mse-style`);
-    const settings = { mse: path.resolve(values.mse), home: mseHome, versions, timeoutMs: 60 * 60 * 1000 };
+    const settings = {
+        mse: path.resolve(values.mse), home: mseHome, versions, timeoutMs: 60 * 60 * 1000,
+        seed: values.seed, optionRate: parseFloat(values.options), footers: values.footers !== '0', names: creditNames(designs)
+    };
     const results = [];
     for (const [index, batchEntries] of chunk(entries, parseInt(values['batch-size'])).entries()) {
         const name = `batch-${String(index).padStart(4, '0')}`;

@@ -52,7 +52,7 @@ const CANDIDATES = {
 export const TEMPLATES = [...new Set([
     'magic/M15/Main', 'magic/M15/Walker', 'magic/M15/Saga', 'magic/M15/SagaCreature', 'magic/M15/Class',
     'magic/M15/Token', 'magic/M15/Adventure', 'magic/M15/Split', 'magic/M15/Room', 'magic/M15/Aftermath',
-    'magic/M20/Archetypes', MAP,
+    'magic/M15/Battle', 'magic/M20/Archetypes', MAP,
     ...Object.values(CANDIDATES).flatMap(byTemplate => Object.values(byTemplate).flat())
 ])].sort();
 

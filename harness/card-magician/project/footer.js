@@ -1,13 +1,18 @@
-// Fills the footer of some cards as designers fill theirs in Card Magician:
-// collector numbers in the formats people type, set codes, languages,
-// designer credits, footnotes and legal lines.
+// Fills the footer of cards as designers' projects fill theirs in Card
+// Magician: collector numbers in the formats people type, set codes,
+// languages, illustrators, designer credits, footnotes and legal lines.
 //
-// The harness project leaves the footer to Card Magician's defaults (an
-// automatic card code, "EN", no designer, no legal text), so without this
-// every footer reads alike. A card sets only fields its template's form shows
-// (a Classic footer has no designer or language). Where the rarity character
-// sits (before or after the collector number) is a project setting; the
-// label exporter applies it per card (card.mtgrr.project).
+// In real projects every card shows a rarity character, a collector number,
+// a set code, a language and an illustrator, mostly from project defaults
+// (user, 2026-12-17); some sets add a designer, legal text or a footnote
+// (Card Magician's "vorthos" text: pronouns or extra legal lines). So every
+// card here gets a number (typed in most, Card Magician's automatic one in
+// the rest), a set code and an illustrator (made up when the design has
+// none), and the optional fields at their own rates. A card sets only fields
+// its template's form shows (a Classic footer has no designer or language).
+// Where the rarity character sits (before or after the collector number) is
+// a project setting; the label exporter applies it per card
+// (card.mtgrr.project).
 import { readFileSync } from 'node:fs';
 import { sha256 } from '../../lib/hash.js';
 
@@ -27,32 +32,33 @@ const LEGAL_FORMS = [
     () => 'Custom card. Not affiliated with Wizards of the Coast.',
     (year, owner) => `Fan-made by ${owner}, ${year}`
 ];
-const FOOTNOTES = [
-    (n, m) => `v${n}.${m}`,
-    n => `v${n}`,
-    n => `Playtest #${n}`,
-    n => `Draft ${n}`,
-    () => 'Promo',
-    () => 'Prerelease',
-    () => 'Not legal in Commander',
-    () => 'Alternate art',
-    (n, m, name) => `Design: ${name}`,
-    (n, m, name) => `Thanks to ${name}`,
-    (n, m, name, year) => `${year} Holiday Gift`,
-    n => `${n} of 100`
+// Footnotes ("vorthos" text): a character's pronouns, or an extra legal line.
+const PRONOUNS = ['she/her', 'he/him', 'they/them', 'she/they', 'he/they', 'it/its', 'xe/xem', 'any pronouns',
+    'she/her/hers', 'he/him/his', 'they/them/theirs', 'ze/hir'];
+const FOOTNOTE_LEGAL = [
+    () => 'Not for sale',
+    () => 'Playtest card',
+    () => 'Proxy',
+    () => 'Not tournament legal',
+    () => 'Not legal in sanctioned play',
+    () => 'Fan-made content',
+    (year, owner) => `© ${year} ${owner}`,
+    (year, owner) => `Art © ${owner}`,
+    () => 'Unofficial Fan Content permitted under the Fan Content Policy.'
 ];
 
 // Shares of cards given each field, among those whose template shows it.
+// Every card shows a number (typed at this rate, else Card Magician's
+// automatic one), a set code and an illustrator.
 export const RATES = {
-    number: 0.65,
-    setCode: { blank: 0.08 },
+    number: 0.85,
     language: 0.15,
-    illustrator: { blank: 0.05 },
-    designer: 0.3,
-    footnote: 0.1,
-    legalText: 0.35,
+    designer: 0.4,
+    footnote: 0.15,
+    legalText: 0.4,
     rarityAfter: 0.3
 };
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 function stream(key) {
     let hash = sha256(key);
@@ -112,7 +118,15 @@ function legalText(random, names) {
 }
 
 function footnote(random, names) {
-    return pick(FOOTNOTES, random)(between(1, 12, random), between(0, 9, random), pick(names, random), between(1993, 2027, random));
+    if (random() < 0.6) return pick(PRONOUNS, random);
+    return pick(FOOTNOTE_LEGAL, random)(between(1993, 2027, random), pick(names, random));
+}
+
+// A set code for a design without one: two to five capitals, sometimes a digit.
+function setCode(random) {
+    const length = between(2, 5, random);
+    const code = Array.from({ length }, () => pick(LETTERS, random)).join('');
+    return random() < 0.15 ? `${code.slice(0, -1)}${between(1, 9, random)}` : code;
 }
 
 /**
@@ -124,15 +138,16 @@ function footnote(random, names) {
 export function footerFields(card, key, names) {
     const random = stream(`footer:${key}`);
     const fields = {};
+    const credits = names.length ? names : OWNERS;
     if (random() < RATES.number) fields.collectorNumber = collectorNumber(random);
-    if (random() < RATES.setCode.blank) fields.setCode = '';
     if (random() < RATES.language) fields.language = pick(LANGUAGES, random);
-    if (random() < RATES.illustrator.blank) fields.illustrator = '';
     if (names.length && random() < RATES.designer) fields.designer = pick(names, random);
-    if (names.length && random() < RATES.footnote) fields.footnote = footnote(random, names);
-    if (random() < RATES.legalText) fields.legalText = legalText(random, names.length ? names : OWNERS);
+    if (random() < RATES.footnote) fields.footnote = footnote(random, credits);
+    if (random() < RATES.legalText) fields.legalText = legalText(random, credits);
+    // Filled only where the design has none.
+    const fallback = { setCode: setCode(random), illustrator: pick(credits, random) };
     const project = random() < RATES.rarityAfter ? { rarityOrder: 'after' } : {};
-    return { fields, project };
+    return { fields, fallback, project };
 }
 
 function shows(template, field) {
@@ -146,11 +161,14 @@ function shows(template, field) {
  */
 export function withFooter(card, designId, seed, names, rate = 1) {
     if (!rate || stream(`footer-rate:${seed}:${designId}`)() >= rate) return { card, project: {} };
-    const { fields, project } = footerFields(card, `${seed}:${designId}`, names);
+    const { fields, fallback, project } = footerFields(card, `${seed}:${designId}`, names);
     const result = structuredClone(card);
     for (const faceKey of ['front', 'back']) {
         const face = result[faceKey];
         if (!face?.template) continue;
+        for (const [field, value] of Object.entries(fallback)) {
+            if (shows(face.template, field) && !String(face[field] ?? '').trim()) face[field] = value;
+        }
         for (const [field, value] of Object.entries(fields)) {
             if (!shows(face.template, field)) continue;
             // A double-faced card's faces share a number, as a and b.

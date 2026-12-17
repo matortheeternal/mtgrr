@@ -4,16 +4,46 @@
 import { LINE_BOTTOM, linesFromItems } from '../../card-magician/labels/lines.js';
 import { hybrid } from '../../card-magician/labels/symbols.js';
 
-// Card Conjurer's text boxes, by their key in card.text. Others (collector
-// information, the artist) are not read.
+// Card Conjurer's text boxes, by their key in card.text, and its collector
+// information, by its key in card.bottomInfo (setBottomInfoStyle). The
+// newer style's top line is "R 0123" (rarity, then number); the older
+// style draws the rarity after the number, as a text of its own. The middle
+// line is "SET • EN", the artist brush (U+FFEE) and the artist.
 const REGIONS = {
     title: 'Name',
     mana: 'Cost',
     type: 'Type',
     rules: 'Text/rules',
     pt: 'PT',
-    loyalty: 'Loyalty'
+    loyalty: 'Loyalty',
+    topLeft: 'Footer:renderInfo/number',
+    rarity: 'Footer:renderInfo/rarity',
+    midLeft: 'Footer:renderInfo/setLanguage',
+    note: 'Footer:renderLegal/footnote'
 };
+const BRUSH = '\uFFEE';
+const ARTIST_REGION = 'Footer:renderInfo/illustrator';
+const RARITY_REGION = 'Footer:renderInfo/rarity';
+
+// Footer marks split into their parts: the artist after the brush, and a
+// rarity letter leading the newer style's number line. Marks of one text
+// come in drawing order.
+function footerRegions(marks) {
+    const regions = new Map();
+    const afterBrush = new Set();
+    let numberStarted = false;
+    for (const mark of marks) {
+        if (mark.kind !== 'text') continue;
+        if (mark.source === 'midLeft') {
+            if (mark.text.includes(BRUSH)) afterBrush.add('midLeft');
+            else if (afterBrush.has('midLeft')) regions.set(mark, ARTIST_REGION);
+        } else if (mark.source === 'topLeft' && mark.text.trim()) {
+            if (!numberStarted && /^[A-Z]$/.test(mark.text.trim())) regions.set(mark, RARITY_REGION);
+            numberStarted = true;
+        }
+    }
+    return regions;
+}
 
 const FONT_SIZE = /([\d.]+)px/;
 const SYMBOL_FILE = /\/img\/manaSymbols\/(?:[^/]+\/)*([^/.]+)\.(?:svg|png)$/;
@@ -79,6 +109,15 @@ function covered(line, covers) {
  * Lines partly hidden under the set symbol have `covered: true`.
  */
 export function cardLines(marks) {
+    // Some collector information is drawn twice in the same place.
+    const seen = new Set();
+    marks = marks.filter(mark => {
+        if (mark.kind !== 'text' || !String(mark.source ?? '').match(/^(?:topLeft|midLeft|rarity|note)$/)) return true;
+        const key = JSON.stringify([mark.source, mark.text, mark.matrix]);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
     // Flavor text is what follows the flavor bar in the rules box.
     const bar = marks.find(mark => mark.kind === 'image' && mark.source === 'rules'
         && mark.src.match(SYMBOL_FILE)?.[1] === FLAVOR_BAR);
@@ -86,10 +125,12 @@ export function cardLines(marks) {
     const flavorBelow = barBox ? (barBox.top + barBox.bottom) / 2 : Infinity;
     const glyphs = [];
     const symbols = [];
+    const footer = footerRegions(marks);
     for (const mark of marks) {
-        let region = REGIONS[mark.source];
+        let region = footer.get(mark) ?? REGIONS[mark.source];
         if (!region) continue;
         if (mark.kind === 'text') {
+            if (mark.text.includes(BRUSH)) continue;
             if (region === 'Text/rules' && mark.matrix[5] > flavorBelow) region = 'Text/flavor';
             const item = textItem(mark, region);
             if (item) glyphs.push(item);

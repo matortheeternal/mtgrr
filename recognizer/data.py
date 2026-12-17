@@ -1,4 +1,5 @@
 """Line crops and their transcriptions, as cut by crops.py."""
+import io
 import json
 import os
 import random
@@ -98,6 +99,7 @@ class LineCrops(Dataset):
             meta = json.load(file)
         self.height = meta['height']
         self.framed = meta.get('framed', False)
+        self.png = meta.get('png', False)
         if jitter and not self.framed:
             raise ValueError(f'{directory} has no framed crops to jitter')
         self.jitter = jitter
@@ -111,14 +113,22 @@ class LineCrops(Dataset):
 
     def __getitem__(self, index):
         if self.crops is None:  # opened per worker process
-            self.crops = np.memmap(os.path.join(self.directory, 'crops.u8'), dtype=np.uint8, mode='r')
+            name = 'crops.png.bin' if self.png else 'crops.u8'
+            self.crops = np.memmap(os.path.join(self.directory, name), dtype=np.uint8, mode='r')
         line = self.lines[index]
+        if self.png:
+            data = self.crops[line['offset']:line['offset'] + line['bytes']].tobytes()
+            with Image.open(io.BytesIO(data)) as decoded:
+                pixels = np.asarray(decoded.convert('RGB'))
         if self.framed:
             height, width = line['cropHeight'], line['cropWidth']
-            pixels = np.array(self.crops[line['offset']:line['offset'] + height * width * 3]).reshape(height, width, 3)
+            if not self.png:
+                pixels = np.array(self.crops[line['offset']:line['offset'] + height * width * 3]).reshape(height, width, 3)
             # DataLoader seeds `random` in each worker.
             box, size = jittered(line, random) if self.jitter else (line['box'], line['fontSize'])
             crop = cut(Image.fromarray(pixels), {'box': box, 'matrix': line['toCrop'], 'fontSize': size})
+        elif self.png:
+            crop = pixels
         else:
             size = self.height * line['width'] * 3
             crop = np.array(self.crops[line['offset']:line['offset'] + size]).reshape(self.height, line['width'], 3)

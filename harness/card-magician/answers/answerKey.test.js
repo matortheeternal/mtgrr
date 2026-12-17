@@ -104,7 +104,7 @@ describe('answerKey', () => {
         const key = keyFor(BEAR, { regions: BEAR_REGIONS });
         assert.deepEqual(key.fields, {
             name: 'Bear', manaCost: '{1}{G}', typeLine: 'Creature — Bear', rulesText: 'Trample',
-            flavorText: '"Grr."', power: '2', toughness: '2', loyalty: null,
+            flavorText: '"Grr."', power: '2', toughness: '2', loyalty: null, defense: null,
             preText: null, postText: null, colorIndicator: null, rarity: 'common', raritySymbol: 'common', watermark: null
         });
         assert.deepEqual(key.check, { ok: true, mismatches: [] });

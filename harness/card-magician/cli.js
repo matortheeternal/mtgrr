@@ -45,11 +45,13 @@ const options = {
     // The share of faces given one to three template options (frame, art
     // size, border, stamp, ...), and the share given text-fit options (chop,
     // maximum font size, centering), 0 to 1.
-    options: { type: 'string', default: '0' },
+    // Defaults are the big training's (2026-12-17): text fit is left to
+    // Card Magician's own fitting.
+    options: { type: 'string', default: '0.2' },
     'text-fit': { type: 'string', default: '0' },
     // The share of cards whose footer is filled in (collector number, set
-    // code, language, designer, footnote, legal text), 0 to 1.
-    footers: { type: 'string', default: '0' },
+    // code, language, illustrator, designer, footnote, legal text), 0 to 1.
+    footers: { type: 'string', default: '1' },
     // Renders even when Card Magician has uncommitted changes, which then
     // cannot be reproduced from the recorded commit.
     'allow-dirty': { type: 'boolean', default: false },

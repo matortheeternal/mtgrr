@@ -25,6 +25,8 @@ import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../s
 import CardConjurerApp from './app/CardConjurerApp.js';
 import Resizer from './app/resize.js';
 import { LAYOUTS, scryfallCard } from './designs/scryfall.js';
+import { collectorInfo, frameOf } from './designs/variety.js';
+import { creditNames } from '../card-magician/project/footer.js';
 import { cardLines } from './labels/lines.js';
 
 const home = os.homedir();
@@ -44,6 +46,10 @@ const options = {
     draw: { type: 'string', default: 'gpu' },
     width: { type: 'string', default: '750' },
     python: { type: 'string', default: path.join(import.meta.dirname, '../../.venv/bin/python') },
+    // The share of cards drawn in a frame other than Regular, and whether the
+    // collector information (number, rarity, set, language, artist) is drawn.
+    frames: { type: 'string', default: '0.3' },
+    footers: { type: 'string', default: '1' },
     help: { type: 'boolean', short: 'h' }
 };
 
@@ -104,6 +110,7 @@ async function main() {
         artPool = poolSplit(artPool, file => path.basename(file), split, setSplits.salt);
         symbolPool = poolSplit(symbolPool, symbol => symbol.id, split, setSplits.salt);
     }
+    const names = creditNames(designs);
     const imageDirectory = path.join(runDirectory, 'images');
     const symbolDirectory = path.join(runDirectory, 'symbols');
     await mkdir(imageDirectory, { recursive: true });
@@ -148,7 +155,12 @@ async function main() {
         const symbolFile = path.join(symbolDirectory, `${symbol.id.replace(/\//g, '_')}.svg`);
         await writeFile(symbolFile, symbol.svg);
         const scryfall = scryfallCard(design, braces);
-        const result = await app.render({ scryfall, art, symbol: symbolFile, artist: design.card.front.illustrator ?? '' });
+        const key = `${values.seed}:${design.id}`;
+        const info = values.footers !== '0' ? collectorInfo(design, key, names) : null;
+        const frame = frameOf(key, parseFloat(values.frames));
+        const result = await app.render({
+            scryfall, art, symbol: symbolFile, artist: info?.artist ?? design.card.front.illustrator ?? '', frame, info
+        });
         const stem = design.baseName.replace(FILENAME_UNSAFE, '');
         const image = path.join('images', `${stem}.png`);
         const scale = width ? width / result.width : 1;
@@ -156,8 +168,12 @@ async function main() {
         saved.catch(() => {}); // awaited later, by the loop
         // Marks stay in the canvas's pixels; lines are in the saved image's.
         await writeFile(path.join(imageDirectory, `${stem}.marks.json`), JSON.stringify(result.marks));
+        // The collector number is drawn letter-spaced; its label is the number as typed.
+        const typed = info?.number ?? '';
         const lines = cardLines(result.marks).map(line => ({
             image, layout: design.layout, template: `cc/${result.version}`, ...line,
+            ...(line.region === 'Footer:renderInfo/number' && line.text.replace(/ /g, '') === typed.replace(/ /g, '')
+                ? { text: typed } : {}),
             matrix: line.matrix.map(value => value * scale)
         }));
         const covered = lines.filter(line => line.covered).map(line => line.text);
@@ -166,7 +182,7 @@ async function main() {
             lines,
             card: {
                 baseName: design.baseName, designId: design.id, layout: design.layout, origin: design.origin,
-                art, symbol: symbol.id, image, canvas: [result.width, result.height],
+                art, symbol: symbol.id, image, frame, info, canvas: [result.width, result.height],
                 size: [Math.round(result.width * scale), Math.round(result.height * scale)], scale, scryfall, text: result.text,
                 ...(covered.length ? { covered } : {}),
                 ...(result.errors.length ? { errors: result.errors } : {})

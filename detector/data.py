@@ -38,7 +38,9 @@ SYMBOL_CORE = 0.25
 # The footer's parts (labels/visibleText.js FOOTER_PARTS) come last, so the
 # first classes keep their indices in earlier models.
 FOOTER = ['rarity', 'number', 'setLanguage', 'illustrator', 'designer', 'footnote', 'legal']
-REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'loyaltyCost', 'chapter', *FOOTER]
+# A battle's defense shield was added after the footer.
+REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'loyaltyCost', 'chapter', *FOOTER,
+           'defense']
 # Flavor text is not a primary field. Reminder text ('pre') is: a card can set
 # its own (answer-key preText), and a misread standard one reads as a custom one.
 # The footer's rarity character is the card's rarity; the rest of the footer
@@ -64,6 +66,8 @@ def region_class(region, part=None):
         return 'pt'
     if key == 'Loyalty':
         return 'loyalty'
+    if key == 'Defense':
+        return 'defense'
     if key.endswith('/chapter'):  # a saga chapter's number badge
         return 'chapter'
     if key.endswith('/flavor'):
@@ -80,6 +84,32 @@ def region_class(region, part=None):
 def is_rotated(line):
     _, b, c, _, _, _ = line['matrix']
     return b != 0 or c != 0
+
+
+# Quarter turns that make text upright, by the direction it runs in the
+# image (the paint matrix's first column, rounded): PIL transposes.
+TURNS = {(1, 0): 0, (0, 1): 1, (-1, 0): 2, (0, -1): 3}
+TRANSPOSE = {1: Image.Transpose.ROTATE_90, 2: Image.Transpose.ROTATE_180, 3: Image.Transpose.ROTATE_270}
+
+
+def turns(line):
+    """Counterclockwise quarter turns of the image that make a line upright."""
+    a, b = line['matrix'][:2]
+    scale = max(abs(a), abs(b))
+    return TURNS[(round(a / scale), round(b / scale))]
+
+
+def turn_matrix(matrix, k, width, height):
+    """A paint matrix [a, b, c, d, e, f] (x' = a x + c y + e, y' = b x + d y
+    + f) after the image (width x height) turns k times counterclockwise."""
+    a, b, c, d, e, f = matrix
+    if k == 1:  # (x, y) -> (y, width - x)
+        return [b, -a, d, -c, f, width - e]
+    if k == 2:  # (x, y) -> (width - x, height - y)
+        return [-a, -b, -c, -d, width - e, height - f]
+    if k == 3:  # (x, y) -> (height - y, x)
+        return [-b, a, -d, c, height - f, e]
+    return list(matrix)
 
 
 def image_line(line):
@@ -147,6 +177,34 @@ def read_split(dataset, split):
     return {image: lines[image] for image in images if image not in rotated}
 
 
+def read_views(dataset, split):
+    """(image path, turns, lines) for every view of an indexed image with text
+    upright in it: the image as it is, and for cards with rotated text (split,
+    aftermath and room halves, battles) the image turned so that text is
+    upright. A view's lines are its upright ones; text running another way
+    is background, as the pipeline turns such cards before detection."""
+    with open(os.path.join(dataset, 'index', f'{split}.jsonl')) as file:
+        images = [json.loads(line)['image'] for line in file if line.strip()]
+    by_image = defaultdict(lambda: defaultdict(list))
+    with open(os.path.join(dataset, 'lines', f'{split}.jsonl')) as file:
+        for text in file:
+            if text.strip():
+                line = json.loads(text)
+                by_image[line['image']][turns(line)].append(line)
+    views = []
+    for image in images:
+        groups = by_image.get(image) or {0: []}
+        size = None
+        for k, labels in sorted(groups.items()):
+            if k and size is None:
+                with Image.open(os.path.join(dataset, image)) as opened:
+                    size = opened.size
+            turned = [{**label, 'matrix': turn_matrix(label['matrix'], k, *size)} if k else label
+                      for label in labels]
+            views.append((image, k, [image_line(label) for label in turned]))
+    return views
+
+
 def rescale(line, scale):
     """A line with its geometry scaled, between a file's pixels and the detector's."""
     return {**line, **{key: line[key] * scale for key in ('baseline', 'left', 'right', 'em')}}
@@ -156,10 +214,10 @@ _scales = {}
 
 
 def image_scale(path):
-    """The scale from an image file's pixels to the detector's (WIDTH wide)."""
+    """The scale from an image file's pixels to the detector's (scaled_card)."""
     if path not in _scales:
         with Image.open(path) as image:
-            _scales[path] = WIDTH / image.width
+            _scales[path] = WIDTH / min(image.size)
     return _scales[path]
 
 
@@ -171,10 +229,13 @@ def load_image(path):
 
 
 def scaled_card(image):
-    """An RGB image scaled to WIDTH px wide, and the scale from its pixels."""
-    scale = WIDTH / image.width
-    if image.width != WIDTH:
-        image = image.resize((WIDTH, round(image.height * scale)), Image.Resampling.BICUBIC)
+    """An RGB image scaled to WIDTH px across its short side (its width, but
+    for a landscape export such as MSE's split cards and battles), and the
+    scale from its pixels."""
+    short = min(image.width, image.height)
+    scale = WIDTH / short
+    if short != WIDTH:
+        image = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.BICUBIC)
     return image, scale
 
 
@@ -189,17 +250,38 @@ def card_tensor(image, scaled=None):
     return torch.from_numpy(padded).permute(2, 0, 1), (height, width), scale
 
 
+def load_view(path, k):
+    """load_image() for an image turned k times counterclockwise. The scale
+    comes from the image as exported, so turned text keeps its size."""
+    with Image.open(path) as image:
+        image, scale = scaled_card(image.convert('RGB'))
+        if k:
+            image = image.transpose(TRANSPOSE[k])
+        return card_tensor(image, (image, scale))
+
+
 class Cards(Dataset):
+    """Detector training items: one per view (read_views)."""
+
     def __init__(self, dataset, split):
         self.dataset = dataset
-        self.items = sorted(read_split(dataset, split).items())
+        self.items = sorted(read_views(dataset, split))
 
     def __len__(self):
         return len(self.items)
 
+    def shapes(self):
+        """Each view's orientation (portrait or landscape), to batch alike."""
+        shapes = []
+        for image_path, k, _ in self.items:
+            with Image.open(os.path.join(self.dataset, image_path)) as image:
+                landscape = image.width > image.height
+            shapes.append(int(landscape) ^ (k % 2))
+        return shapes
+
     def __getitem__(self, index):
-        image_path, lines = self.items[index]
-        image, _, scale = load_image(os.path.join(self.dataset, image_path))
+        image_path, k, lines = self.items[index]
+        image, _, scale = load_view(os.path.join(self.dataset, image_path), k)
         if scale != 1:
             lines = [rescale(line, scale) for line in lines]
         maps = targets(lines, image.shape[1], image.shape[2])

@@ -25,9 +25,9 @@ const CARD_STAMP = {
 };
 
 const FIT = new Set(['chopTop', 'chopBottom', 'maxFontSize', 'centerText']);
-// Options not set for now, with why. meldStyle: a face with a meld style
-// exports as a 0 x 0 image (Card Magician bug, 2026-12-17).
-const SKIPPED = new Set(['meldStyle']);
+// Options not set for now, with why. (meldStyle was skipped until Card
+// Magician's 0 x 0 meld export was fixed, 54b1db71.)
+const SKIPPED = new Set([]);
 // Ranges, in the template's CSS pixels, for the free-text fit options. A text
 // box is about 160 px tall and its text 19 px at most by default.
 const FIT_RANGES = { chopTop: [4, 40], chopBottom: [4, 40], maxFontSize: [12, 26] };

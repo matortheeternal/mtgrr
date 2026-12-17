@@ -51,10 +51,11 @@ sys.path.append(os.path.join(HERE, '../detector'))  # after visual/: both have a
 from data import REGIONS, read_split, scaled_card  # noqa: E402
 
 RENDERERS = ['card-magician', 'mse', 'card-conjurer']
-LAYOUTS = ['normal', 'split', 'aftermath', 'room']
+# Appended in order, so earlier models' outputs keep their meaning.
+LAYOUTS = ['normal', 'split', 'aftermath', 'room', 'battle']
 RARITIES = ['common', 'uncommon', 'rare', 'mythic', 'special']
 COLORS = 'WUBRG'
-FACES = ['none', 'day', 'night', 'modal_front', 'modal_back']
+FACES = ['none', 'day', 'night', 'modal_front', 'modal_back', 'battle', 'back_triangle']
 # Card Magician's watermarks, as harness/card-magician/project/watermarks.js
 # lists them.
 _GUILDS = ['wu', 'wr', 'ub', 'ur', 'bg', 'rg', 'wb', 'br', 'wg', 'ug']
@@ -152,13 +153,18 @@ def labels(row, rarities, image_path):
     key = row.get('key')
     if key:
         layout = key['layout'] if key['layout'] in LAYOUTS else 'normal'
+        if key['template'].endswith('/Battle'):  # a transforming battle's front, too
+            layout = 'battle'
         indicator = key['fields'].get('colorIndicator') or []
         return {'renderer': 'card-magician', 'layout': layout, 'clear': clear_frame(image_path),
                 # Answer keys @4 and later key the printed rarity apart from the symbol's.
                 'rarity': key['fields'].get('raritySymbol', key['fields'].get('rarity')), 'indicator': [int(color in indicator) for color in COLORS],
                 'face': face_symbol(key), 'watermark': key['fields'].get('watermark') or 'none'}
     renderer = row['renderer']
-    return {'renderer': renderer, 'layout': 'normal', 'clear': 0,
+    # MSE's split cards and battles export landscape, its aftermath cards
+    # portrait with one half sideways; Card Conjurer draws no rotated layout.
+    layout = row.get('layout') if row.get('layout') in LAYOUTS else 'normal'
+    return {'renderer': renderer, 'layout': layout, 'clear': 0,
             'rarity': rarities[renderer].get(base_name(row['image'])) if renderer == 'mse' else None,
             'rarityRendered': rarities[renderer].get(base_name(row['image'])),
             'indicator': [0] * len(COLORS), 'face': 'none', 'watermark': 'none'}

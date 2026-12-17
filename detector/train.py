@@ -2,17 +2,23 @@
 saves the dataset's text masks (masks.py) beside it.
 
     .venv/bin/python detector/train.py --dataset <dir> --out data/detector/det-1
+
+--base starts from an earlier detector: every weight is copied, and regions
+added since (appended to REGIONS) start from zero in the output layer.
+Batches hold views of one orientation (upright cards, or cards turned on
+their side for rotated text), as their sizes differ.
 """
 import argparse
 import json
 import math
 import os
+import random
 import time
 
 import torch
 from torch import nn
 from torch.nn import functional as F
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Sampler
 
 import masks
 from data import REGIONS, Cards
@@ -32,6 +38,58 @@ def losses(outputs, core, offset, size, region):
     total = bce + dice + offset_loss + size_loss + 0.5 * region_loss
     return total, {'bce': bce.item(), 'dice': dice.item(), 'offset': offset_loss.item(),
                    'size': size_loss.item(), 'region': region_loss.item()}
+
+
+class ShapeBatches(Sampler):
+    """Shuffled batches of items that share a shape (Cards.shapes())."""
+
+    def __init__(self, shapes, batch_size, shuffle, drop_last, seed=0):
+        self.groups = {}
+        for index, shape in enumerate(shapes):
+            self.groups.setdefault(shape, []).append(index)
+        self.batch_size, self.shuffle, self.drop_last = batch_size, shuffle, drop_last
+        self.random = random.Random(seed)
+
+    def batches(self):
+        batches = []
+        for indices in self.groups.values():
+            indices = list(indices)
+            if self.shuffle:
+                self.random.shuffle(indices)
+            for start in range(0, len(indices), self.batch_size):
+                batch = indices[start:start + self.batch_size]
+                if len(batch) == self.batch_size or not self.drop_last:
+                    batches.append(batch)
+        if self.shuffle:
+            self.random.shuffle(batches)
+        return batches
+
+    def __iter__(self):
+        return iter(self.batches())
+
+    def __len__(self):
+        sizes = [len(indices) for indices in self.groups.values()]
+        if self.drop_last:
+            return sum(size // self.batch_size for size in sizes)
+        return sum(-(-size // self.batch_size) for size in sizes)
+
+
+def warm_start(model, path):
+    """Copies an earlier detector's weights; its regions must be a prefix of
+    the model's. New region outputs start at zero."""
+    checkpoint = torch.load(path, map_location='cpu', weights_only=False)
+    old_regions = checkpoint['config'].get('regions')
+    if model.regions[:len(old_regions)] != old_regions:
+        raise SystemExit(f'--base regions {old_regions} are not a prefix of {model.regions}')
+    state = model.state_dict()
+    for key, value in checkpoint['model'].items():
+        if state[key].shape == value.shape:
+            state[key] = value
+        else:  # the output layer: 3 maps + regions
+            state[key] = torch.zeros_like(state[key])
+            state[key][:value.shape[0]] = value
+    model.load_state_dict(state)
+    print(f'warm start from {path} ({len(old_regions)} of {len(model.regions)} regions)', flush=True)
 
 
 @torch.no_grad()
@@ -61,6 +119,8 @@ def main():
     parser.add_argument('--workers', type=int, default=5)
     parser.add_argument('--width', type=int, default=32)
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--base', help='an earlier detector checkpoint to start from')
+    parser.add_argument('--warmup', type=float, default=0.1, help='share of steps the learning rate rises')
     args = parser.parse_args()
     torch.manual_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -69,15 +129,19 @@ def main():
     masks.save(masks.build(args.dataset), os.path.join(args.out, 'masks.npz'))
     train = Cards(args.dataset, 'train')
     val = Cards(args.dataset, 'val')
-    print(f'{len(train)} train images, {len(val)} val images', flush=True)
-    loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
-                        pin_memory=True, persistent_workers=True, drop_last=True)
-    val_loader = DataLoader(val, batch_size=args.batch_size, num_workers=args.workers)
-    model = Detector(args.width).to(device, memory_format=torch.channels_last)
+    print(f'{len(train)} train views, {len(val)} val views', flush=True)
+    loader = DataLoader(train, batch_sampler=ShapeBatches(train.shapes(), args.batch_size, True, True, args.seed),
+                        num_workers=args.workers, pin_memory=True, persistent_workers=True)
+    val_loader = DataLoader(val, batch_sampler=ShapeBatches(val.shapes(), args.batch_size, False, False),
+                            num_workers=args.workers)
+    model = Detector(args.width)
+    if args.base:
+        warm_start(model, args.base)
+    model = model.to(device, memory_format=torch.channels_last)
     print(f'{sum(p.numel() for p in model.parameters()) / 1e6:.1f}M parameters', flush=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, args.lr, total_steps=args.epochs * len(loader),
-                                                   pct_start=0.1)
+                                                   pct_start=args.warmup)
     config = {**vars(args), 'regions': REGIONS}
     history = []
     best = math.inf

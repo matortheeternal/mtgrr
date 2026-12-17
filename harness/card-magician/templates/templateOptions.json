@@ -1,5 +1,5 @@
 {
-  "cardMagicianCommit": "bf1ac5261d8a0903141e3486cbbe6a44c6fcea22",
+  "cardMagicianCommit": "7cae2f1a155de101155743cd5c500518f9a3fd59",
   "templates": {
     "magic/Classic/Main": {
       "fieldValues": {},
@@ -1335,6 +1335,225 @@
         "toughness"
       ],
       "options": [
+        {
+          "id": "borderColor",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "black"
+            },
+            {
+              "id": "white"
+            },
+            {
+              "id": "silver"
+            },
+            {
+              "id": "gold"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "id": "symbolOrder",
+          "type": "select",
+          "choices": [
+            {
+              "id": "standard"
+            },
+            {
+              "id": "custom"
+            }
+          ]
+        },
+        {
+          "id": "chopTop",
+          "type": "text"
+        },
+        {
+          "id": "chopBottom",
+          "type": "text"
+        },
+        {
+          "id": "maxFontSize",
+          "type": "text"
+        },
+        {
+          "id": "centerText",
+          "type": "select",
+          "choices": [
+            {
+              "id": "never"
+            },
+            {
+              "id": "always"
+            },
+            {
+              "id": "short"
+            }
+          ]
+        },
+        {
+          "id": "citationStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "italic"
+            },
+            {
+              "id": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "magic/M15/Battle": {
+      "fieldValues": {},
+      "form": [
+        "faceSymbol",
+        "name",
+        "manaCost",
+        "colorOverride",
+        "artImage",
+        "superType",
+        "subType",
+        "rarity",
+        "illustrator",
+        "rulesText",
+        "flavorText",
+        "watermark",
+        "defense",
+        "power",
+        "toughness",
+        "cardStamp",
+        "collectorNumber",
+        "setCode",
+        "language",
+        "designer",
+        "footnote",
+        "legalText"
+      ],
+      "options": [
+        {
+          "id": "artSize",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "fullart"
+            },
+            {
+              "id": "borderless"
+            },
+            {
+              "id": "boxed"
+            },
+            {
+              "id": "spillover"
+            }
+          ]
+        },
+        {
+          "id": "nyxStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "star"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "vehicleStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "snowStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "ubStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "id": "standard"
+            },
+            {
+              "id": "disabled"
+            }
+          ]
+        },
+        {
+          "id": "hybridStyle",
+          "type": "multiselect",
+          "choices": [
+            {
+              "id": "reverse"
+            },
+            {
+              "id": "vertical"
+            }
+          ]
+        },
+        {
+          "id": "hybridBlendStyle",
+          "type": "select",
+          "choices": [
+            {
+              "id": "grey"
+            },
+            {
+              "id": "gold"
+            },
+            {
+              "id": "hybrid"
+            }
+          ]
+        },
         {
           "id": "borderColor",
           "type": "select",

@@ -233,12 +233,12 @@ export default class CardConjurerApp {
      * `pixels` are the card canvas's, as RGBA rows (what its PNG export holds).
      * @returns {Promise<{pixels: Buffer, width, height, marks, text, version, errors}>}
      */
-    async render({ scryfall, art, symbol, artist = '' }) {
+    async render({ scryfall, art, symbol, artist = '', frame = AUTO_FRAME, info = null }) {
         const errors = this.errors.length;
         const artUrl = art ? this.server.register(art) : '/img/blank.png';
         const symbolUrl = symbol ? this.server.register(symbol) : '/img/blank.png';
         await this.evaluate(`(() => {
-            document.querySelector('#autoFrame').value = '${AUTO_FRAME}';
+            document.querySelector('#autoFrame').value = ${JSON.stringify(frame)};
             importCard([${JSON.stringify(scryfall)}]);
             document.querySelector('#info-artist').value = ${JSON.stringify(artist)};
             artistEdited(${JSON.stringify(artist)});
@@ -247,6 +247,21 @@ export default class CardConjurerApp {
             return true;
         })()`);
         await this.settle();
+        // Collector information is drawn after the frame settles: a frame
+        // pack loading resets it to the chosen style.
+        if (info) {
+            await this.evaluate(`(async () => {
+                const info = ${JSON.stringify(info)};
+                document.querySelector('#enableCollectorInfo').checked = true;
+                document.querySelector('#enableNewCollectorStyle').checked = info.newStyle;
+                for (const field of ['number', 'rarity', 'set', 'language', 'artist', 'year', 'note'])
+                    document.querySelector('#info-' + field).value = info[field];
+                await setBottomInfoStyle();
+                await bottomInfoEdited();
+                return true;
+            })()`);
+            await this.settle();
+        }
         // The pixels go to the local server as they are: encoding a PNG and
         // passing it through DevTools as base64 took longer than the drawing.
         const upload = this.server.expectUpload();

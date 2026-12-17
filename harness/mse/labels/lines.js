@@ -10,18 +10,32 @@ export const EM_PER_POINT = 96 / 72;
 // Card Magician's region names for the fields MSE draws. Other fields are
 // not read. The collector line (card_code, "R 0116") holds the rarity
 // character and the collector number, which are parts of their own.
+// A second card's fields ("name 2", ...: an adventure, the other half of a
+// split or aftermath card) are a part of their own, "part2.", as Card
+// Magician's halves are. The vorthos box is Card Magician's footnote, an
+// additional credit its designer credit. A battle's defense is its loyalty
+// field.
+const PART_FIELDS = {
+    name: 'Name', casting_cost: 'Cost', type: 'Type', pt: 'PT', text: 'Text', rule_text: 'Text', flavor_text: 'Text'
+};
 const REGIONS = {
     illustrator: 'Footer:renderInfo/illustrator',
     card_code: 'Footer:renderInfo/number',
     set_code: 'Footer:renderInfo/setLanguage',
     auto_copyright: 'Footer:renderLegal/legal',
     secondary_copyright: 'Footer:renderLegal/legal',
+    copyright_line: 'Footer:renderLegal/legal',
+    vorthos_box: 'Footer:renderLegal/footnote',
+    additional_credit: 'Footer:renderInfo/designer',
+    ...Object.fromEntries(Object.entries(PART_FIELDS).map(([field, region]) => [`${field}_2`, `part2.${region}`])),
+    rule_text_3: 'FuseText/rules',
     name: 'Name',
     casting_cost: 'Cost',
     type: 'Type',
     pt: 'PT',
     loyalty: 'Loyalty',
     text: 'Text',
+    rule_text: 'Text',
     chapter_text: 'Text/pre',
     ...Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`level_${index + 1}_text`, 'Text/rules'])),
     ...Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`loyalty_cost_${index + 1}`, 'Text/rules'])),
@@ -75,8 +89,8 @@ function flavorSpans(tagged) {
 
 function regionOf(field, index, spans) {
     const region = REGIONS[field];
-    if (region !== 'Text') return region;
-    return spans.some(([start, end]) => index >= start && index < end) ? 'Text/flavor' : 'Text/rules';
+    if (region !== 'Text' && region !== 'part2.Text') return region;
+    return spans.some(([start, end]) => index >= start && index < end) ? `${region}/flavor` : `${region}/rules`;
 }
 
 /** The recognizer's token for an MSE symbol code: {T}, {2/W}, {G/U}. */
@@ -116,7 +130,7 @@ function faceItems(face) {
         if (!region || !symbol.code.trim()) return [];
         const [x, y, width, height] = symbol.box;
         return [toFace({
-            region: region === 'Text' ? 'Text/rules' : region, part: partOf(symbol.field),
+            region: region === 'Text' || region === 'part2.Text' ? `${region}/rules` : region, part: partOf(symbol.field),
             text: symbolToken(symbol.code), symbol: true,
             x, right: x + width, top: y, bottom: y + height, matrix: symbol.matrix
         })];

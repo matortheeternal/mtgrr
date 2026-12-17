@@ -286,11 +286,25 @@ class FaceConverter {
         };
     }
 
+    // Battles print their defense (EggHub's loyalty) in a shield at the
+    // bottom right; the M15 Battle template draws the card sideways.
+    battle(face) {
+        const defense = String(face.loyalty ?? '').trim();
+        if (!defense) throw new Rejection('battle-without-defense');
+        return {
+            template: 'magic/M15/Battle',
+            ...this.coloredFields(face),
+            defense,
+            ...powerToughness(face.pt)
+        };
+    }
+
     // The face template follows the face's type, as a Card Magician user
     // would choose it.
     byType(face) {
         if (/\bplaneswalker\b/i.test(face.type)) return this.walker(face);
         if (/\bsaga\b/i.test(face.type)) return this.saga(face);
+        if (BATTLE_TYPE.test(face.type)) return this.battle(face);
         return this.main(face);
     }
 }
@@ -309,6 +323,7 @@ class Strategy {
 }
 
 const LAND_TYPE = /\bland\b/i;
+const BATTLE_TYPE = /\bbattle\b/i;
 const TOKEN_TYPE = /\btoken\b/i;
 const EMBLEM_TYPE = /\bemblem\b/i;
 // Words in the type line of a helper card: a reminder of a mechanic, a
@@ -443,6 +458,20 @@ class LandStrategy extends Strategy {
 
     convert(card) {
         return { front: { ...this.faces.main(readFace(card)), ...this.printing(card) } };
+    }
+}
+
+// Battles: EggHub's battle shape, and normal designs typed Battle. (A few
+// designs use the battle shape for other card types; those are skipped.)
+class BattleStrategy extends Strategy {
+    static layout = 'battle';
+
+    static matches(card) {
+        return ['normal', 'battle'].includes(card.shape) && BATTLE_TYPE.test(String(card.type ?? ''));
+    }
+
+    convert(card) {
+        return { front: { ...this.faces.battle(readFace(card)), ...this.printing(card) } };
     }
 }
 
@@ -645,6 +674,8 @@ const DOUBLE_FACED = {
 
 const FACE_SYMBOLS = {
     transform: { front: 'day', back: 'night' },
+    // A battle that transforms: Card Magician's battle and back-face symbols.
+    battle: { front: 'battle', back: 'back_triangle' },
     modal: { front: 'modal_front/autodetect', back: 'modal_back/autodetect' }
 };
 
@@ -665,7 +696,9 @@ class DoubleFacedStrategy extends Strategy {
     }
 
     convert(card) {
-        const symbols = FACE_SYMBOLS[DOUBLE_FACED[card.shape]];
+        const kind = DOUBLE_FACED[card.shape];
+        const battle = kind === 'transform' && BATTLE_TYPE.test(readFace(card).type);
+        const symbols = FACE_SYMBOLS[battle ? 'battle' : kind];
         const printing = this.printing(card);
         const face = (suffix, index, faceSymbol) => {
             const data = readFace(card, suffix);
@@ -677,7 +710,7 @@ class DoubleFacedStrategy extends Strategy {
 }
 
 const STRATEGIES = [
-    EmblemStrategy, ArchetypesStrategy, ReminderStrategy, LandStrategy, MainStrategy, WalkerStrategy, SagaStrategy, ClassStrategy, LevelerStrategy, TokenStrategy,
+    EmblemStrategy, ArchetypesStrategy, ReminderStrategy, LandStrategy, BattleStrategy, MainStrategy, WalkerStrategy, SagaStrategy, ClassStrategy, LevelerStrategy, TokenStrategy,
     AdventureStrategy, SplitStrategy, AftermathStrategy, DoubleFacedStrategy
 ];
 

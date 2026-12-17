@@ -13,9 +13,10 @@ describe('footerFields', () => {
     test('fills each field on about its share of cards', () => {
         const all = many(2000, index => footerFields({}, `k${index}`, NAMES));
         const share = field => all.filter(({ fields }) => Object.hasOwn(fields, field)).length / all.length;
-        assert.ok(Math.abs(share('collectorNumber') - 0.65) < 0.05);
-        assert.ok(Math.abs(share('designer') - 0.3) < 0.05);
-        assert.ok(Math.abs(share('legalText') - 0.35) < 0.05);
+        assert.ok(Math.abs(share('collectorNumber') - 0.85) < 0.05);
+        assert.ok(Math.abs(share('designer') - 0.4) < 0.05);
+        assert.ok(Math.abs(share('legalText') - 0.4) < 0.05);
+        assert.ok(Math.abs(share('footnote') - 0.15) < 0.05);
         const after = all.filter(({ project }) => project.rarityOrder === 'after').length / all.length;
         assert.ok(Math.abs(after - 0.3) < 0.05);
     });
@@ -28,7 +29,13 @@ describe('footerFields', () => {
 
     test('credits no designer without names', () => {
         const all = many(300, index => footerFields({}, `k${index}`, []).fields);
-        assert.ok(all.every(fields => !fields.designer && !fields.footnote));
+        assert.ok(all.every(fields => !fields.designer));
+    });
+
+    test('writes pronouns or legal lines as footnotes', () => {
+        const notes = many(2000, index => footerFields({}, `k${index}`, NAMES).fields.footnote).filter(Boolean);
+        assert.ok(notes.some(note => /^(?:she|he|they)\//.test(note)));
+        assert.ok(notes.some(note => /not for sale|playtest|proxy|©/i.test(note)));
     });
 });
 
@@ -49,6 +56,17 @@ describe('withFooter', () => {
             .filter(card => /^\d+a$/.test(card.front.collectorNumber ?? ''));
         assert.ok(numbered.length);
         for (const card of numbered) assert.equal(card.back.collectorNumber, card.front.collectorNumber.replace(/a$/, 'b'));
+    });
+
+    test('fills a missing illustrator and set code, and keeps the design\'s', () => {
+        for (let index = 0; index < 100; index++) {
+            const { card } = withFooter({ front: face('magic/M15/Main', { illustrator: '', setCode: '' }) }, `d${index}`, 's', NAMES);
+            assert.ok(NAMES.includes(card.front.illustrator));
+            assert.match(card.front.setCode, /^[A-Z]{1,5}\d?$/);
+            const kept = withFooter({ front: face('magic/M15/Main') }, `d${index}`, 's', NAMES).card.front;
+            assert.equal(kept.illustrator, 'Ann Artist');
+            assert.equal(kept.setCode, 'TST');
+        }
     });
 
     test('leaves cards outside the rate alone', () => {
