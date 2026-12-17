@@ -16,13 +16,13 @@
         "label": "Time per card",
         "goal": "< 1 s",
         "best": "57 ms",
-        "note": "whole pipeline on a GPU, image loading included; CPU not yet measured end to end"
+        "note": "whole pipeline on a GPU, image loading included; 1.2 s on a CPU"
       },
       {
         "label": "Download size",
         "goal": "≈10 MB",
-        "best": "≈12 MB",
-        "note": "estimate for compressed models, image model included"
+        "best": "12.4 MB",
+        "note": "all models, with 8-bit weights and no accuracy lost"
       }
     ]
   },
@@ -307,10 +307,14 @@
       "stops": [
         {
           "title": "Real-world trial",
-          "status": "next",
+          "status": "active",
           "track": "Ship",
-          "summary": "Try the whole pipeline on cards designers exported themselves, outside our own renders, to find what the training cards miss.",
-          "facts": []
+          "summary": "Designers import their own exported cards into Card Magician with a new import option, to find what the training cards miss. The first set came out very usable.",
+          "facts": [
+            "first set: 270 cards, 8 still with an error after fixes, 5 of them basic lands' rarity",
+            "fixed: card backs are skipped, clear frames and older straight apostrophes read right",
+            "for the next training: cards with only flavor text, and more templates"
+          ]
         },
         {
           "title": "Split, aftermath and room cards",
@@ -328,6 +332,25 @@
           "summary": "Read the collector line at the bottom of the card. It names the rarity, including token and other rarities the set symbol can't show, and credits the artist.",
           "facts": [
             "comes with the next retraining of the text models"
+          ]
+        },
+        {
+          "title": "Art crop",
+          "status": "next",
+          "track": "Pipeline",
+          "summary": "Cut each card's artwork out of its image, so the art comes along on import.",
+          "facts": [
+            "no new model needed: each template's art window is known"
+          ]
+        },
+        {
+          "title": "Watermarks",
+          "status": "next",
+          "track": "Models",
+          "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol.",
+          "facts": [
+            "Card Magician offers about 105",
+            "an addition to the image model"
           ]
         },
         {
@@ -366,8 +389,9 @@
           "title": "Smaller and faster",
           "status": "later",
           "track": "Ship",
-          "summary": "Shrink the final models to the download budget while keeping accuracy. GPU imports are already well under 0.1 s per card; CPU-only imports need work.",
+          "summary": "Models are now stored with 8-bit weights at no cost in accuracy, close to the download budget. GPU imports are well under 0.1 s per card; CPU-only imports need work.",
           "facts": [
+            "12.4 MB with 8-bit weights (48.9 MB before)",
             "download budget ≈10 MB",
             "CPU today: 1.2 s per card"
           ]
