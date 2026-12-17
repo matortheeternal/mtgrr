@@ -2,3 +2,16 @@ node_modules/
 /data/
 /.venv/
 __pycache__/
+/.ai/
+# Binaries and images (models, arrays, renders, screenshots) stay out of the
+# repository; they live under data/ or are made by scripts.
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
