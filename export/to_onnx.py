@@ -21,7 +21,9 @@ docs/inference.md describes running them. Inputs:
   output N x (3 + regions) x H/2 x W/2 (detector/model.py split_outputs).
 - reader: float32 N x 3 x 48 x W, line crops (recognizer/crops.py) in
   [-0.5, 0.5], padded on the right with zeros; output N x W/stride x tokens,
-  decoded greedily (recognizer/model.py greedy_decode).
+  decoded greedily (recognizer/model.py greedy_decode). An attention reader
+  (config reader.arch "attn") also takes "widths", int64 N, each crop's
+  width before padding (config reader.inputs lists the inputs).
 - visual-*: uint8 N x 3 x H x W, RGB (visual/extract.py); output logits.
 
 With --weights int8, weights are stored as 8-bit integers with one scale
@@ -66,14 +68,16 @@ def load_models(detector, recognizer, visual):
     det_config = torch.load(detector, map_location='cpu', weights_only=False)['config']
     checkpoint = torch.load(recognizer, map_location='cpu', weights_only=False)
     config = checkpoint['config']
-    reader = recognizer_model.CRNN(len(config['tokens']), height=config['height'], stride=config['stride'])
+    reader = recognizer_model.build(config)
     reader.load_state_dict(checkpoint['model'])
     reader.eval()
     nets = load_nets(os.path.join(visual, 'model.pt'))
     settings = {
         'detector': {'regions': det.regions, 'width': 750, 'multiple': 32, 'stride': 2,
                      'channels': det_config.get('width')},
-        'reader': {'tokens': config['tokens'], 'height': config['height'], 'stride': config['stride'], 'blank': 0},
+        'reader': {'arch': config.get('arch', 'crnn'), 'tokens': config['tokens'], 'height': config['height'],
+                   'stride': config['stride'], 'blank': 0,
+                   'inputs': ['lines', 'widths'] if config.get('arch') == 'attn' else ['lines']},
         'visual': {'renderers': RENDERERS, 'layouts': LAYOUTS, 'rarities': RARITIES, 'colors': COLORS,
                    'faces': FACES, 'watermarks': WATERMARKS, 'windows': WINDOWS, 'margin': MARGIN,
                    'thumb': {'width': THUMB[0], 'height': THUMB[1]},
@@ -83,9 +87,14 @@ def load_models(detector, recognizer, visual):
 
 
 def export(model, example, path, input_name, output_name, dynamic):
-    """Exports with the dynamic axes given ({axis: name}), and returns the path."""
-    torch.onnx.export(model, (example,), path, input_names=[input_name], output_names=[output_name],
-                      dynamic_axes={input_name: dynamic, output_name: {0: 'batch'}}, opset_version=17, dynamo=False)
+    """Exports with the dynamic axes given ({axis: name}), and returns the
+    path. A model with several inputs takes a tuple of examples, a list of
+    names and {name: axes}."""
+    examples = example if isinstance(example, tuple) else (example,)
+    names = input_name if isinstance(input_name, list) else [input_name]
+    axes = dynamic if isinstance(input_name, list) else {input_name: dynamic}
+    torch.onnx.export(model, examples, path, input_names=names, output_names=[output_name],
+                      dynamic_axes={**axes, output_name: {0: 'batch'}}, opset_version=17, dynamo=False)
     onnx.checker.check_model(path)
     return path
 
@@ -175,9 +184,10 @@ def parity(session_path, model, example):
     """Largest difference between ONNX Runtime and PyTorch on an example."""
     import onnxruntime
     session = onnxruntime.InferenceSession(session_path, providers=['CPUExecutionProvider'])
-    got = session.run(None, {session.get_inputs()[0].name: example.numpy()})[0]
+    examples = example if isinstance(example, tuple) else (example,)
+    got = session.run(None, {spec.name: value.numpy() for spec, value in zip(session.get_inputs(), examples)})[0]
     with torch.no_grad():
-        want = model(example).numpy()
+        want = model(*examples).numpy()
     return float(np.abs(got - want).max()), float(np.abs(want).max())
 
 
@@ -225,9 +235,15 @@ def main():
     exported = {
         'detector': (det, card, export(det, card, os.path.join(args.out, 'detector.onnx'), 'images', 'maps',
                                        {0: 'batch', 2: 'height', 3: 'width'})),
-        'reader': (reader, crops, export(reader, crops, os.path.join(args.out, 'reader.onnx'), 'lines', 'logits',
-                                         {0: 'batch', 3: 'width'})),
     }
+    if settings['reader']['inputs'] == ['lines', 'widths']:
+        widths = torch.tensor([crops.shape[3], crops.shape[3] * 2 // 3, crops.shape[3] // 3])
+        exported['reader'] = (reader, (crops, widths), export(
+            reader, (crops, widths), os.path.join(args.out, 'reader.onnx'), ['lines', 'widths'], 'logits',
+            {'lines': {0: 'batch', 3: 'width'}, 'widths': {0: 'batch'}}))
+    else:
+        exported['reader'] = (reader, crops, export(reader, crops, os.path.join(args.out, 'reader.onnx'), 'lines',
+                                                    'logits', {0: 'batch', 3: 'width'}))
     for task, net in nets.items():
         path = os.path.join(args.out, f'visual-{task}.onnx')
         exported[f'visual-{task}'] = (net, windows[task], export(net, windows[task], path, 'images', 'logits',

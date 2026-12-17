@@ -27,7 +27,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from data import LineCrops, Vocabulary, WidthBatches, collate, read_lines
-from model import CRNN, greedy_decode
+from model import ARCHS, build, greedy_decode
 
 # Text regions whose errors are not primary-field errors: flavor text. (Reminder
 # text is primary: a misread standard reminder reads as a card's own preText.)
@@ -57,7 +57,7 @@ def evaluate(model, dataset, device, batch_size=128):
     predictions = [None] * len(dataset)
     with torch.no_grad(), torch.autocast('cuda', dtype=torch.bfloat16):
         for images, widths, _, _, indices in loader:
-            logits = model(images.to(device, non_blocking=True)).float()
+            logits = model(images.to(device, non_blocking=True), widths).float()
             for index, ids in zip(indices.tolist(), greedy_decode(logits, model.frames(widths))):
                 predictions[index] = ids
     tokens = edits = wrong = 0
@@ -91,7 +91,7 @@ def evaluate(model, dataset, device, batch_size=128):
 
 
 # Settings a resumed run must share with the checkpoint it continues.
-RUN_SETTINGS = ('lines', 'epochs', 'batch_size', 'lr', 'seed', 'stride', 'tokens', 'height', 'trainLines', 'jitter')
+RUN_SETTINGS = ('arch', 'lines', 'epochs', 'batch_size', 'lr', 'seed', 'stride', 'tokens', 'height', 'trainLines', 'jitter')
 
 
 def save(checkpoint, path):
@@ -110,7 +110,8 @@ def resume(args, config, model, optimizer, schedule, sampler, steps_per_epoch):
     relearns its gradient statistics.
     Returns the next epoch, the best score so far, the history and the resumes."""
     checkpoint = torch.load(os.path.join(args.out, 'last.pt'), map_location='cpu', weights_only=False)
-    changed = [name for name in RUN_SETTINGS if checkpoint['config'].get(name) != config.get(name)]
+    saved = {'arch': 'crnn', **checkpoint['config']}  # runs before --arch were all crnn
+    changed = [name for name in RUN_SETTINGS if saved.get(name) != config.get(name)]
     if changed:
         raise SystemExit(f'cannot resume: {", ".join(changed)} differ from the checkpoint')
     model.load_state_dict(checkpoint['model'])
@@ -157,6 +158,7 @@ def main():
     parser.add_argument('--workers', type=int, default=5)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--stride', type=int, default=2)
+    parser.add_argument('--arch', choices=ARCHS, default='crnn', help='the sequence layer (recognizer/model.py)')
     parser.add_argument('--resume', action='store_true', help='continue the run in --out from its last epoch')
     parser.add_argument('--resume-warmup', type=int, default=1000,
                         help='steps to warm the learning rate up over when resuming from weights only')
@@ -175,7 +177,8 @@ def main():
     print(f'{len(train)} train lines ({dropped} too narrow for CTC dropped), {len(val)} val lines, '
           f'{len(vocabulary.tokens)} tokens', flush=True)
 
-    model = CRNN(len(vocabulary.tokens), height=train.height, stride=args.stride).to(device)
+    model = build({'arch': args.arch, 'height': train.height, 'stride': args.stride},
+                  len(vocabulary.tokens)).to(device)
     print(f'{sum(p.numel() for p in model.parameters()) / 1e6:.1f}M parameters', flush=True)
     sampler = WidthBatches([line['width'] for line in train.lines], args.batch_size, True, args.seed)
     loader = DataLoader(train, batch_sampler=sampler, collate_fn=collate, num_workers=args.workers,
@@ -206,7 +209,7 @@ def main():
                     group['lr'] = rate * step / warmup
             images = images.to(device, non_blocking=True)
             with torch.autocast('cuda', dtype=torch.bfloat16):
-                logits = model(images)
+                logits = model(images, widths)
             log_probs = logits.float().log_softmax(-1).transpose(0, 1)    # T x B x C
             loss = ctc(log_probs, targets, model.frames(widths), lengths)
             optimizer.zero_grad(set_to_none=True)

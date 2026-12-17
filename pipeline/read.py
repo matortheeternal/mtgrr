@@ -86,11 +86,14 @@ class OnnxNet:
         import onnxruntime
         self.session = onnxruntime.InferenceSession(path, providers=['CPUExecutionProvider'])
         self.input = self.session.get_inputs()[0].name
+        self.names = [spec.name for spec in self.session.get_inputs()]
         self.regions, self.stride = regions, stride
 
-    def __call__(self, inputs):
-        array = np.ascontiguousarray(inputs.detach().cpu().numpy())
-        return torch.from_numpy(self.session.run(None, {self.input: array})[0]).to(inputs.device)
+    def __call__(self, inputs, widths=None):
+        feeds = {self.input: np.ascontiguousarray(inputs.detach().cpu().numpy())}
+        if widths is not None and 'widths' in self.names:  # an attention reader
+            feeds['widths'] = widths.cpu().numpy().astype(np.int64)
+        return torch.from_numpy(self.session.run(None, feeds)[0]).to(inputs.device)
 
     def frames(self, widths):
         """The reader's output length for lines of these widths."""

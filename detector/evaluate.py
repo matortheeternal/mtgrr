@@ -76,7 +76,7 @@ class Reader:
         checkpoint = torch.load(checkpoint, map_location='cpu', weights_only=False)
         config = checkpoint['config']
         self.tokens = config['tokens']
-        self.model = recognizer_model.CRNN(len(self.tokens), height=config['height'], stride=config['stride'])
+        self.model = recognizer_model.build(config)
         self.model.load_state_dict(checkpoint['model'])
         self.model.to(device).eval()
         self.device = device
@@ -93,7 +93,7 @@ class Reader:
                 images[position, :, :, :crops[i].shape[1]] = torch.from_numpy(np.array(crops[i])).permute(2, 0, 1).float() / 255 - 0.5
             widths = torch.tensor([crops[i].shape[1] for i in batch])
             with torch.autocast('cuda', dtype=torch.bfloat16):
-                logits = self.model(images.to(self.device)).float()
+                logits = self.model(images.to(self.device), widths).float()
             for i, ids in zip(batch, recognizer_model.greedy_decode(logits, self.model.frames(widths))):
                 # Lines never start or end with a space.
                 texts[i] = ''.join(self.tokens[t] for t in ids).strip(' ')
