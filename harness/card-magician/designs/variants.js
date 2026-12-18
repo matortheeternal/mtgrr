@@ -8,8 +8,7 @@
 //   symbols into Phyrexian ones of random colors, so the reader learns the
 //   color from the pixels rather than from the frame.
 // - Saga creature postText: no training saga creature has text after its
-//   chapters. withSagaPostText gives some a short paragraph taken from other
-//   designs.
+//   chapters, though canon ones all do. withSagaPostText gives them keywords.
 import { sha256 } from '../../lib/hash.js';
 
 const COLORS = 'WUBRG';
@@ -69,35 +68,27 @@ export function withPhyrexian(card, designId, seed, rate, manaScribe) {
     return result;
 }
 
-const POST_TEXT_MAX = 90;
+// Canon saga creatures' postText is almost always one or two creature
+// keywords ("Flying", "Trample, haste", "Ward {2}").
+const KEYWORDS = ['Flying', 'First strike', 'Double strike', 'Deathtouch', 'Defender', 'Flash', 'Haste',
+    'Hexproof', 'Indestructible', 'Lifelink', 'Menace', 'Prowess', 'Reach', 'Trample', 'Vigilance',
+    'Ward {1}', 'Ward {2}', 'Ward {3}'];
 
-/**
- * Short one-paragraph rules texts of the given designs ("Flying", "{T}: Add
- * {G}."), to borrow as saga creature postText. Reminder-only paragraphs and
- * chapter lines are left out.
- */
-export function postTextPool(designs) {
-    const pool = new Set();
-    for (const design of designs) {
-        for (const face of [design.card.front, design.card.back]) {
-            if (!face?.rulesText || face.template !== 'magic/M15/Main') continue;
-            for (const paragraph of face.rulesText.split('\n')) {
-                const text = paragraph.trim();
-                // Not reminder text, loyalty abilities ([-3]: ...), modes (• ...) or "Choose one —".
-                if (text.length >= 5 && text.length <= POST_TEXT_MAX && !/^[([•]/.test(text) && !/[\u2014—]\s*$/.test(text))
-                    pool.add(text);
-            }
-        }
-    }
-    return [...pool].sort();
+/** One or two keywords, as a canon saga creature's postText. */
+export function keywordPostText(hash) {
+    const first = KEYWORDS[Math.floor(fraction(hash, 8) * KEYWORDS.length)];
+    if (fraction(hash, 16) < 0.6) return first;
+    const rest = KEYWORDS.filter(keyword => keyword !== first);
+    const second = rest[Math.floor(fraction(hash, 24) * rest.length)];
+    return `${first}, ${second[0].toLowerCase()}${second.slice(1)}`;
 }
 
 /**
- * The card with, on `rate` of saga creature faces without postText, a
- * paragraph from `pool` as postText.
+ * The card with, on `rate` of saga creature faces without postText, one or
+ * two keywords as postText.
  */
-export function withSagaPostText(card, designId, seed, rate, pool) {
-    if (!rate || !pool.length) return card;
+export function withSagaPostText(card, designId, seed, rate) {
+    if (!rate) return card;
     let result = card;
     for (const faceKey of ['front', 'back']) {
         const face = card[faceKey];
@@ -105,7 +96,7 @@ export function withSagaPostText(card, designId, seed, rate, pool) {
         const hash = sha256(`${seed}:post-text:${designId}:${faceKey}`);
         if (fraction(hash) >= rate) continue;
         if (result === card) result = structuredClone(card);
-        result[faceKey].postText = pool[Math.floor(fraction(hash, 8) * pool.length)];
+        result[faceKey].postText = keywordPostText(hash);
     }
     return result;
 }

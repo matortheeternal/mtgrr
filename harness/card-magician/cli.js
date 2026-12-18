@@ -15,7 +15,7 @@ import { sampleDesigns } from './designs/sample.js';
 import SymbolNormalizer, { loadManaScribe } from './designs/symbols.js';
 import { listArt, pickArtSlots } from './project/art.js';
 import { withWatermarks } from './project/watermarks.js';
-import { coloredSymbols, postTextPool, withPhyrexian, withSagaPostText } from './designs/variants.js';
+import { coloredSymbols, withPhyrexian, withSagaPostText } from './designs/variants.js';
 import { withOptions } from './project/options.js';
 import { creditNames, withFooter } from './project/footer.js';
 import { stampProject } from './project/stamps.js';
@@ -48,7 +48,7 @@ const options = {
     phyrexian: { type: 'string', default: '0' },
     'min-colored': { type: 'string', default: '0' },
     // The share of saga creature faces without text after their chapters
-    // given a short paragraph from other designs as postText.
+    // given one or two keywords as postText, as canon ones have.
     'saga-post-text': { type: 'string', default: '0' },
     // The share of M15 Main faces given a random watermark (0 to 1).
     watermarks: { type: 'string', default: '0' },
@@ -192,17 +192,10 @@ async function main() {
     // credits only its own names.
     const names = creditNames(designs);
     const postTextRate = parseFloat(values['saga-post-text']);
-    // postText comes from other designs of the split: a run of sagas alone has none to give.
-    const postTexts = postTextRate ? postTextPool((await sampleDesigns({
-        cards: readEgghubCards(values.egghub), count: 5000, seed: `${values.seed}:post-text`,
-        converter: new CardMagicianConverter(new SymbolNormalizer(manaScribe), parseTemplates('M15/Main')),
-        acceptLayout: layout => layout === 'main',
-        ...(split ? { split, splitOf: originSplitter(setSplits), leakKeys } : {})
-    })).designs) : [];
     const phyrexianRate = parseFloat(values.phyrexian);
     const entries = designs.map(design => {
         const varied = withSagaPostText(withPhyrexian(design.card, design.id, values.seed, phyrexianRate, manaScribe),
-            design.id, values.seed, postTextRate, postTexts);
+            design.id, values.seed, postTextRate);
         const styled = withOptions(withWatermarks(varied, design.id, values.seed, watermarkRate),
             design.id, values.seed, optionRates);
         const { card, project } = withFooter(styled, design.id, values.seed, names, footerRate);

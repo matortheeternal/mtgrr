@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { loadManaScribe } from './symbols.js';
-import { coloredSymbols, postTextPool, withPhyrexian, withSagaPostText } from './variants.js';
+import { coloredSymbols, withPhyrexian, withSagaPostText } from './variants.js';
 
 const CARD_MAGICIAN_ROOT = process.env.CARD_MAGICIAN_ROOT ?? path.join(os.homedir(), 'git/card-magician');
 let manaScribe;
@@ -45,13 +45,17 @@ test('withPhyrexian picks every color across designs', () => {
     assert.deepEqual([...colors].sort(), ['B', 'G', 'R', 'U', 'W']);
 });
 
-test('saga creatures without postText borrow a short paragraph', () => {
-    const pool = postTextPool([{ card: card() }, { card: { front: { template: 'magic/M15/Main', rulesText: 'Flying\n(Reminder.)\n[-3]: Draw a card.\n• Draw a card.' } } }]);
-    assert.deepEqual(pool, ['Flying', '{1}{R}, {T}: Draw a card.', '{T}: Add {G}.']);
+test('saga creatures without postText get one or two keywords', () => {
     const saga = { front: { template: 'magic/M15/SagaCreature', rulesText: 'I — Draw a card.' } };
-    const result = withSagaPostText(saga, 'id', 'seed', 1, pool);
-    assert.ok(pool.includes(result.front.postText));
+    const texts = new Set();
+    for (let i = 0; i < 50; i++) {
+        const result = withSagaPostText(saga, `id${i}`, 'seed', 1);
+        assert.match(result.front.postText, /^[A-Z][a-z ]+(?: \{\d\})?(?:, [a-z ]+(?: \{\d\})?)?$/);
+        texts.add(result.front.postText);
+    }
+    assert.ok(texts.size > 20);
+    assert.ok([...texts].some(text => text.includes(', ')));
     assert.equal(saga.front.postText, undefined);
     const own = { front: { ...saga.front, postText: 'Trample' } };
-    assert.equal(withSagaPostText(own, 'id', 'seed', 1, pool), own);
+    assert.equal(withSagaPostText(own, 'id', 'seed', 1), own);
 });
