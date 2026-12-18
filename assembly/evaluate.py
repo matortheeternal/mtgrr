@@ -59,7 +59,7 @@ def main():
         with open(args.facts) as file:
             for row in map(json.loads, file):
                 # The facts may come from a mixed dataset with this one's images under runs/cm/.
-                facts[row['image'].removeprefix('runs/cm/')] = row
+                facts[row['image']] = facts.setdefault(row['image'].removeprefix('runs/cm/'), row)
 
     os.makedirs(args.out, exist_ok=True)
     if args.lines:
