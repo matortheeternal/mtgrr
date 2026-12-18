@@ -22,7 +22,8 @@ template (from the template classifier, once it exists).
 - A wrap is a space, except at hyphens, opening parentheses and some dashes.
 - A second name starts a part where the template has one (an adventure's
   page), and that part takes the lines below its name and left of the main
-  text column.
+  text column, or right of it in a reversed frame, which puts the page on the
+  right (8 of 118 Card Magician adventures in mixed-v3 val).
 - Planeswalker loyalty costs go in front of the paragraph beside them, with
   a hyphen in a cost read as the minus sign printed cards use.
 - Saga chapters follow the chapter badges beside them: badges stacked
@@ -445,10 +446,14 @@ def split_parts(lines, template):
         return {'': lines}
     sub = names[1]
     text = [line for line in lines if line['region'] in ('rules', 'flavor')]
-    # The main text column: text lines that do not overlap the part's name.
+    # The main text column: text lines that do not overlap the part's name. A
+    # reversed frame (Card Magician's frame option) has the page on the right,
+    # and the main column ends left of the part's name.
+    main_right = max((line['right'] for line in text if line['right'] <= sub['left']), default=None)
     main_left = min((line['left'] for line in text if line['left'] >= sub['right']), default=float('inf'))
     def in_part(line):
-        return (line['region'] not in ('pt', 'loyalty') and line['left'] < main_left
+        beside = line['left'] > main_right if main_right is not None else line['left'] < main_left
+        return (line['region'] not in ('pt', 'loyalty') and beside
                 and line['baseline'] > sub['baseline'] - SAME_ROW_EM * sub['em'])
     return {'': [line for line in lines if not in_part(line)], part: [line for line in lines if in_part(line)]}
 

@@ -199,6 +199,22 @@ class Assemble(unittest.TestCase):
         self.assertEqual((adventure['name'], adventure['manaCost'], adventure['typeLine'], adventure['rulesText']),
                          ('Therapy', '{1}', 'Instant — Adventure', 'Draw a card, then discard a card.'))
 
+    def test_reversed_adventure_page_is_on_the_right(self):
+        # CR05 Erk (Card Magician's reversed frame), with its main flavor text.
+        lines = [line('Erk', 94, 'name', 64, 486), line('Creature — Wizard', 629, 'type', 64, 510),
+                 *stack(['Whenever you cast', 'a noncreature spell.'], 686, [0.97], left=78, right=365),
+                 line('Tomefaire', 690, 'name', 390, 522), line('{R}', 696, 'cost', 640, 670),
+                 line('Instant — Skill', 740, 'type', 390, 600),
+                 *stack(['Exile the top card of', 'your library.'], 790, [0.97], left=390, right=680),
+                 *stack(['“For years, I’ve', 'studied.”'], 845, [0.97], 'flavor', left=78, right=300),
+                 line('2/4', 974, 'pt', 613, 668)]
+        result = assemble(lines, 'magic/M15/Adventure')
+        self.assertEqual((result['fields']['rulesText'], result['fields']['flavorText']),
+                         ('Whenever you cast a noncreature spell.', '“For years, I’ve studied.”'))
+        adventure = result['parts']['adventure']
+        self.assertEqual((adventure['name'], adventure['manaCost'], adventure['typeLine'], adventure['rulesText']),
+                         ('Tomefaire', '{R}', 'Instant — Skill', 'Exile the top card of your library.'))
+
     def test_saga_chapters_are_numbered_in_order(self):
         lines = stack(['Draw a card.', 'Scry 2.', 'Exile this Saga.'], 300, [2.0, 2.0])
         self.assertEqual(assemble(lines, 'magic/M15/Saga')['fields']['rulesText'],
