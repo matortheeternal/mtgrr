@@ -139,6 +139,13 @@ class Assemble(unittest.TestCase):
         self.assertEqual((fields['rulesText'], fields['flavorText']),
                          ('Flying\nWhen this creature enters, draw a card.', '“A quote.”'))
 
+    def test_a_reminders_last_line_read_as_flavor_is_rules(self):
+        lines = [*stack(['Flying', 'Crew 2 (Tap any number of untapped', 'creatures with total power'], 680, [1.47, 0.97]),
+                 line('2 or more: it becomes a creature.)', 680 + 3.41 * EM, 'flavor')]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertIsNone(fields['flavorText'])
+        self.assertTrue(fields['rulesText'].endswith('power 2 or more: it becomes a creature.)'))
+
     def test_a_column_left_of_the_flavor_keeps_its_rules(self):
         lines = [line('Page text', 700, left=66, right=350), line('“Main flavor.”', 690, 'flavor', 385, 690),
                  line('more page text', 729, left=66, right=350)]

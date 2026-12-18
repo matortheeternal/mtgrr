@@ -52,7 +52,8 @@ template (from the template classifier, once it exists).
 - Flavor text always follows the rules text in its column: where the
   detector's regions disagree (a flavor-only card's last line read as rules,
   a line in the middle of the flavor), the text column is split once, where
-  the fewest lines change region. On mixed-v3 val no labelled card has a rules
+  the fewest lines change region, and never inside a reminder's
+  parentheses (its italic last line read as flavor). On mixed-v3 val no labelled card has a rules
   line below flavor in its column (adventures have two columns), and the
   split mends 8 cards' found lines and harms none.
 - Rarity (rarity()) is the footer's printed letter where there is one: a
@@ -392,6 +393,11 @@ def flavor_split(lines):
     def gap(cut):  # ties go to the widest gap, where the flavor bar sits
         return column[cut]['baseline'] - column[cut - 1]['baseline'] if 0 < cut < len(column) else 0
     cut = max((cut for cut, cost in enumerate(costs) if cost == min(costs)), key=gap)
+    def open_reminder(cut):  # rules text above the split with a parenthesis left open
+        text = ''.join(line['text'] for line in column[:cut])
+        return text.count('(') > text.count(')')
+    while cut < len(column) and open_reminder(cut):
+        cut += 1  # italic reminder text read as flavor goes on to its ")"
     regions = {id(line): 'rules' if index < cut else 'flavor' for index, line in enumerate(column)}
     return [{**line, 'region': regions.get(id(line), line['region'])} for line in lines]
 
