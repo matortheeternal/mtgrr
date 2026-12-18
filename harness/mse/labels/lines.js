@@ -32,6 +32,8 @@ const REGIONS = {
     name: 'Name',
     casting_cost: 'Cost',
     type: 'Type',
+    super_type: 'Type',
+    sub_type: 'Type',
     pt: 'PT',
     loyalty: 'Loyalty',
     text: 'Text',

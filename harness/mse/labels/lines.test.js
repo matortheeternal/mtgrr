@@ -63,6 +63,13 @@ describe('faceLines', () => {
             [['Text/chapter', 'I', 187], ['Text/chapter', 'II', 281], ['Text/chapter', 'III', 375]]);
     });
 
+    test('reads a textless land\'s separate supertype and subtype fields as type lines', () => {
+        const face = { fields: {}, symbols: [],
+            glyphs: [...glyphs('super_type', 'Basic Land', { offset: [31, 434] }),
+                ...glyphs('sub_type', 'Forest', { offset: [220, 434] })] };
+        assert.deepEqual(faceLines(face).map(line => [line.region, line.text]), [['Type', 'Basic Land'], ['Type', 'Forest']]);
+    });
+
     test('leaves out fields that are not read, such as the alias', () => {
         const face = { fields: {}, symbols: [], glyphs: glyphs('alias', 'Someone') };
         assert.deepEqual(faceLines(face), []);
