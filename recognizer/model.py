@@ -20,6 +20,7 @@ width in pixels before padding; the crnn and conv models ignore them.
 """
 import torch
 from torch import nn
+import torch.nn.functional as F
 
 
 def block(channels_in, channels_out):
@@ -122,11 +123,11 @@ class AttentionBlock(nn.Module):
         batch, width = x.shape[0], x.shape[2]
         q, k, v = self.qkv(self.norm1(x)).chunk(3, -1)
         q, k, v = (t.reshape(batch, -1, self.heads, width // self.heads).transpose(1, 2) for t in (q, k, v))
-        scores = q @ k.transpose(-1, -2) / (width // self.heads) ** 0.5
-        if mask is not None:
-            scores = scores.masked_fill(~mask[:, None, None, :], float('-inf'))
-        attention = torch.softmax(scores, -1)
-        x = x + self.out((attention @ v).transpose(1, 2).reshape(batch, -1, width))
+        # The fused kernel never holds the T x T scores, which for the widest
+        # lines (960 frames) don't fit in GPU memory at batch 64.
+        attend = mask[:, None, None, :] if mask is not None else None
+        attended = F.scaled_dot_product_attention(q, k, v, attn_mask=attend)
+        x = x + self.out(attended.transpose(1, 2).reshape(batch, -1, width))
         return x + self.mlp(self.norm2(x))
 
 

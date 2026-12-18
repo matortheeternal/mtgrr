@@ -198,6 +198,7 @@ def main():
     parser.add_argument('--workers', type=int, default=5)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--stride', type=int, default=2)
+    parser.add_argument('--max-width', type=int, default=1600, help='train lines wider than this (px) are left out')
     parser.add_argument('--arch', choices=ARCHS, default='crnn', help='the sequence layer (recognizer/model.py)')
     parser.add_argument('--resume', action='store_true', help='continue the run in --out from its last epoch')
     parser.add_argument('--base', help='a reader checkpoint to start from (warm_start)')
@@ -216,6 +217,12 @@ def main():
     train = LineCrops(os.path.join(args.lines, 'train'), vocabulary, train_lines)
     keep = [i for i, (line, target) in enumerate(zip(train.lines, train.targets)) if feasible(line, target, args.stride)]
     dropped = len(train) - len(keep)
+    # A batch is padded to its widest line: a few extreme lines (overlong
+    # credits, near the crops' width cap) would need more GPU memory than
+    # every other batch. Val is scored without gradients, so it keeps them.
+    narrow = [i for i in keep if train.lines[i]['width'] <= args.max_width]
+    too_wide = len(keep) - len(narrow)
+    keep = narrow
     if args.sample and args.sample < len(keep):
         keep = sorted(random.Random(args.seed).sample(keep, args.sample))
     train = LineCrops(train.directory, vocabulary, [train_lines[i] for i in keep], jitter=train.framed)
@@ -223,7 +230,8 @@ def main():
     if args.val_sample and args.val_sample < len(val_lines):
         val_lines = random.Random(args.seed).sample(val_lines, args.val_sample)
     val = LineCrops(os.path.join(args.lines, 'val'), vocabulary, val_lines)
-    print(f'{len(train)} train lines ({dropped} too narrow for CTC dropped), {len(val)} val lines, '
+    print(f'{len(train)} train lines ({dropped} too narrow for CTC, {too_wide} wider than {args.max_width} px dropped), '
+          f'{len(val)} val lines, '
           f'{len(vocabulary.tokens)} tokens', flush=True)
 
     model = build({'arch': args.arch, 'height': train.height, 'stride': args.stride},
@@ -239,7 +247,7 @@ def main():
                                                    pct_start=args.warmup)
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
     config = {**vars(args), 'tokens': vocabulary.tokens, 'height': train.height, 'trainLines': len(train),
-              'droppedLines': dropped, 'jitter': train.jitter}
+              'droppedLines': dropped, 'tooWideLines': too_wide, 'jitter': train.jitter}
     history = []
     # The checkpoint kept is the one with the fewest val images with primary
     # reading errors (then fewest edits); total edits alone let a few
