@@ -82,7 +82,8 @@ def main():
             for field in COPIED:
                 result['fields'][field] = card[field]
             if args.facts:  # the footer's letter, or else the set symbol
-                result['fields']['rarity'] = rarity(lines, card['rarity'], card.get('rarityConfidence'))['rarity']
+                result['fields']['rarity'] = rarity(lines, card['rarity'], card.get('rarityConfidence'),
+                                                   card['layout'], result['fields'].get('typeLine'))['rarity']
                 result['fields']['watermark'] = card.get('watermark')
             else:
                 result['fields']['watermark'] = key['fields'].get('watermark')

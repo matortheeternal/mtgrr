@@ -165,7 +165,8 @@ class Pipeline:
         if card['layout'] in ('split', 'aftermath', 'room'):
             return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
         assembled = assembly.assemble(lines, card['sourceTemplate'])
-        rarity = assembly.rarity(lines, card['rarity'], card.get('rarityConfidence'))
+        rarity = assembly.rarity(lines, card['rarity'], card.get('rarityConfidence'), card['layout'],
+                                 assembled['fields'].get('typeLine'))
         fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': rarity['rarity'],
                   'watermark': card['watermark']}
         result['fields'] = {field: fields.get(field) for field in FIELDS}

@@ -335,6 +335,12 @@ class Rarity(unittest.TestCase):
         self.assertFalse(rarity([], 'mythic')['uncertain'])
         self.assertEqual(rarity([])['rarity'], None)
 
+    def test_unprinted_rarity_of_tokens_and_basic_lands(self):
+        self.assertEqual(rarity([], 'common', 0.99, 'token')['rarity'], 'token')
+        self.assertEqual(rarity([], 'common', 0.99, 'land', 'Basic Land — Forest')['rarity'], 'land')
+        self.assertEqual(rarity([], 'rare', 0.99, 'land', 'Land — Desert')['rarity'], 'rare')
+        self.assertEqual(rarity([footer('rarity', 'C')], 'rare', 0.99, 'token')['rarity'], 'common')
+
     def test_misread_footer_letter_is_skipped(self):
         found = rarity([footer('rarity', 'Ü'), footer('number', '5/9 R')], 'common', 0.99)
         self.assertEqual((found['rarity'], found['from']), ('rare', 'number'))

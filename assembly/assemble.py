@@ -62,7 +62,8 @@ template (from the template classifier, once it exists).
 - Rarity (rarity()) is the footer's printed letter where there is one: a
   line of its own, or else a rarity letter at the start or end of the
   collector number, as Card Conjurer and MSE set it ("U 92/190", "028/043R").
-  Only without a letter does it come from the set symbol, whose colour thin
+  Without a letter, a token's rarity is token and a basic land's land, as
+  the answer keys have them. Only then does it come from the set symbol, whose colour thin
   symbols hide; that guess is uncertain below SYMBOL_SURE (on mixed-v3 val,
   vis-3 is wrong on 3 of the 97.6% of cards it is that sure of, and on 51
   of the rest).
@@ -112,6 +113,7 @@ RARITY_LETTERS = {'C': 'common', 'U': 'uncommon', 'R': 'rare', 'M': 'mythic', 'S
 # space. Only the letters printed cards use there: "A" also starts numbers.
 NUMBER_RARITY = re.compile(r'^([CURMSLT])(?=[ \d★])|(?<=[\d★ ])([CURMSLT])$')
 SYMBOL_SURE = 0.9
+BASIC = re.compile(r'\bbasic\b', re.I)
 FLAVOR_ROOM = 1.5  # mixed-v3 val, labelled lines: 1.0 breaks 25 right lines, 1.5 to 2 none
 FLAVOR_COLUMN_EM = 0.5  # text this far left of the flavor's left edge is in another column
 
@@ -470,13 +472,19 @@ def printed_rarity(lines):
     return None, None
 
 
-def rarity(lines, symbol=None, confidence=None):
-    """{'rarity', 'from' ('footer', 'number' or 'symbol'), 'uncertain'}: the
-    printed letter, or else the set symbol's rarity (the visual model's, with
-    its confidence, if it gave one)."""
+def rarity(lines, symbol=None, confidence=None, layout=None, type_line=None):
+    """{'rarity', 'from' ('footer', 'number', 'layout' or 'symbol'),
+    'uncertain'}: the printed letter; else token for a token and land for a
+    basic land (the keys' convention: all 372 tokens and 225 basic lands in
+    mixed-v3 val, whose Classic footers print no letter); else the set
+    symbol's rarity (the visual model's, with its confidence, if it gave one)."""
     found, source = printed_rarity(lines)
     if found:
         return {'rarity': found, 'from': source, 'uncertain': False}
+    if layout == 'token':
+        return {'rarity': 'token', 'from': 'layout', 'uncertain': False}
+    if layout == 'land' and BASIC.search(type_line or ''):
+        return {'rarity': 'land', 'from': 'layout', 'uncertain': False}
     return {'rarity': symbol, 'from': 'symbol' if symbol else None,
             'uncertain': symbol is not None and confidence is not None and confidence < SYMBOL_SURE}
 
