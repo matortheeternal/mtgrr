@@ -27,7 +27,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from data import REGIONS, SECONDARY, load_image, read_split, rescale
+from data import REGIONS, SECONDARY, load_image, read_split, rescale, same_region
 from detect import crop_line, detect
 import masks as text_masks
 from model import load
@@ -173,12 +173,12 @@ def main():
                 geometry['em'].append(f['em'] / t['em'] - 1)
                 geometry['left'].append((f['left'] - t['left']) / t['em'])
                 geometry['right'].append((f['right'] - t['right']) / t['em'])
-                if f['region'] != REGIONS[t['region']]:
+                if not same_region(f['region'], REGIONS[t['region']]):
                     counts['regionWrong'] += 1
                     detection_errors.add(path)
                     problems.append({'kind': 'region', 'expected': t['text'], 'region': REGIONS[t['region']],
                                      'found': f['region']})
-                if primary and (found_texts[pairs[i]] != t['text'] or f['region'] != REGIONS[t['region']]):
+                if primary and (found_texts[pairs[i]] != t['text'] or not same_region(f['region'], REGIONS[t['region']])):
                     e2e_errors.add(path)
                     if found_texts[pairs[i]] != t['text']:
                         problems.append({'kind': 'read', 'expected': t['text'], 'read': found_texts[pairs[i]],

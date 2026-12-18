@@ -46,6 +46,13 @@ REGIONS = ['name', 'cost', 'type', 'rules', 'flavor', 'pre', 'pt', 'loyalty', 'l
 # The footer's rarity character is the card's rarity; the rest of the footer
 # is read but not primary.
 SECONDARY = {'flavor', *(part for part in FOOTER if part != 'rarity')}
+# Regions scored as one: "Not for sale" and the like is printed as a legal line
+# by some templates and a footnote by others, in the same place.
+SAME_REGION = {'footnote': 'legal'}
+
+
+def same_region(a, b):
+    return SAME_REGION.get(a, a) == SAME_REGION.get(b, b)
 
 
 def region_class(region, part=None):
