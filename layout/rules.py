@@ -90,6 +90,7 @@ FAMILY_LAYOUTS = {
     'sagaCreature': 'saga', 'class': 'class', 'adventure': 'adventure',
 }
 ROTATED_TEMPLATES = {'split': 'magic/M15/Split', 'aftermath': 'magic/M15/Aftermath', 'room': 'magic/M15/Room'}
+BATTLE_TEMPLATE = 'magic/M15/Battle'
 # The renderer's own template for a family, where it differs from Card
 # Magician's: text masks and assembly settings are kept by it.
 SOURCE_TEMPLATES = {
@@ -108,18 +109,22 @@ def card_facts(line_facts, visual):
     lines give (facts()) and what the visual model saw (visual/predict.py):
     {renderer, layout ('normal' or a rotated layout), rarity, indicator (a
     yes/no per WUBRG color), face}."""
-    rotated = visual['layout'] != 'normal'
+    rotated = visual['layout'] in ROTATED_TEMPLATES
     if rotated:
         layout, template = visual['layout'], ROTATED_TEMPLATES[visual['layout']]
+    elif visual['layout'] == 'battle':  # a landscape card; its text reads across
+        layout, template = 'battle', BATTLE_TEMPLATE
     else:
         template = line_facts['template']
         layout = FACE_LAYOUTS.get(visual.get('face'), FAMILY_LAYOUTS[line_facts['family']])
     colors = [color for color, shown in zip(COLORS, visual.get('indicator') or []) if shown]
     renderer_templates = SOURCE_TEMPLATES.get(visual['renderer'], {})
-    source = renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
+    source = template if layout == 'battle' else \
+        renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
     watermark = visual.get('watermark') if template in WATERMARK_TEMPLATES and not rotated else None
     return {'renderer': visual['renderer'], 'layout': layout, 'template': template,
             'sourceTemplate': template if rotated else source,
             'faceSymbol': visual.get('face') if visual.get('face') not in (None, 'none') else None,
-            'rarity': visual.get('rarity'), 'colorIndicator': colors or None,
+            'rarity': visual.get('rarity'), 'rarityConfidence': visual.get('rarityConfidence'),
+            'colorIndicator': colors or None,
             'watermark': watermark if watermark != 'none' else None}

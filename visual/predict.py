@@ -61,6 +61,7 @@ class VisualModel:
                     results[i]['watermark'] = WATERMARKS[row.argmax()]
                 elif task == 'rarity':
                     results[i]['rarity'] = RARITIES[row.argmax()]
+                    results[i]['rarityConfidence'] = round(torch.softmax(row, 0).max().item(), 4)
                 elif task == 'indicator':
                     results[i]['indicator'] = (row > 0).int().tolist()
                 else:

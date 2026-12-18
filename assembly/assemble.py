@@ -38,6 +38,13 @@ template (from the template classifier, once it exists).
   December 2026, and the reader has only seen curly ones: it reads a straight
   one as ’' or as ’ with a space before it ("can ’t"). Both are mended, as
   neither occurs in val's lines or in any key.
+- Rarity (rarity()) is the footer's printed letter where there is one: a
+  line of its own, or else a rarity letter at the start or end of the
+  collector number, as Card Conjurer and MSE set it ("U 92/190", "028/043R").
+  Only without a letter does it come from the set symbol, whose colour thin
+  symbols hide; that guess is uncertain below SYMBOL_SURE (on mixed-v3 val,
+  vis-3 is wrong on 3 of the 97.6% of cards it is that sure of, and on 51
+  of the rest).
 """
 import re
 
@@ -73,6 +80,13 @@ CLASS_PRE_TEXT = '(Gain the next level as a sorcery to add its ability.)'
 # Typography that does not make a reminder the card's own.
 FOLD = [(r'[“”„‟″]', '"'), (r'[‘’‚′]', "'"), (r'[—–−]', '-'), (r'…', '...'), (r'\s+', ' ')]
 FIELD_REGIONS = {'name': 'name', 'cost': 'manaCost', 'type': 'typeLine'}
+# The footer's rarity letters and the answer-key rarity each stands for.
+RARITY_LETTERS = {'C': 'common', 'U': 'uncommon', 'R': 'rare', 'M': 'mythic', 'S': 'special', 'T': 'token',
+                  'L': 'land', 'H': 'helper', 'E': 'emblem', 'A': 'ad'}
+# A rarity letter run into the collector number, beside a digit, star or
+# space. Only the letters printed cards use there: "A" also starts numbers.
+NUMBER_RARITY = re.compile(r'^([CURMSLT])(?=[ \d★])|(?<=[\d★ ])([CURMSLT])$')
+SYMBOL_SURE = 0.9
 
 
 def by_position(lines):
@@ -339,6 +353,29 @@ def split_name_cost(fields):
     cost = re.sub(r'\s+', '', name[start:])
     fields['name'] = name[:start].strip() or None
     fields['manaCost'] = fields.get('manaCost') or cost
+
+
+def printed_rarity(lines):
+    """(rarity, 'footer' or 'number') from the footer's letter, or (None, None)."""
+    for line in lines:
+        if line['region'] == 'rarity' and line['text'].strip() in RARITY_LETTERS:
+            return RARITY_LETTERS[line['text'].strip()], 'footer'
+    for line in sorted((line for line in lines if line['region'] == 'number'), key=lambda line: line['baseline']):
+        match = NUMBER_RARITY.search(line['text'].strip())
+        if match:
+            return RARITY_LETTERS[match.group(1) or match.group(2)], 'number'
+    return None, None
+
+
+def rarity(lines, symbol=None, confidence=None):
+    """{'rarity', 'from' ('footer', 'number' or 'symbol'), 'uncertain'}: the
+    printed letter, or else the set symbol's rarity (the visual model's, with
+    its confidence, if it gave one)."""
+    found, source = printed_rarity(lines)
+    if found:
+        return {'rarity': found, 'from': source, 'uncertain': False}
+    return {'rarity': symbol, 'from': 'symbol' if symbol else None,
+            'uncertain': symbol is not None and confidence is not None and confidence < SYMBOL_SURE}
 
 
 def split_parts(lines, template):

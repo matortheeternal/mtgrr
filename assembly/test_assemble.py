@@ -1,7 +1,7 @@
 """Unit tests for assemble.py:  .venv/bin/python -m unittest discover assembly"""
 import unittest
 
-from assemble import assemble, glue, paragraphs
+from assemble import assemble, glue, paragraphs, rarity
 
 EM = 30
 
@@ -211,6 +211,37 @@ class Reminders(unittest.TestCase):
         self.assertEqual(fields['postText'], 'Flying')
         self.assertEqual(fields['rulesText'], 'I — Draw a card.\nII — Scry 2.')
         self.assertIsNone(assemble(lines, 'magic/M15/Saga')['fields']['postText'])
+
+
+def footer(region, text, baseline=1000):
+    return {'region': region, 'text': text, 'baseline': baseline, 'left': 40, 'right': 120, 'em': 14}
+
+
+class Rarity(unittest.TestCase):
+    def test_footer_letter_wins_over_the_symbol(self):
+        found = rarity([footer('rarity', 'U'), footer('number', '0123')], 'rare', 0.99)
+        self.assertEqual((found['rarity'], found['from'], found['uncertain']), ('uncommon', 'footer', False))
+
+    def test_letter_run_into_the_collector_number(self):
+        for text, expected in [('U 92/190', 'uncommon'), ('028/043R', 'rare'), ('M 7', 'mythic'),
+                               ('T 0012', 'token'), ('12★ S', 'special')]:
+            found = rarity([footer('number', text)], 'common', 0.5)
+            self.assertEqual((found['rarity'], found['from']), (expected, 'number'), text)
+
+    def test_number_without_a_letter_falls_back_to_the_symbol(self):
+        for text in ['092/190', 'CR-12', 'A12', 'RC']:
+            found = rarity([footer('number', text)], 'rare', 0.95)
+            self.assertEqual((found['rarity'], found['from'], found['uncertain']), ('rare', 'symbol', False), text)
+
+    def test_unsure_symbol_is_uncertain(self):
+        found = rarity([], 'mythic', 0.6)
+        self.assertEqual((found['rarity'], found['from'], found['uncertain']), ('mythic', 'symbol', True))
+        self.assertFalse(rarity([], 'mythic')['uncertain'])
+        self.assertEqual(rarity([])['rarity'], None)
+
+    def test_misread_footer_letter_is_skipped(self):
+        found = rarity([footer('rarity', 'Ü'), footer('number', '5/9 R')], 'common', 0.99)
+        self.assertEqual((found['rarity'], found['from']), ('rare', 'number'))
 
 
 if __name__ == '__main__':

@@ -21,6 +21,12 @@ class CardFacts(unittest.TestCase):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'layout': 'room'})
         self.assertEqual((found['layout'], found['template']), ('room', 'magic/M15/Room'))
 
+    def test_battle_comes_from_the_image(self):
+        found = card_facts({'family': 'main', 'template': 'magic/M15/Main'},
+                           {**SEEN, 'layout': 'battle', 'renderer': 'mse', 'face': 'battle'})
+        self.assertEqual((found['layout'], found['template'], found['sourceTemplate']),
+                         ('battle', 'magic/M15/Battle', 'magic/M15/Battle'))
+
     def test_indicator_colors_in_wubrg_order(self):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'indicator': [1, 0, 0, 0, 1]})
         self.assertEqual(found['colorIndicator'], ['W', 'G'])

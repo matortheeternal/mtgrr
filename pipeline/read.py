@@ -17,7 +17,10 @@ Per card:
    sit (layout/rules.py), and the two together give layout and template.
 4. Lines outside where that template puts text are dropped (text masks),
    and the rest are read.
-5. Assembly turns the read lines into fields (assembly/assemble.py).
+5. Assembly turns the read lines into fields (assembly/assemble.py). The
+   rarity is the footer's printed letter, or else the set symbol's
+   ("rarityFrom": footer, number or symbol; "rarityUncertain": true when the
+   visual model is less than 90% sure of the symbol).
 6. The art's place follows from the template (layout/art.py): "art" lists
    each art slot's box, [left, top, width, height] in the image's pixels.
    With --art DIR, each is also cut out and saved as a PNG named after the
@@ -162,9 +165,13 @@ class Pipeline:
         if card['layout'] in ('split', 'aftermath', 'room'):
             return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
         assembled = assembly.assemble(lines, card['sourceTemplate'])
-        fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': card['rarity'],
+        rarity = assembly.rarity(lines, card['rarity'], card.get('rarityConfidence'))
+        fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': rarity['rarity'],
                   'watermark': card['watermark']}
         result['fields'] = {field: fields.get(field) for field in FIELDS}
+        result['rarityFrom'] = rarity['from']
+        if rarity['uncertain']:
+            result['rarityUncertain'] = True
         if assembled.get('parts'):
             result['parts'] = assembled['parts']
         return result

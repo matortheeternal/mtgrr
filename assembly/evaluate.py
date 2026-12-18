@@ -12,7 +12,8 @@ End to end, from the lines that detector/evaluate.py --lines-out found and read:
         --out data/assembly/det-2-crnn-3-val
 
 With nothing from the answer keys, taking layout, template, rarity and color
-indicator from the visual model and layout rules (visual/predict.py):
+indicator from the visual model and layout rules (visual/predict.py); a
+rarity letter read in the footer wins over the set symbol's rarity:
 
     .venv/bin/python assembly/evaluate.py --lines data/detector/det-3/val-cm-v3-crnn-4-lines.jsonl \
         --facts data/visual/vis-1/facts-mixed-v1-val.jsonl --out data/assembly/det-3-crnn-4-vis-1
@@ -32,7 +33,7 @@ sys.path.insert(0, os.path.join(HERE, '../detector'))
 from data import REGIONS, read_split  # noqa: E402
 
 sys.path.insert(0, HERE)
-from assemble import assemble  # noqa: E402
+from assemble import assemble, rarity  # noqa: E402
 
 COPIED = ['rarity', 'colorIndicator']
 
@@ -76,6 +77,8 @@ def main():
             result = assemble(lines, card['template'])
             for field in COPIED:
                 result['fields'][field] = card[field]
+            if args.facts:  # the footer's letter, or else the set symbol
+                result['fields']['rarity'] = rarity(lines, card['rarity'], card.get('rarityConfidence'))['rarity']
             file.write(json.dumps({'image': image, 'layout': card['layout'], 'template': card['template'], **result},
                                   ensure_ascii=False) + '\n')
 
