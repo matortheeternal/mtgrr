@@ -10,15 +10,36 @@ const MIME_TYPES = {
     webp: 'image/webp'
 };
 
-// Same encoder as the Card Images exporter (toDataURL), so images match user
-// exports byte for byte. The base64 is decoded directly: fetching the data URL
-// costs about as much as encoding the image.
+// Same encoder as the Card Images exporter, so images match user exports byte
+// for byte. Card Magician builds since 731fc693 encode on worker threads
+// (ExportArtifact.encodeCanvas, the same bytes as toDataURL for JPEG); older
+// builds encode with toDataURL here, decoding the base64 directly: fetching
+// the data URL costs about as much as encoding the image.
 async function encodeCanvas(canvas, type, quality) {
+    if (typeof ExportArtifact.encodeCanvas === 'function')
+        return ExportArtifact.encodeCanvas(canvas, type, quality);
     const dataUrl = canvas.toDataURL(type, quality);
     if (typeof Uint8Array.fromBase64 === 'function')
         return Uint8Array.fromBase64(dataUrl.slice(dataUrl.indexOf(',') + 1));
     const response = await fetch(dataUrl);
     return new Uint8Array(await response.arrayBuffer());
+}
+
+// An image whose encoding has already started. Builds that save artifacts in
+// the background (6a94f3ed) write it while the next card renders.
+class EncodingArtifact extends ExportArtifact {
+    constructor(encoding) {
+        super();
+        this.encoding = encoding;
+    }
+
+    get savesInBackground() {
+        return true;
+    }
+
+    toBuffer() {
+        return this.encoding;
+    }
 }
 
 function faceFileName(baseCard, faceKey) {
@@ -130,6 +151,10 @@ export default class MtgrrLabelExporter extends CardMagicianExporter {
         const baseCard = card.card.baseCard;
         const name = faceFileName(baseCard, card.faceKey);
         const imageFile = `${name}.${this.imageType}`;
+        // The canvas is copied before encodeCanvas first awaits, so the label
+        // is measured while the image encodes.
+        const encoding = encodeCanvas(cardCanvas, MIME_TYPES[this.imageType], this.quality);
+        encoding.catch(() => {});
         const label = {
             schema: SCHEMA,
             card: {
@@ -151,8 +176,7 @@ export default class MtgrrLabelExporter extends CardMagicianExporter {
             ...recording.result(cardCanvas),
             whitespace: visibleWhitespace(cardElement)
         };
-        const image = await encodeCanvas(cardCanvas, MIME_TYPES[this.imageType], this.quality);
-        yield { filePath: imageFile, artifact: new BufferArtifact(image) };
+        yield { filePath: imageFile, artifact: new EncodingArtifact(encoding) };
         yield { filePath: `${name}.json`, artifact: new BufferArtifact(JSON.stringify(label)) };
         countFace();
     }
