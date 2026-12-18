@@ -46,7 +46,7 @@ test('withPhyrexian picks every color across designs', () => {
 });
 
 test('saga creatures without postText borrow a short paragraph', () => {
-    const pool = postTextPool([{ card: card() }, { card: { front: { template: 'magic/M15/Main', rulesText: 'Flying\n(Reminder.)' } } }]);
+    const pool = postTextPool([{ card: card() }, { card: { front: { template: 'magic/M15/Main', rulesText: 'Flying\n(Reminder.)\n[-3]: Draw a card.\n• Draw a card.' } } }]);
     assert.deepEqual(pool, ['Flying', '{1}{R}, {T}: Draw a card.', '{T}: Add {G}.']);
     const saga = { front: { template: 'magic/M15/SagaCreature', rulesText: 'I — Draw a card.' } };
     const result = withSagaPostText(saga, 'id', 'seed', 1, pool);

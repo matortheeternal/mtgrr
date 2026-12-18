@@ -194,7 +194,8 @@ async function main() {
     const postTextRate = parseFloat(values['saga-post-text']);
     // postText comes from other designs of the split: a run of sagas alone has none to give.
     const postTexts = postTextRate ? postTextPool((await sampleDesigns({
-        cards: readEgghubCards(values.egghub), converter, count: 5000, seed: `${values.seed}:post-text`,
+        cards: readEgghubCards(values.egghub), count: 5000, seed: `${values.seed}:post-text`,
+        converter: new CardMagicianConverter(new SymbolNormalizer(manaScribe), parseTemplates('M15/Main')),
         acceptLayout: layout => layout === 'main',
         ...(split ? { split, splitOf: originSplitter(setSplits), leakKeys } : {})
     })).designs) : [];

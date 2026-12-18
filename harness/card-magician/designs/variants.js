@@ -83,7 +83,8 @@ export function postTextPool(designs) {
             if (!face?.rulesText || face.template !== 'magic/M15/Main') continue;
             for (const paragraph of face.rulesText.split('\n')) {
                 const text = paragraph.trim();
-                if (text.length >= 5 && text.length <= POST_TEXT_MAX && !/^\(/.test(text) && !/[\u2014—]\s*$/.test(text))
+                // Not reminder text, loyalty abilities ([-3]: ...), modes (• ...) or "Choose one —".
+                if (text.length >= 5 && text.length <= POST_TEXT_MAX && !/^[([•]/.test(text) && !/[\u2014—]\s*$/.test(text))
                     pool.add(text);
             }
         }
