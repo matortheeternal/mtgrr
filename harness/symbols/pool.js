@@ -10,8 +10,8 @@ import { normalizeSymbol } from './normalize.js';
 // keeps the symbol it had; a design that picks one of these picks again.
 export const EXCLUDED = new Map([
     // A spider web of hairlines: the outline covers its fill, so its rarity
-    // colour can't be seen (22 of 155 validation cards misread).
-    ['scryfall/0bda7148d76716b7', 'hairline web hides the rarity fill']
+    // colour can't be seen (22 of 137 validation cards misread).
+    ['scryfall/924030dfb25297d7', 'hairline web hides the rarity fill']
 ]);
 
 export async function loadSymbolPool(directories) {
