@@ -10,8 +10,12 @@ layout shows in where its lines sit:
   adventure cards, 556 or 624 on planeswalkers (tall or normal text box), 834
   on saga creatures, 925 on sagas and class cards, and 740 to 896 on tokens,
   whose names are centered.
-- Planeswalker names sit higher (baseline 77 against 94), which finds
+- Planeswalker names sit higher (baseline 77 against 94; the Classic
+  frames, Card Magician's and MSE's, set theirs at 80 to 83), which finds
   the ones with no loyalty to read, such as some back faces.
+- A land with nothing but its name and type line (no cost, P/T or text) is
+  laid out as a land, as the answer keys' LandStrategy picks them; one with
+  its type line at the bottom is Card Magician's textless land template.
 - Some regions only appear on some templates: loyalty on planeswalkers,
   chapter numbers on sagas, a second name in the text box on adventures, and
   "LEVEL" labels in the arrows at the left of a level-up card's bands.
@@ -20,20 +24,25 @@ Positions are in the detector's pixels (cards scaled to 750 px wide). Split,
 aftermath and room cards have rotated text, which the detector does not read;
 they must be recognized from the image before it runs.
 """
+import re
+
 WIDTH = 750
 
 # Card Magician's template names, the neutral list the output uses.
 TEMPLATES = {
     'main': 'magic/M15/Main', 'leveler': 'magic/M15/Main', 'token': 'magic/M15/Token',
     'walker': 'magic/M15/Walker', 'saga': 'magic/M15/Saga', 'sagaCreature': 'magic/M15/SagaCreature',
-    'class': 'magic/M15/Class', 'adventure': 'magic/M15/Adventure',
+    'class': 'magic/M15/Class', 'adventure': 'magic/M15/Adventure', 'land': 'magic/M15/Main',
 }
+TEXTLESS_LAND_TEMPLATE = 'magic/M15/Land'
+LAND_TYPE = re.compile(r'\bland\b', re.I)
+TOKEN_TYPE = re.compile(r'\btoken\b', re.I)
 
 FACE_SYMBOL_NAME_LEFT = (100, 140)  # names start at 64, or 120 after a face symbol;
                                    # MSE centers planeswalker names that have no cost
 INDICATOR_TYPE_LEFT = 83        # type lines start at 64, or 102 after a color indicator
 CENTERED = 12                   # a token's name is centered on the card
-WALKER_NAME_BASELINE = 85       # planeswalker names sit higher (77, or 79 in MSE; others 93 to 95)
+WALKER_NAME_BASELINE = 80       # planeswalker names sit higher (77, or 79 in MSE; Classic frames 81, M15 93 to 95)
 TOKEN_TYPE_BASELINE = 680       # token type lines sit below a normal card's (628)
 TOKEN_NAME_LEFT = 90            # ... and their names never start at the margin (108 or more)
 LOW_TYPE_BASELINE = 880         # sagas and class cards have their type line at the bottom
@@ -66,6 +75,14 @@ def family(regions, name, kind):
     return 'main'
 
 
+def is_land(regions, kind):
+    """A land with no cost, P/T or text: only a name and a Land type line."""
+    if not kind or any(regions.get(region) for region in ('cost', 'pt', 'rules', 'pre', 'chapter', 'loyalty')):
+        return False
+    text = ' '.join(line.get('text', '') for line in regions['type'])
+    return bool(LAND_TYPE.search(text)) and not TOKEN_TYPE.search(text)
+
+
 def facts(lines):
     """Layout facts from a card's lines (dicts with region names and geometry
     in the detector's pixels)."""
@@ -74,7 +91,11 @@ def facts(lines):
         regions.setdefault(line['region'], []).append(line)
     name, kind = first(regions.get('name', [])), first(regions.get('type', []))
     result = {'family': family(regions, name, kind)}
+    if result['family'] in ('main', 'saga') and is_land(regions, kind):
+        result['family'] = 'land'
     result['template'] = TEMPLATES[result['family']]
+    if result['family'] == 'land' and kind['baseline'] > LOW_TYPE_BASELINE:
+        result['template'] = TEXTLESS_LAND_TEMPLATE
     low, high = FACE_SYMBOL_NAME_LEFT
     result['faceSymbol'] = bool(name and result['family'] != 'token' and low < name['left'] < high)
     result['colorIndicator'] = bool(kind and kind['left'] > INDICATOR_TYPE_LEFT)
@@ -87,7 +108,7 @@ def facts(lines):
 # double-faced card's.
 FAMILY_LAYOUTS = {
     'main': 'main', 'leveler': 'leveler', 'token': 'token', 'walker': 'walker', 'saga': 'saga',
-    'sagaCreature': 'saga', 'class': 'class', 'adventure': 'adventure',
+    'sagaCreature': 'saga', 'class': 'class', 'adventure': 'adventure', 'land': 'land',
 }
 ROTATED_TEMPLATES = {'split': 'magic/M15/Split', 'aftermath': 'magic/M15/Aftermath', 'room': 'magic/M15/Room'}
 BATTLE_TEMPLATE = 'magic/M15/Battle'

@@ -41,6 +41,29 @@ class Facts(unittest.TestCase):
         self.assertEqual(facts(lines)['family'], 'leveler')
         self.assertEqual(facts(lines[:3])['family'], 'main')
 
+    def test_classic_names_sit_lower_than_planeswalkers(self):
+        def card(name_baseline, type_text='Creature', rules=True):
+            lines = [{'region': 'name', 'text': 'A', 'baseline': name_baseline, 'left': 84, 'right': 300, 'em': 41},
+                     {'region': 'type', 'text': type_text, 'baseline': 612, 'left': 78, 'right': 300, 'em': 32}]
+            if rules:
+                lines.append({'region': 'rules', 'text': 'Flying', 'baseline': 680, 'left': 96, 'right': 200, 'em': 31})
+            return lines
+        self.assertEqual(facts(card(82))['family'], 'main')  # Card Magician's Classic frame
+        self.assertEqual(facts(card(77))['family'], 'walker')  # a planeswalker back face with no loyalty
+
+    def test_a_land_with_no_text_is_laid_out_as_a_land(self):
+        lines = [{'region': 'name', 'text': 'Swamp', 'baseline': 94, 'left': 64, 'right': 200, 'em': 30},
+                 {'region': 'type', 'text': 'Basic Land — Swamp', 'baseline': 628, 'left': 64, 'right': 300, 'em': 30}]
+        found = facts(lines)
+        self.assertEqual((found['family'], found['template']), ('land', 'magic/M15/Main'))
+        self.assertEqual(card_facts(found, SEEN)['layout'], 'land')
+        lines[1]['baseline'] = 923  # Card Magician's textless land
+        self.assertEqual(facts(lines)['template'], 'magic/M15/Land')
+        lines.append({'region': 'rules', 'text': '{T}: Add {B}.', 'baseline': 690, 'left': 66, 'right': 200, 'em': 30})
+        self.assertNotEqual(facts(lines)['family'], 'land')
+        lines[1]['text'] = 'Token Land'
+        self.assertNotEqual(facts(lines[:2])['family'], 'land')
+
 
 if __name__ == '__main__':
     unittest.main()
