@@ -35,6 +35,14 @@ export function normalize(value) {
     return text.split('\n').map(line => line.trim()).filter(Boolean).join('\n');
 }
 
+// The original Ravnica guild watermarks are the same guilds as the current
+// ones: CM draws og-ravnica/X and ravnica/X alike enough that neither the
+// visual model nor a reader can tell them apart.
+function normalizeField(field, value) {
+    const text = normalize(value);
+    return field === 'watermark' ? text.replace(/^og-ravnica\//, 'ravnica/') : text;
+}
+
 /** Character edit distance, for the error rate of near misses. */
 export function editDistance(a, b) {
     const left = [...a];
@@ -85,8 +93,8 @@ export function compareImage(key, prediction) {
     const fields = new Set([...Object.keys(expected), ...Object.keys(predicted)]);
     const results = [];
     for (const field of fields) {
-        const want = normalize(expected[field]);
-        const got = normalize(predicted[field]);
+        const want = normalizeField(field, expected[field]);
+        const got = normalizeField(field, predicted[field]);
         const result = { field, primary: isPrimary(field), correct: want === got };
         if (TEXT_FIELDS.has(baseField(field))) {
             result.characters = [...want].length;

@@ -37,6 +37,12 @@ describe('compareImage', () => {
         assert.deepEqual(wrongFields(predict({ rulesText: 'Trample When this enters,\ndraw a card.' })), ['rulesText']);
     });
 
+    test('counts an original Ravnica watermark as the current guild', () => {
+        const key = { ...KEY, fields: { ...KEY.fields, watermark: 'og-ravnica/dimir' } };
+        assert.deepEqual(compareImage(key, predict({ watermark: 'ravnica/dimir' })).filter(r => !r.correct), []);
+        assert.equal(compareImage(key, predict({ watermark: 'ravnica/golgari' })).filter(r => !r.correct).length, 1);
+    });
+
     test('scores parts and the template', () => {
         const key = { ...KEY, layout: 'adventure', parts: { adventure: { name: 'Swipe', rulesText: 'Deal 1.' } } };
         const prediction = { ...key, template: 'magic/M15/Walker', parts: { adventure: { name: 'Swipe', rulesText: 'Deal 2.' } } };
