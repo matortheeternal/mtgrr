@@ -28,11 +28,17 @@ import { LAYOUTS, scryfallCard } from './designs/scryfall.js';
 import { collectorInfo, frameOf } from './designs/variety.js';
 import { creditNames } from '../card-magician/project/footer.js';
 import { cardLines } from './labels/lines.js';
+import { coloredSymbols, withPhyrexian } from '../card-magician/designs/variants.js';
 
 const home = os.homedir();
 const options = {
     count: { type: 'string', default: '50' },
     seed: { type: 'string', default: 'mtgrr' },
+    // The share of designs whose colored mana symbols all become Phyrexian
+    // ones of random colors, and the fewest colored symbols a design needs to
+    // be sampled (designs/variants.js).
+    phyrexian: { type: 'string', default: '0' },
+    'min-colored': { type: 'string', default: '0' },
     split: { type: 'string' },
     splits: { type: 'string', default: path.join(import.meta.dirname, '../splits/egghub-v1.json') },
     out: { type: 'string', default: 'data/card-conjurer' },
@@ -97,11 +103,16 @@ async function main() {
     const manaScribe = await loadManaScribe(path.resolve(values['card-magician']));
     const braces = symbols => manaScribe.ManaCost.parse(symbols).toString(true);
     const converter = new CardConjurerConverter(new M15Converter(new SymbolNormalizer(manaScribe)), braces);
-    const { designs, stats } = await sampleDesigns({
+    const sampled = await sampleDesigns({
         cards: readEgghubCards(values.egghub), converter, count: parseInt(values.count), seed: values.seed,
         acceptLayout: layout => LAYOUTS.includes(layout),
+        acceptCard: card => coloredSymbols(card, manaScribe) >= parseInt(values['min-colored']),
         ...(split ? { split, splitOf: originSplitter(setSplits), leakKeys } : {})
     });
+    const { stats } = sampled;
+    const designs = sampled.designs.map(design => ({
+        ...design, card: withPhyrexian(design.card, design.id, values.seed, parseFloat(values.phyrexian), manaScribe)
+    }));
     log(`Scanned ${stats.scanned}, accepted ${stats.accepted}, sampled ${designs.length}`);
 
     let artPool = await listArt(values.art);

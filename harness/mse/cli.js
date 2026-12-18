@@ -20,6 +20,7 @@ import { cardFooter, setInfo } from './designs/mseFooter.js';
 import { creditNames } from '../card-magician/project/footer.js';
 import { faceLines, unreadFields } from './labels/lines.js';
 import { exportImages, prepareHome } from './render.js';
+import { coloredSymbols, withPhyrexian } from '../card-magician/designs/variants.js';
 import { packageVersion, writeSet } from './set/writeSet.js';
 
 const home = os.homedir();
@@ -32,6 +33,11 @@ const options = {
     // footers are filled (set code, language, numbers, credits, legal text).
     options: { type: 'string', default: '0.2' },
     footers: { type: 'string', default: '1' },
+    // The share of designs whose colored mana symbols all become Phyrexian
+    // ones of random colors, and the fewest colored symbols a design needs to
+    // be sampled (designs/variants.js).
+    phyrexian: { type: 'string', default: '0' },
+    'min-colored': { type: 'string', default: '0' },
     split: { type: 'string' },
     splits: { type: 'string', default: path.join(import.meta.dirname, '../splits/egghub-v1.json') },
     'balance-layouts': { type: 'boolean', default: false },
@@ -153,13 +159,17 @@ async function main() {
         seed: values.seed,
         acceptLayout: layout => layouts.has(layout),
         ...(split ? { split, splitOf: originSplitter(setSplits), leakKeys } : {}),
-        balanceLayouts: values['balance-layouts']
+        balanceLayouts: values['balance-layouts'],
+        acceptCard: card => coloredSymbols(card, manaScribe) >= parseInt(values['min-colored'])
     });
     log(`Scanned ${stats.scanned}, accepted ${stats.accepted}, sampled ${designs.length}`);
 
     let artPool = await listArt(values.art);
     if (split) artPool = poolSplit(artPool, file => path.basename(file), split, setSplits.salt);
-    const entries = designs.map(design => ({ ...design, art: pickArtSlots(artPool, design, values.seed) }));
+    const entries = designs.map(design => ({
+        ...design, card: withPhyrexian(design.card, design.id, values.seed, parseFloat(values.phyrexian), manaScribe),
+        art: pickArtSlots(artPool, design, values.seed)
+    }));
 
     const mseHome = await prepareHome(path.join(runDirectory, 'home'), {
         mseData: path.resolve(values['mse-data']), scale: parseFloat(values.scale)
