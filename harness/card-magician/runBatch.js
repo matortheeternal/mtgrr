@@ -93,6 +93,7 @@ export async function runBatch({ name, directory, entries, settings, manaScribe,
     const app = await CardMagicianApp.launch({
         root: settings.cardMagicianRoot,
         extensionsDir: settings.extensionsDir,
+        imageCacheDir: settings.imageCacheDir,
         projectFile
     });
     try {
@@ -101,6 +102,7 @@ export async function runBatch({ name, directory, entries, settings, manaScribe,
         await app.waitForProject(entries.length, settings.loadTimeoutMs);
         timings.load = seconds(start);
         start = performance.now();
+        const cpuStart = await app.cpuSeconds();
         let reported = 0;
         await app.exportAll(settings.exportTimeoutMs, faces => {
             if (faces - reported < settings.progressEvery) return;
@@ -108,6 +110,8 @@ export async function runBatch({ name, directory, entries, settings, manaScribe,
             log(`${name}: ${faces} faces`);
         });
         timings.export = seconds(start);
+        const cpuEnd = await app.cpuSeconds();
+        if (cpuStart !== null) timings.exportCpu = Math.round((cpuEnd - cpuStart) * 100) / 100;
     } finally {
         await app.close();
     }

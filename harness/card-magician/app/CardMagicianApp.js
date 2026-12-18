@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import Cdp from '../../lib/cdp.js';
 import { waitFor } from '../../lib/wait.js';
+import { groupCpuSeconds } from '../../lib/processCpu.js';
 import { electronBinary } from './provenance.js';
 
 const APP_ORIGIN = 'cm-app://app/';
@@ -63,10 +64,11 @@ export default class CardMagicianApp {
     output = '';
     errors = [];
 
-    constructor({ root, extensionsDir, projectFile }) {
+    constructor({ root, extensionsDir, projectFile, imageCacheDir }) {
         this.root = root;
         this.extensionsDir = extensionsDir;
         this.projectFile = projectFile;
+        this.imageCacheDir = imageCacheDir;
     }
 
     static async launch(options) {
@@ -89,6 +91,7 @@ export default class CardMagicianApp {
             '--remote-debugging-port=0',
             '--no-extension-update-check',
             `--extensions-dir=${this.extensionsDir}`,
+            ...(this.imageCacheDir ? [`--image-cache-dir=${this.imageCacheDir}`] : []),
             '--ozone-platform=headless',
             '--ozone-override-screen-size=1280,720',
             this.projectFile
@@ -189,6 +192,11 @@ export default class CardMagicianApp {
             onProgress(state.faces);
             return state.done;
         }, 'export to finish', { timeoutMs, intervalMs: 250 });
+    }
+
+    // CPU seconds used so far by Card Magician's processes (null off Linux).
+    cpuSeconds() {
+        return groupCpuSeconds(this.child.pid);
     }
 
     async close() {

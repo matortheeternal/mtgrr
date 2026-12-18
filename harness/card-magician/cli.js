@@ -56,6 +56,12 @@ const options = {
     // Renders even when Card Magician has uncommitted changes, which then
     // cannot be reproduced from the recorded commit.
     'allow-dirty': { type: 'boolean', default: false },
+    // Folder for Card Magician's cache of the frame images it composites
+    // (ImageOps). Each commit caches in <folder>/<commit>, shared by all
+    // workers and by later runs of that commit (default folder:
+    // <out>/image-cache). A build with uncommitted changes gets a cache of its
+    // own in the run directory. "none" gives each process an empty cache.
+    'image-cache': { type: 'string' },
     out: { type: 'string', default: 'data/card-magician' },
     name: { type: 'string' },
     egghub: { type: 'string', default: path.join(home, 'git/aether-index/data/egghub') },
@@ -89,6 +95,15 @@ function chunk(items, size) {
     for (let index = 0; index < items.length; index += size)
         chunks.push(items.slice(index, index + size));
     return chunks;
+}
+
+// The cache is keyed by the operation that made each image, not by the assets
+// it read, so it is only shared between runs of the same committed build.
+function imageCacheDirectory(values, provenance, runDirectory) {
+    const option = values['image-cache'];
+    if (option === 'none') return null;
+    if (provenance.dirty.length) return path.join(runDirectory, 'image-cache');
+    return path.resolve(option ?? path.join(values.out, 'image-cache'), provenance.commit);
 }
 
 async function runPool(tasks, workers) {
@@ -179,9 +194,12 @@ async function main() {
     const extensionsDir = await prepareExtensions(
         cardMagicianRoot, path.join(runDirectory, 'runtime', 'extensions')
     );
+    const imageCacheDir = imageCacheDirectory(values, provenance, runDirectory);
+    if (imageCacheDir) log(`Image cache: ${imageCacheDir}`);
     const settings = {
         cardMagicianRoot,
         extensionsDir,
+        imageCacheDir,
         exportConfig: {
             imageType: values['image-type'], quality: values.quality, scale: values.scale
         },
@@ -201,7 +219,8 @@ async function main() {
                 entries: batchEntries, settings, manaScribe, log
             });
             log(`${name}: ${result.faceCount} faces, ${result.failed} failed, ${result.flagged} flagged, ${result.missing} missing, `
-                + `${result.appErrors} app errors, export ${result.timings.export}s`);
+                + `${result.appErrors} app errors, export ${result.timings.export}s`
+                + (result.timings.exportCpu ? ` (${result.timings.exportCpu} CPU s)` : ''));
             return result;
         } catch (error) {
             log(`${name}: failed: ${error.stack}`);
@@ -226,7 +245,8 @@ async function main() {
         schema: 'mtgrr/card-magician-run@1',
         startedAt,
         settings: {
-            ...values, cardMagicianRoot, extensionsDir: path.relative(runDirectory, extensionsDir)
+            ...values, cardMagicianRoot, extensionsDir: path.relative(runDirectory, extensionsDir),
+            imageCacheDir
         },
         cardMagician: provenance,
         ...(changed ? { cardMagicianAfter: after } : {}),
