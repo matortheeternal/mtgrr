@@ -25,7 +25,10 @@ template (from the template classifier, once it exists).
   text column, or right of it in a reversed frame, which puts the page on the
   right (8 of 118 Card Magician adventures in mixed-v3 val).
 - Planeswalker loyalty costs go in front of the paragraph beside them, with
-  a hyphen in a cost read as the minus sign printed cards use.
+  a hyphen in a cost read as the minus sign printed cards use. The Classic
+  frame sets no extra space between abilities; where a card has fewer
+  paragraphs than cost badges, a line that ends short ends a paragraph, as
+  in flavor text.
 - Saga chapters follow the chapter badges beside them: badges stacked
   together number one chapter ("I, II"), and a chapter's text runs to the
   widest gap before the next. Without badges, each paragraph is a chapter,
@@ -196,8 +199,23 @@ def loyalty_cost(lines):
     return text if text.endswith(':') else text + ':'
 
 
+def short_line_paragraphs(groups, right):
+    """Paragraphs split again after every row that ends short (ended_short)."""
+    result = []
+    for group in groups:
+        result.append([group[0]])
+        for row in group[1:]:
+            if ended_short(result[-1][-1], row, right):
+                result.append([row])
+            else:
+                result[-1].append(row)
+    return result
+
+
 def walker_text(rules, costs):
     groups = paragraphs(rules)
+    if len(groups) < len(rows(costs)):  # the Classic frame sets no space between abilities
+        groups = short_line_paragraphs(groups, max(line['right'] for line in rules))
     prefixes = [''] * len(groups)
     for badge in rows(costs):
         middle = badge['baseline'] - badge['em'] / 2

@@ -205,6 +205,18 @@ class Assemble(unittest.TestCase):
         self.assertEqual(assemble(lines, 'magic/M15/Walker')['fields']['rulesText'],
                          '−3: Exile target creature.\n−1: Draw a card.')
 
+    def test_classic_walker_abilities_without_space_between(self):
+        # Seeker (Classic frame): abilities 0.92 em apart, as wrapped lines are.
+        def at(text, baseline, right, region='rules', left=138, em=26):
+            return line(text, baseline, region, left, right, em)
+        lines = [at('Until your next turn, whenever one or more', 680, 623), at('+1', 713, 98, 'loyaltyCost', 58, 32),
+                 at(':', 715, 134, 'loyaltyCost', 122, 40), at('creatures attack you, remove one.', 705, 400),
+                 at('Look at the top two cards of your library. Put', 729, 637), at('0', 754, 87, 'loyaltyCost', 69, 32),
+                 at(':', 756, 134, 'loyaltyCost', 122, 40), at('one of them into your hand.', 754, 432)]
+        self.assertEqual(assemble(lines, 'magic/M15/Walker')['fields']['rulesText'],
+                         '+1: Until your next turn, whenever one or more creatures attack you, remove one.\n'
+                         '0: Look at the top two cards of your library. Put one of them into your hand.')
+
     def test_adventure_page_is_its_own_part(self):
         lines = [line('Zooble', 94, 'name', 64, 186), line('{3}', 100, 'cost', 656, 692),
                  line('Legendary Creature — Avatar', 629, 'type', 64, 510),
