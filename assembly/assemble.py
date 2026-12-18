@@ -88,7 +88,7 @@ LABEL_ABOVE_EM = 1.5  # a label sits within this many range heights above its ra
 STATS = re.compile(r'^[\d*X+-]+/[\d*X+-]+$')
 
 # The part a template's second name starts.
-SUBPARTS = {'magic/M15/Adventure': 'adventure'}
+SUBPARTS = {'magic/M15/Adventure': 'adventure', 'mse/m15-adventure': 'adventure'}
 SAGAS = {'magic/M15/Saga', 'magic/M15/SagaCreature', 'mse/m15-saga'}
 CLASSES = {'magic/M15/Class'}
 POST_TEXT_TEMPLATES = {'magic/M15/SagaCreature'}

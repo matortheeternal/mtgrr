@@ -27,6 +27,13 @@ class CardFacts(unittest.TestCase):
         self.assertEqual((found['layout'], found['template'], found['sourceTemplate']),
                          ('battle', 'magic/M15/Battle', 'magic/M15/Battle'))
 
+    def test_renderer_source_template(self):
+        mse = {**SEEN, 'renderer': 'mse'}
+        found = card_facts({'family': 'adventure', 'template': 'magic/M15/Adventure'}, mse)
+        self.assertEqual((found['template'], found['sourceTemplate']), ('magic/M15/Adventure', 'mse/m15-adventure'))
+        found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, mse)
+        self.assertEqual(found['sourceTemplate'], 'mse/m15-altered')
+
     def test_indicator_colors_in_wubrg_order(self):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'indicator': [1, 0, 0, 0, 1]})
         self.assertEqual(found['colorIndicator'], ['W', 'G'])

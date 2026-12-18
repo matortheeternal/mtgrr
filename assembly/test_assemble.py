@@ -193,6 +193,7 @@ class Assemble(unittest.TestCase):
                  *stack(['Draw a card, then', 'discard a card.'], 854, [0.97], left=64, right=327),
                  line('3/3', 974, 'pt', 613, 668)]
         result = assemble(lines, 'magic/M15/Adventure')
+        self.assertEqual(assemble(lines, 'mse/m15-adventure'), result)
         self.assertEqual(result['fields']['rulesText'], 'Whenever you cast a noncreature spell.')
         self.assertEqual(result['fields']['power'], '3')
         adventure = result['parts']['adventure']

@@ -122,7 +122,7 @@ BATTLE_TEMPLATE = 'magic/M15/Battle'
 # Magician's: text masks and assembly settings are kept by it.
 SOURCE_TEMPLATES = {
     'mse': {'walker': 'mse/m15-mainframe-planeswalker', 'saga': 'mse/m15-saga', 'sagaCreature': 'mse/m15-saga',
-            None: 'mse/m15-altered'},
+            'adventure': 'mse/m15-adventure', 'token': 'mse/m15-mainframe-tokens', None: 'mse/m15-altered'},
     'card-conjurer': {None: 'cc/m15Regular'},
 }
 FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal'}
