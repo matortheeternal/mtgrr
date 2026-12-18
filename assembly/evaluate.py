@@ -18,7 +18,8 @@ rarity letter read in the footer wins over the set symbol's rarity:
     .venv/bin/python assembly/evaluate.py --lines data/detector/det-3/val-cm-v3-crnn-4-lines.jsonl \
         --facts data/visual/vis-1/facts-mixed-v1-val.jsonl --out data/assembly/det-3-crnn-4-vis-1
 
-Without --facts, those fields are copied from the answer keys. Images with
+Without --facts, those fields (and the watermark) are copied from the answer
+keys. On a mixed dataset only the cards with answer keys are scored. Images with
 rotated text (split and room halves) are left out, as the detector leaves
 them to the template stage. Predictions are scored by eval/cli.js.
 """
@@ -52,7 +53,8 @@ def main():
     with open(os.path.join(args.dataset, 'index', f'{args.split}.jsonl')) as file:
         for line in file:
             row = json.loads(line)
-            keys[row['image']] = row['key']
+            if row.get('key'):  # a mixed dataset's MSE and Card Conjurer cards have none
+                keys[row['image']] = row['key']
 
     facts = {}
     if args.facts:
@@ -71,6 +73,8 @@ def main():
     predictions = os.path.join(args.out, 'predictions.jsonl')
     with open(predictions, 'w') as file:
         for image, lines in sorted(images.items()):
+            if image not in keys:
+                continue
             key = keys[image]
             card = facts[image] if args.facts else {'layout': key['layout'], 'template': key['template'],
                                                      **{field: key['fields'][field] for field in COPIED}}
@@ -79,6 +83,9 @@ def main():
                 result['fields'][field] = card[field]
             if args.facts:  # the footer's letter, or else the set symbol
                 result['fields']['rarity'] = rarity(lines, card['rarity'], card.get('rarityConfidence'))['rarity']
+                result['fields']['watermark'] = card.get('watermark')
+            else:
+                result['fields']['watermark'] = key['fields'].get('watermark')
             file.write(json.dumps({'image': image, 'layout': card['layout'], 'template': card['template'], **result},
                                   ensure_ascii=False) + '\n')
 
