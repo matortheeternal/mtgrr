@@ -6,14 +6,6 @@ import path from 'node:path';
 import { sha256 } from '../lib/hash.js';
 import { normalizeSymbol } from './normalize.js';
 
-// Symbols kept out of renders. They stay in the pool, so every other design
-// keeps the symbol it had; a design that picks one of these picks again.
-export const EXCLUDED = new Map([
-    // A spider web of hairlines: the outline covers its fill, so its rarity
-    // colour can't be seen (22 of 137 validation cards misread).
-    ['scryfall/924030dfb25297d7', 'hairline web hides the rarity fill']
-]);
-
 export async function loadSymbolPool(directories) {
     const pool = [];
     for (const directory of directories) {
@@ -32,10 +24,6 @@ export async function loadSymbolPool(directories) {
 
 /** Picks a design's symbol; the same seed always gives a design the same one. */
 export function pickSymbol(pool, designId, seed) {
-    if (pool.every(symbol => EXCLUDED.has(symbol.id))) throw new Error('Every set symbol is excluded');
-    for (let attempt = 0; ; attempt++) {
-        const key = attempt ? `${seed}:symbol:${designId}:${attempt}` : `${seed}:symbol:${designId}`;
-        const symbol = pool[parseInt(sha256(key).slice(0, 8), 16) % pool.length];
-        if (!EXCLUDED.has(symbol.id)) return symbol;
-    }
+    const index = parseInt(sha256(`${seed}:symbol:${designId}`).slice(0, 8), 16) % pool.length;
+    return pool[index];
 }
