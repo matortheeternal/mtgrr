@@ -102,6 +102,9 @@ def facts(lines):
     if result['family'] in ('main', 'saga') and is_land(regions, kind):
         result['family'] = 'land'
     result['template'] = TEMPLATES[result['family']]
+    # A tall token is told by its centred name alone, which a long name after
+    # a face symbol also looks like (120 to 630); card_facts() settles it.
+    result['tallToken'] = result['family'] == 'token' and kind['baseline'] <= TOKEN_TYPE_BASELINE
     if result['family'] == 'land' and kind['baseline'] > LOW_TYPE_BASELINE:
         result['template'] = TEXTLESS_LAND_TEMPLATE
     low, high = FACE_SYMBOL_NAME_LEFT
@@ -144,6 +147,9 @@ def card_facts(line_facts, visual):
     elif visual['layout'] == 'battle':  # a landscape card; its text reads across
         layout, template = 'battle', BATTLE_TEMPLATE
     else:
+        if line_facts.get('tallToken') and visual.get('face') not in (None, 'none'):
+            # No token in val has a face symbol; double-faced cards' long names do look centred.
+            line_facts = {**line_facts, 'family': 'main', 'template': TEMPLATES['main']}
         template = line_facts['template']
         layout = FACE_LAYOUTS.get(visual.get('face'), FAMILY_LAYOUTS[line_facts['family']])
     colors = [color for color, shown in zip(COLORS, visual.get('indicator') or []) if shown]

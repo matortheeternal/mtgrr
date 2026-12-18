@@ -34,6 +34,15 @@ class CardFacts(unittest.TestCase):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, mse)
         self.assertEqual(found['sourceTemplate'], 'mse/m15-altered')
 
+    def test_tall_token_with_a_face_symbol_is_a_double_faced_card(self):
+        lines = [{'region': 'name', 'text': 'Caroline, Faithful Assistant', 'baseline': 94, 'left': 120, 'right': 620, 'em': 30},
+                 {'region': 'type', 'text': 'Legendary Creature — Human', 'baseline': 628, 'left': 64, 'right': 400, 'em': 30}]
+        line_facts = facts(lines)
+        self.assertEqual((line_facts['family'], line_facts['tallToken']), ('token', True))
+        found = card_facts(line_facts, {**SEEN, 'face': 'night'})
+        self.assertEqual((found['layout'], found['template']), ('transform', 'magic/M15/Main'))
+        self.assertEqual(card_facts(line_facts, SEEN)['template'], 'magic/M15/Token')
+
     def test_indicator_colors_in_wubrg_order(self):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'indicator': [1, 0, 0, 0, 1]})
         self.assertEqual(found['colorIndicator'], ['W', 'G'])
