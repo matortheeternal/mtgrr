@@ -68,6 +68,15 @@ class Facts(unittest.TestCase):
         self.assertEqual(facts(card(82))['family'], 'main')  # Card Magician's Classic frame
         self.assertEqual(facts(card(77))['family'], 'walker')  # a planeswalker back face with no loyalty
 
+    def test_tokens_have_centered_names(self):
+        def card(left, right, type_baseline):
+            return [{'region': 'name', 'text': 'Spirit', 'baseline': 94, 'left': left, 'right': right, 'em': 30},
+                    {'region': 'type', 'text': 'Token Creature', 'baseline': type_baseline, 'left': 64, 'right': 400, 'em': 30}]
+        self.assertEqual(facts(card(300, 450, 744))['family'], 'token')
+        self.assertEqual(facts(card(300, 450, 624))['family'], 'token')  # a tall token
+        self.assertEqual(facts(card(84, 666, 724))['family'], 'token')  # a Classic token's long name
+        self.assertEqual(facts(card(64, 686, 628))['family'], 'main')  # a long name at the margin
+
     def test_a_land_with_no_text_is_laid_out_as_a_land(self):
         lines = [{'region': 'name', 'text': 'Swamp', 'baseline': 94, 'left': 64, 'right': 200, 'em': 30},
                  {'region': 'type', 'text': 'Basic Land — Swamp', 'baseline': 628, 'left': 64, 'right': 300, 'em': 30}]

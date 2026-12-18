@@ -9,7 +9,9 @@ layout shows in where its lines sit:
 - The type line's height tells most templates apart: about 628 on normal and
   adventure cards, 556 or 624 on planeswalkers (tall or normal text box), 834
   on saga creatures, 925 on sagas and class cards, and 740 to 896 on tokens,
-  whose names are centered.
+  whose names are centered. A token's name is centered and either sits off
+  the margin or above a low type line: tall tokens have theirs where a normal
+  card's is (624), and the Classic frame's long names start at 80 to 88.
 - Planeswalker names sit higher (baseline 77 against 94; the Classic
   frames, Card Magician's and MSE's, set theirs at 80 to 83), which finds
   the ones with no loyalty to read, such as some back faces.
@@ -66,7 +68,7 @@ def family(regions, name, kind):
     if kind and len(regions.get('name', [])) > 1 and any(
             line['baseline'] > kind['baseline'] for line in regions['name']):
         return 'adventure'
-    if name and kind and kind['baseline'] > TOKEN_TYPE_BASELINE and name['left'] > TOKEN_NAME_LEFT and \
+    if name and kind and (kind['baseline'] > TOKEN_TYPE_BASELINE or name['left'] > TOKEN_NAME_LEFT) and \
             abs((name['left'] + name['right']) / 2 - WIDTH / 2) < CENTERED:
         return 'token'
     if kind and kind['baseline'] > LOW_TYPE_BASELINE:
