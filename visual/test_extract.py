@@ -1,0 +1,23 @@
+"""Unit tests for extract.py:  .venv/bin/python -m unittest discover visual"""
+import unittest
+
+from extract import NAME_TO_TYPE, anchors
+
+
+def line(region, baseline):
+    return {'region': region, 'baseline': baseline, 'left': 64, 'right': 300, 'em': 30}
+
+
+class Anchors(unittest.TestCase):
+    def test_first_lines_of_each_region(self):
+        found = anchors([line('name', 94), line('type', 628), line('type', 700)], 1.0)
+        self.assertEqual(found, {'name': 94, 'type': 628})
+
+    def test_a_blank_type_line_sits_below_the_name(self):
+        # Card Magician's watermark-only cards ("LANDFALL") print no type.
+        self.assertEqual(anchors([line('name', 94)], 1.0), {'name': 94, 'type': 94 + NAME_TO_TYPE})
+        self.assertEqual(anchors([], 1.0), {})
+
+
+if __name__ == '__main__':
+    unittest.main()

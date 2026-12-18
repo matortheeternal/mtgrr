@@ -121,7 +121,8 @@ WINDOWS = {
 }
 # The model sees each window less this margin, offset at random in training.
 MARGIN = {'x': 12, 'y': 8}
-CLEAR_ART_LEFT = 40  # Card Magician's clear frame draws Main art from x 30, others from 56
+CLEAR_ART_LEFT = 40
+NAME_TO_TYPE = 534  # type baseline below the name's: 94 to 628 (M15), 81 to 612 (Classic)  # Card Magician's clear frame draws Main art from x 30, others from 56
 
 MSE_RARITIES = {'common': 'common', 'uncommon': 'uncommon', 'rare': 'rare', 'mythic rare': 'mythic',
                 'special': 'special'}
@@ -200,12 +201,16 @@ def labels(row, rarities, image_path):
 
 
 def anchors(lines, scale):
-    """Baselines of the first type line and the first name, in 750 px."""
+    """Baselines of the first type line and the first name, in 750 px. A
+    card with a blank type line has its type bar where a normal card's is,
+    NAME_TO_TYPE below the name."""
     found = {}
     for region in ('type', 'name'):
         baselines = [line['baseline'] * scale for line in lines if line['region'] == region]
         if baselines:
             found[region] = min(baselines)
+    if 'type' not in found and 'name' in found:
+        found['type'] = found['name'] + NAME_TO_TYPE
     return found
 
 
