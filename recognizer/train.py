@@ -32,7 +32,17 @@ from model import ARCHS, build, greedy_decode
 
 # Text regions whose errors are not primary-field errors: flavor text. (Reminder
 # text is primary: a misread standard reminder reads as a card's own preText.)
-SECONDARY = ('/flavor',)
+# Lines that don't count toward images with primary reading errors, as in
+# detector/data.py's SECONDARY: flavor text, and every footer part but the
+# rarity character (the footer's small text is read but not scored).
+FOOTER_SECONDARY = ('number', 'setLanguage', 'illustrator', 'designer', 'footnote', 'legal')
+
+
+def is_secondary(region):
+    key = region.split('.')[-1]
+    if key.endswith('/flavor'):
+        return True
+    return key.startswith('Footer:') and key.rsplit('/', 1)[-1] in FOOTER_SECONDARY
 
 
 def edit_distance(a, b):
@@ -76,7 +86,7 @@ def evaluate(model, dataset, device, batch_size=128):
         if distance:
             wrong += 1
             regions[region]['wrong'] += 1
-            if not line['region'].endswith(SECONDARY):
+            if not is_secondary(line['region']):
                 image_errors[line['image']] += 1
             errors.append({'image': line['image'], 'region': line['region'], 'expected': line['text'],
                            'predicted': dataset.vocabulary.decode(predicted), 'edits': distance})
