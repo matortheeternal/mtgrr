@@ -111,3 +111,18 @@ describe('withOptions', () => {
         assert.deepEqual(faceOptions(adventure, 'a1', { style: 0 }), {});
     });
 });
+
+test('nested-menu options pick from their groups; watermarkStyle is not set', () => {
+    const option = { id: 'watermarkStyle', type: 'nested-menu', choices: [
+        { id: 'auto', computed: true }, { group: 'Dark', items: [{ id: 'dark/auto' }, { id: 'dark/blue' }] }] };
+    const values = new Set();
+    for (let i = 0; i < 20; i++) values.add(optionValue(option, () => i / 20));
+    assert.deepEqual([...values].sort(), ['dark/auto', 'dark/blue']);
+    let marked = 0, plain = 0;
+    for (let i = 0; i < 2000; i++) {
+        marked += Boolean(faceOptions({ template: 'magic/M15/Main', watermark: 'mana/w' }, `k${i}`, { style: 1 }).watermarkStyle);
+        plain += Boolean(faceOptions({ template: 'magic/M15/Main' }, `k${i}`, { style: 1 }).watermarkStyle);
+    }
+    assert.equal(marked, 0);
+    assert.equal(plain, 0);
+});

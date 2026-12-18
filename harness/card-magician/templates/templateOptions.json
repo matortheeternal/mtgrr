@@ -1,5 +1,5 @@
 {
-  "cardMagicianCommit": "6b31138d5c251ade05250199ab31b8e22062e17c",
+  "cardMagicianCommit": "b6f8e6dd423b6b8efde4681a4ff9f935392158c2",
   "templates": {
     "magic/Classic/Main": {
       "fieldValues": {},
@@ -253,6 +253,112 @@
             },
             {
               "id": "normal"
+            }
+          ]
+        },
+        {
+          "id": "watermarkStyle",
+          "type": "nested-menu",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "group": "Dark",
+              "items": [
+                {
+                  "id": "dark/auto"
+                },
+                {
+                  "id": "dark/white"
+                },
+                {
+                  "id": "dark/blue"
+                },
+                {
+                  "id": "dark/black"
+                },
+                {
+                  "id": "dark/red"
+                },
+                {
+                  "id": "dark/green"
+                },
+                {
+                  "id": "dark/multicolor"
+                },
+                {
+                  "id": "dark/colorless"
+                },
+                {
+                  "id": "dark/artifact"
+                }
+              ]
+            },
+            {
+              "group": "Normal",
+              "items": [
+                {
+                  "id": "normal/auto"
+                },
+                {
+                  "id": "normal/white"
+                },
+                {
+                  "id": "normal/blue"
+                },
+                {
+                  "id": "normal/black"
+                },
+                {
+                  "id": "normal/red"
+                },
+                {
+                  "id": "normal/green"
+                },
+                {
+                  "id": "normal/multicolor"
+                },
+                {
+                  "id": "normal/colorless"
+                },
+                {
+                  "id": "normal/artifact"
+                }
+              ]
+            },
+            {
+              "group": "Light",
+              "items": [
+                {
+                  "id": "light/auto"
+                },
+                {
+                  "id": "light/white"
+                },
+                {
+                  "id": "light/blue"
+                },
+                {
+                  "id": "light/black"
+                },
+                {
+                  "id": "light/red"
+                },
+                {
+                  "id": "light/green"
+                },
+                {
+                  "id": "light/multicolor"
+                },
+                {
+                  "id": "light/colorless"
+                },
+                {
+                  "id": "light/artifact"
+                }
+              ]
             }
           ]
         },
@@ -1627,6 +1733,112 @@
               "id": "normal"
             }
           ]
+        },
+        {
+          "id": "watermarkStyle",
+          "type": "nested-menu",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "group": "Dark",
+              "items": [
+                {
+                  "id": "dark/auto"
+                },
+                {
+                  "id": "dark/white"
+                },
+                {
+                  "id": "dark/blue"
+                },
+                {
+                  "id": "dark/black"
+                },
+                {
+                  "id": "dark/red"
+                },
+                {
+                  "id": "dark/green"
+                },
+                {
+                  "id": "dark/multicolor"
+                },
+                {
+                  "id": "dark/colorless"
+                },
+                {
+                  "id": "dark/artifact"
+                }
+              ]
+            },
+            {
+              "group": "Normal",
+              "items": [
+                {
+                  "id": "normal/auto"
+                },
+                {
+                  "id": "normal/white"
+                },
+                {
+                  "id": "normal/blue"
+                },
+                {
+                  "id": "normal/black"
+                },
+                {
+                  "id": "normal/red"
+                },
+                {
+                  "id": "normal/green"
+                },
+                {
+                  "id": "normal/multicolor"
+                },
+                {
+                  "id": "normal/colorless"
+                },
+                {
+                  "id": "normal/artifact"
+                }
+              ]
+            },
+            {
+              "group": "Light",
+              "items": [
+                {
+                  "id": "light/auto"
+                },
+                {
+                  "id": "light/white"
+                },
+                {
+                  "id": "light/blue"
+                },
+                {
+                  "id": "light/black"
+                },
+                {
+                  "id": "light/red"
+                },
+                {
+                  "id": "light/green"
+                },
+                {
+                  "id": "light/multicolor"
+                },
+                {
+                  "id": "light/colorless"
+                },
+                {
+                  "id": "light/artifact"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2188,6 +2400,112 @@
               "id": "disabled"
             }
           ]
+        },
+        {
+          "id": "watermarkStyle",
+          "type": "nested-menu",
+          "choices": [
+            {
+              "id": "auto",
+              "computed": true
+            },
+            {
+              "group": "Dark",
+              "items": [
+                {
+                  "id": "dark/auto"
+                },
+                {
+                  "id": "dark/white"
+                },
+                {
+                  "id": "dark/blue"
+                },
+                {
+                  "id": "dark/black"
+                },
+                {
+                  "id": "dark/red"
+                },
+                {
+                  "id": "dark/green"
+                },
+                {
+                  "id": "dark/multicolor"
+                },
+                {
+                  "id": "dark/colorless"
+                },
+                {
+                  "id": "dark/artifact"
+                }
+              ]
+            },
+            {
+              "group": "Normal",
+              "items": [
+                {
+                  "id": "normal/auto"
+                },
+                {
+                  "id": "normal/white"
+                },
+                {
+                  "id": "normal/blue"
+                },
+                {
+                  "id": "normal/black"
+                },
+                {
+                  "id": "normal/red"
+                },
+                {
+                  "id": "normal/green"
+                },
+                {
+                  "id": "normal/multicolor"
+                },
+                {
+                  "id": "normal/colorless"
+                },
+                {
+                  "id": "normal/artifact"
+                }
+              ]
+            },
+            {
+              "group": "Light",
+              "items": [
+                {
+                  "id": "light/auto"
+                },
+                {
+                  "id": "light/white"
+                },
+                {
+                  "id": "light/blue"
+                },
+                {
+                  "id": "light/black"
+                },
+                {
+                  "id": "light/red"
+                },
+                {
+                  "id": "light/green"
+                },
+                {
+                  "id": "light/multicolor"
+                },
+                {
+                  "id": "light/colorless"
+                },
+                {
+                  "id": "light/artifact"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2441,6 +2759,7 @@
         "illustrator",
         "preText",
         "rulesText",
+        "flavorText",
         "postText",
         "power",
         "toughness",

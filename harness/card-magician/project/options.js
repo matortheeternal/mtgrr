@@ -26,8 +26,12 @@ const CARD_STAMP = {
 
 const FIT = new Set(['chopTop', 'chopBottom', 'maxFontSize', 'centerText']);
 // Options not set for now, with why. (meldStyle was skipped until Card
-// Magician's 0 x 0 meld export was fixed, 54b1db71.)
-const SKIPPED = new Set([]);
+// Magician's 0 x 0 meld export was fixed, 54b1db71.) watermarkStyle: a fixed
+// style can hide the watermark (light/blue on a blue box) while the label
+// still has it; Auto keeps it visible.
+const SKIPPED = new Set(['watermarkStyle']);
+// Options that draw nothing unless the face sets this field.
+const NEEDS = { watermarkStyle: 'watermark' };
 // Ranges, in the template's CSS pixels, for the free-text fit options. A text
 // box is about 160 px tall and its text 19 px at most by default.
 const FIT_RANGES = { chopTop: [4, 40], chopBottom: [4, 40], maxFontSize: [12, 26] };
@@ -91,10 +95,12 @@ function defaultValue(option) {
     return auto?.id ?? option.choices?.[0]?.id ?? null;
 }
 
-// Choices other than the one shown by default.
+// Choices other than the one shown by default; a nested menu's groups are
+// flattened.
 function otherChoices(option) {
     const shown = defaultValue(option);
-    return (option.choices ?? []).filter(choice => !choice.computed && choice.id !== shown).map(choice => choice.id);
+    return (option.choices ?? []).flatMap(choice => choice.items ?? [choice])
+        .filter(choice => !choice.computed && choice.id !== shown).map(choice => choice.id);
 }
 
 function hexColor(random) {
@@ -119,7 +125,8 @@ export function optionValue(option, random) {
     if (option.id === 'borderColor' && random() < HEX_BORDER) return hexColor(random);
     if (Object.hasOwn(FIT_RANGES, option.id)) return String(integerIn(FIT_RANGES[option.id], random));
     switch (option.type) {
-    case 'select': {
+    case 'select':
+    case 'nested-menu': {
         const choices = otherChoices(option);
         return choices.length ? pick(choices, random) : null;
     }
@@ -177,7 +184,8 @@ function sampleFrom(pool, count, random) {
 export function faceOptions(face, key, { style = 0, fit = 0 } = {}) {
     const random = stream(`options:${key}`);
     const available = templateOptions(face.template)
-        .filter(option => !SKIPPED.has(option.id) && !Object.hasOwn(face, option.id));
+        .filter(option => !SKIPPED.has(option.id) && !Object.hasOwn(face, option.id))
+        .filter(option => !NEEDS[option.id] || face[NEEDS[option.id]]);
     const values = {};
     if (random() < style) {
         const count = weightedPick(OPTION_COUNTS, random);

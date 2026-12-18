@@ -35,6 +35,9 @@ Object.assign(globalThis, {
     createReporter: () => () => {},
     log: () => ({ warn() {}, error() {}, info() {} })
 });
+// The app's String/Array/Object helpers (toTitleCase, ...), which parts use
+// when they build their options.
+await import(pathToFileURL(path.join(root, 'src/shared/prototypeExtensions.js')));
 
 // Anything the parts read from the game at import time (mana-scribe, text
 // structures) is a stand-in that accepts every use.
