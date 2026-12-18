@@ -62,6 +62,9 @@ const options = {
     // <out>/image-cache). A build with uncommitted changes gets a cache of its
     // own in the run directory. "none" gives each process an empty cache.
     'image-cache': { type: 'string' },
+    // Extra Chromium/Electron switches for every Card Magician process,
+    // separated by spaces (e.g. "--disable-gpu").
+    'electron-flags': { type: 'string', default: '' },
     out: { type: 'string', default: 'data/card-magician' },
     name: { type: 'string' },
     egghub: { type: 'string', default: path.join(home, 'git/aether-index/data/egghub') },
@@ -200,6 +203,7 @@ async function main() {
         cardMagicianRoot,
         extensionsDir,
         imageCacheDir,
+        electronFlags: values['electron-flags'].split(/\s+/).filter(Boolean),
         exportConfig: {
             imageType: values['image-type'], quality: values.quality, scale: values.scale
         },

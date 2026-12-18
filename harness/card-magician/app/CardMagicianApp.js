@@ -17,7 +17,15 @@ const EXPORT_FAILURE = 'Error during export';
 
 // Wraps saveExportInfo, which runExport calls after the last output is written,
 // so the harness knows when the export has finished.
+//
+// The app's own interface is hidden first: nobody sees it, and every frame
+// the export renders would otherwise paint it again (about 6% of export CPU
+// time). Cards are exported from a container of their own, outside <main>.
 const START_EXPORT = `(() => {
+    const hide = document.createElement('style');
+    hide.textContent = 'main, cm-mobile-menu, cm-mobile-actions, cm-floating-status '
+        + '{ visibility: hidden !important; }';
+    document.head.append(hide);
     const project = window.activeProject;
     const saveExportInfo = project.saveExportInfo;
     window.mtgrrExport = { done: false };
@@ -64,11 +72,12 @@ export default class CardMagicianApp {
     output = '';
     errors = [];
 
-    constructor({ root, extensionsDir, projectFile, imageCacheDir }) {
+    constructor({ root, extensionsDir, projectFile, imageCacheDir, electronFlags = [] }) {
         this.root = root;
         this.extensionsDir = extensionsDir;
         this.projectFile = projectFile;
         this.imageCacheDir = imageCacheDir;
+        this.electronFlags = electronFlags;
     }
 
     static async launch(options) {
@@ -94,6 +103,7 @@ export default class CardMagicianApp {
             ...(this.imageCacheDir ? [`--image-cache-dir=${this.imageCacheDir}`] : []),
             '--ozone-platform=headless',
             '--ozone-override-screen-size=1280,720',
+            ...this.electronFlags,
             this.projectFile
         ];
     }

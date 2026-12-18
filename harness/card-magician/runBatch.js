@@ -94,6 +94,7 @@ export async function runBatch({ name, directory, entries, settings, manaScribe,
         root: settings.cardMagicianRoot,
         extensionsDir: settings.extensionsDir,
         imageCacheDir: settings.imageCacheDir,
+        electronFlags: settings.electronFlags,
         projectFile
     });
     try {
