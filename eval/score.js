@@ -121,13 +121,25 @@ function tally(table, key) {
  * @param {object[]} indexRows - The split's index lines ({image, key, ...}).
  * @param {Map<string, object>} predictions - Predictions by index image path.
  */
+// A meld back face's half (meldStyle top or bottom) shows only half of the
+// card it belongs to, so its key's text can't all be read from the image.
+// Such faces are counted but not scored (user, 2026-12-18): reading a meld
+// needs both halves, which a project would have to pair up.
+export function isMeldHalf(key) {
+    return Boolean(key?.options?.meldStyle);
+}
+
 export function score(indexRows, predictions) {
     const report = {
-        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0,
+        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0, meldHalvesSkipped: 0,
         reading: { errors: 0, characters: 0, edits: 0 },
         fields: {}, layouts: {}, failures: []
     };
     for (const row of indexRows) {
+        if (isMeldHalf(row.key)) {
+            report.meldHalvesSkipped++;
+            continue;
+        }
         const prediction = predictions.get(row.image);
         report.images++;
         if (!prediction) report.missing++;

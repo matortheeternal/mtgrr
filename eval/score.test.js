@@ -81,3 +81,14 @@ describe('compareReading', () => {
         assert.equal(compareReading(KEY, predict({ rulesText: 'Trample When this enters, draw a cart.' })).edits, 1);
     });
 });
+
+describe('meld halves', () => {
+    test('are counted but not scored', () => {
+        const meld = { ...KEY, options: { meldStyle: 'top' } };
+        const rows = [{ image: 'a.jpg', key: KEY }, { image: 'b.jpg', key: meld }];
+        const report = score(rows, new Map([['a.jpg', KEY], ['b.jpg', predict({ name: 'Wrong' })]]));
+        assert.equal(report.images, 1);
+        assert.equal(report.imageErrors, 0);
+        assert.equal(report.meldHalvesSkipped, 1);
+    });
+});
