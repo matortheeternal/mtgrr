@@ -123,6 +123,27 @@ class Assemble(unittest.TestCase):
                  line('Draw a card.', 740, left=130, right=400)]
         self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['rulesText'], 'Roll a d20.\n1-9 Draw a card.')
 
+    def test_flavor_read_as_rules_below_the_flavor_is_flavor(self):
+        # Spider Kin: a flavor-only card whose last line was read as rules.
+        lines = [*stack(['“The spider hides all', 'manner of rituals and keeps our lost'], 838, [0.97], 'flavor'),
+                 line('master from us.”', 911, 'rules'), line('1/3', 974, 'pt', 614, 668)]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertIsNone(fields['rulesText'])
+        self.assertEqual(fields['flavorText'], '“The spider hides all manner of rituals and keeps our lost master from us.”')
+
+    def test_one_line_read_as_flavor_in_the_rules_is_rules(self):
+        lines = [*stack(['Flying', 'When this creature enters,', 'draw a card.'], 680, [1.47, 0.97]),
+                 line('“A quote.”', 820, 'flavor')]
+        lines[1]['region'] = 'flavor'
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual((fields['rulesText'], fields['flavorText']),
+                         ('Flying\nWhen this creature enters, draw a card.', '“A quote.”'))
+
+    def test_a_column_left_of_the_flavor_keeps_its_rules(self):
+        lines = [line('Page text', 700, left=66, right=350), line('“Main flavor.”', 690, 'flavor', 385, 690),
+                 line('more page text', 729, left=66, right=350)]
+        self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['rulesText'], 'Page text more page text')
+
     def test_a_cost_read_into_the_name_is_the_mana_cost(self):
         lines = [line('Tracker of the Long Road {2}{G}', 94, 'name', 64, 696), line('Creature — Elf', 629, 'type')]
         fields = assemble(lines, 'cc/m15Regular')['fields']

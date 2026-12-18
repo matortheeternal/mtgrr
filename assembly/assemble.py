@@ -43,6 +43,12 @@ template (from the template classifier, once it exists).
   December 2026, and the reader has only seen curly ones: it reads a straight
   one as ’' or as ’ with a space before it ("can ’t"). Both are mended, as
   neither occurs in val's lines or in any key.
+- Flavor text always follows the rules text in its column: where the
+  detector's regions disagree (a flavor-only card's last line read as rules,
+  a line in the middle of the flavor), the text column is split once, where
+  the fewest lines change region. On mixed-v3 val no labelled card has a rules
+  line below flavor in its column (adventures have two columns), and the
+  split mends 8 cards' found lines and harms none.
 - Rarity (rarity()) is the footer's printed letter where there is one: a
   line of its own, or else a rarity letter at the start or end of the
   collector number, as Card Conjurer and MSE set it ("U 92/190", "028/043R").
@@ -96,6 +102,7 @@ RARITY_LETTERS = {'C': 'common', 'U': 'uncommon', 'R': 'rare', 'M': 'mythic', 'S
 # space. Only the letters printed cards use there: "A" also starts numbers.
 NUMBER_RARITY = re.compile(r'^([CURMSLT])(?=[ \d★])|(?<=[\d★ ])([CURMSLT])$')
 SYMBOL_SURE = 0.9
+FLAVOR_COLUMN_EM = 0.5  # text this far left of the flavor's left edge is in another column
 
 
 def by_position(lines):
@@ -349,7 +356,28 @@ def flavor_of(lines):
     return '\n'.join(result) or None
 
 
+def flavor_split(lines):
+    """The lines with the text column's rules and flavor regions set by one
+    split, above which every line is rules and below it flavor, placed where
+    the fewest lines change region (of equals, the widest gap). The column is the text at or right of
+    the flavor's left edge (an adventure's page is left of it)."""
+    flavor = [line for line in lines if line['region'] == 'flavor']
+    if not flavor:
+        return lines
+    left = min(line['left'] for line in flavor)
+    column = by_position(line for line in lines if line['region'] in ('rules', 'flavor')
+                         and line['left'] >= left - FLAVOR_COLUMN_EM * line['em'])
+    costs = [sum(line['region'] == 'flavor' for line in column[:cut]) + sum(line['region'] == 'rules' for line in column[cut:])
+             for cut in range(len(column) + 1)]
+    def gap(cut):  # ties go to the widest gap, where the flavor bar sits
+        return column[cut]['baseline'] - column[cut - 1]['baseline'] if 0 < cut < len(column) else 0
+    cut = max((cut for cut, cost in enumerate(costs) if cost == min(costs)), key=gap)
+    regions = {id(line): 'rules' if index < cut else 'flavor' for index, line in enumerate(column)}
+    return [{**line, 'region': regions.get(id(line), line['region'])} for line in lines]
+
+
 def fields_of(lines, template, with_stats=True):
+    lines = flavor_split(lines)
     fields = {}
     for region, field in FIELD_REGIONS.items():
         found = [line for line in lines if line['region'] == region]
