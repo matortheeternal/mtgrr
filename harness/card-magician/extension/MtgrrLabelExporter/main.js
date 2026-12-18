@@ -10,9 +10,14 @@ const MIME_TYPES = {
     webp: 'image/webp'
 };
 
-// Same encoding path as the Card Images exporter, so images match user exports.
+// Same encoder as the Card Images exporter (toDataURL), so images match user
+// exports byte for byte. The base64 is decoded directly: fetching the data URL
+// costs about as much as encoding the image.
 async function encodeCanvas(canvas, type, quality) {
-    const response = await fetch(canvas.toDataURL(type, quality));
+    const dataUrl = canvas.toDataURL(type, quality);
+    if (typeof Uint8Array.fromBase64 === 'function')
+        return Uint8Array.fromBase64(dataUrl.slice(dataUrl.indexOf(',') + 1));
+    const response = await fetch(dataUrl);
     return new Uint8Array(await response.arrayBuffer());
 }
 
