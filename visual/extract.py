@@ -74,6 +74,35 @@ WATERMARKS = ['none', *(f'mana/{c}' for c in 'wubrgc'),
                   ('other', ['aetherprint', 'chaos', 'colorpie', 'desparked', 'foretell', 'jace-consortium',
                              'phyrexia', 'planeswalker', 'seekersofcarmot'])) for name in names)]
 
+
+def template_of(row):
+    """The card's template: Card Magician's, or mse/<stylesheet>."""
+    if row.get('key'):
+        return row['key']['template']
+    if row.get('stylesheet'):
+        return f"mse/{row['stylesheet']}"
+    return None
+
+
+# Card Magician's and MSE's classic frames share their artwork: a render
+# doesn't tell them apart.
+def classic(template):
+    return bool(template) and (template.startswith('magic/Classic/') or template in ('mse/old', 'mse/old-token'))
+
+
+def same_renderer(a, b, template):
+    """Whether two renderers count as the same when scoring."""
+    either = {'card-magician', 'mse'}
+    return a == b or (classic(template) and {a, b} <= either)
+
+
+def same_watermark(a, b):
+    """Whether two watermarks count as the same when scoring: the Ravnica
+    guild symbols and their original versions differ only in detail."""
+    def key(name):
+        return 'ravnica/' + name.split('/', 1)[1] if name and name.startswith('og-ravnica/') else name
+    return key(a) == key(b)
+
 THUMB = (96, 134)  # width, height
 # Windows in the 750 px card: (left, right) in x, (top, bottom) in y from the
 # anchor's baseline, margins included. Card Magician draws the rarity symbol
@@ -156,7 +185,7 @@ def labels(row, rarities, image_path):
         if key['template'].endswith('/Battle'):  # a transforming battle's front, too
             layout = 'battle'
         indicator = key['fields'].get('colorIndicator') or []
-        return {'renderer': 'card-magician', 'layout': layout, 'clear': clear_frame(image_path),
+        return {'renderer': 'card-magician', 'template': key['template'], 'layout': layout, 'clear': clear_frame(image_path),
                 # Answer keys @4 and later key the printed rarity apart from the symbol's.
                 'rarity': key['fields'].get('raritySymbol', key['fields'].get('rarity')), 'indicator': [int(color in indicator) for color in COLORS],
                 'face': face_symbol(key), 'watermark': key['fields'].get('watermark') or 'none'}
@@ -164,7 +193,7 @@ def labels(row, rarities, image_path):
     # MSE's split cards and battles export landscape, its aftermath cards
     # portrait with one half sideways; Card Conjurer draws no rotated layout.
     layout = row.get('layout') if row.get('layout') in LAYOUTS else 'normal'
-    return {'renderer': renderer, 'layout': layout, 'clear': 0,
+    return {'renderer': renderer, 'template': template_of(row), 'layout': layout, 'clear': 0,
             'rarity': rarities[renderer].get(base_name(row['image'])) if renderer == 'mse' else None,
             'rarityRendered': rarities[renderer].get(base_name(row['image'])),
             'indicator': [0] * len(COLORS), 'face': 'none', 'watermark': 'none'}

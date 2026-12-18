@@ -26,7 +26,7 @@ from torch.nn import functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS  # noqa: E402
+from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS, same_renderer, same_watermark  # noqa: E402
 from nets import SmallNet, outputs, read_thumb  # noqa: E402
 
 THUMB_SHIFT = 4  # px of random shift for thumbnails in training
@@ -221,7 +221,13 @@ def score(split, predictions):
             if field not in predicted or record.get(field) is None:
                 continue
             counts[source][f'{field}Scored'] += 1
-            if predicted[field] != record[field]:
+            if field == 'watermark':
+                same = same_watermark(predicted[field], record[field])
+            elif field == 'renderer':
+                same = same_renderer(predicted[field], record[field], record.get('template'))
+            else:
+                same = predicted[field] == record[field]
+            if not same:
                 counts[source][f'{field}Errors'] += 1
                 wrong.append(field)
         counts[source]['cards'] += 1
