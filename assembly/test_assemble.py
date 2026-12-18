@@ -144,6 +144,20 @@ class Assemble(unittest.TestCase):
                  line('more page text', 729, left=66, right=350)]
         self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['rulesText'], 'Page text more page text')
 
+    def test_flavor_keeps_a_poems_line_breaks(self):
+        lines = [line('Flying', 680, right=200),
+                 *stack(['Divine blood corrupts.', 'Divine blood consumes.', 'Welcome its unholy nature.'],
+                        740, [0.97, 0.97], 'flavor', right=330),
+                 line('a full line of rules text to set the column edge', 700, right=690)]
+        lines[1]['right'], lines[2]['right'] = 300, 310
+        self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['flavorText'],
+                         'Divine blood corrupts.\nDivine blood consumes.\nWelcome its unholy nature.')
+
+    def test_flavor_wraps_glue_as_rules_text_does(self):
+        lines = [*stack(['“My sneezes are flame-', 'nados.”', '—Smolder'], 740, [0.97, 0.97], 'flavor')]
+        lines[1]['right'] = 150
+        self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['flavorText'], '“My sneezes are flame-nados.”\n—Smolder')
+
     def test_a_cost_read_into_the_name_is_the_mana_cost(self):
         lines = [line('Tracker of the Long Road {2}{G}', 94, 'name', 64, 696), line('Creature — Elf', 629, 'type')]
         fields = assemble(lines, 'cc/m15Regular')['fields']

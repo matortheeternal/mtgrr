@@ -44,6 +44,11 @@ template (from the template classifier, once it exists).
   December 2026, and the reader has only seen curly ones: it reads a straight
   one as ’' or as ’ with a space before it ("can ’t"). Both are mended, as
   neither occurs in val's lines or in any key.
+- Flavor text keeps the line breaks of a poem or dialogue: a line that
+  ends with room for the next one's first word was broken by hand. With
+  wraps glued as in rules text ("flame-" | "nados"), that mends 26 of the 47
+  Card Magician flavor texts in mixed-v3 val that assembled wrong from their
+  labelled lines, and changes none that were right.
 - Flavor text always follows the rules text in its column: where the
   detector's regions disagree (a flavor-only card's last line read as rules,
   a line in the middle of the flavor), the text column is split once, where
@@ -103,6 +108,7 @@ RARITY_LETTERS = {'C': 'common', 'U': 'uncommon', 'R': 'rare', 'M': 'mythic', 'S
 # space. Only the letters printed cards use there: "A" also starts numbers.
 NUMBER_RARITY = re.compile(r'^([CURMSLT])(?=[ \d★])|(?<=[\d★ ])([CURMSLT])$')
 SYMBOL_SURE = 0.9
+FLAVOR_ROOM = 1.5  # mixed-v3 val, labelled lines: 1.0 breaks 25 right lines, 1.5 to 2 none
 FLAVOR_COLUMN_EM = 0.5  # text this far left of the flavor's left edge is in another column
 
 
@@ -346,15 +352,28 @@ def text_of(lines, template):
 
 
 def flavor_of(lines):
+    """Flavor text has no extra space between paragraphs. A new one starts
+    with an attribution, or after a line that ends short of the text column's
+    right edge by more than FLAVOR_ROOM times the next line's first word (a
+    poem, a line of dialogue); a wrap is glued as in rules text."""
     flavor = [line for line in lines if line['region'] == 'flavor']
-    # Flavor text has no extra space between paragraphs; an attribution starts one.
-    result = []
+    right = max((line['right'] for line in lines if line['region'] in ('rules', 'flavor')), default=0)
+    result, last = [], None
     for row in rows(flavor):
-        if result and not row['text'].startswith(('—', '-')):
-            result[-1] += ' ' + row['text']
+        if result and not row['text'].startswith(('—', '-')) and not ended_short(last, row, right):
+            result[-1] += glue(result[-1], row['text']) + row['text']
         else:
             result.append(row['text'])
+        last = row
     return '\n'.join(result) or None
+
+
+def ended_short(row, after, right):
+    """Whether a row ends with room in the column for the next row's first
+    word, by its own width per character."""
+    width = (row['right'] - row['left']) / max(len(row['text']), 1)
+    word = len(after['text'].split(' ')[0]) + 1
+    return right - row['right'] > FLAVOR_ROOM * word * width
 
 
 def flavor_split(lines):
