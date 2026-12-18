@@ -115,6 +115,7 @@ NUMBER_RARITY = re.compile(r'^([CURMSLT])(?=[ \d★])|(?<=[\d★ ])([CURMSLT])$'
 SYMBOL_SURE = 0.9
 BASIC = re.compile(r'\bbasic\b', re.I)
 FLAVOR_ROOM = 1.5  # mixed-v3 val, labelled lines: 1.0 breaks 25 right lines, 1.5 to 2 none
+TYPE_DASH_EM = 3  # type pieces this far apart on one row are supertypes and subtypes
 FLAVOR_COLUMN_EM = 0.5  # text this far left of the flavor's left edge is in another column
 
 
@@ -422,13 +423,34 @@ def flavor_split(lines):
     return [{**line, 'region': regions.get(id(line), line['region'])} for line in lines]
 
 
+def type_line(found):
+    """Type pieces joined with spaces, or with a dash across a wide gap on one
+    row: MSE's textless lands print the supertypes and subtypes apart, at
+    either end of the type bar, with no dash between them."""
+    text, last = '', None
+    for line in found:
+        if not line['text']:
+            continue
+        if last is not None:
+            apart = (abs(line['baseline'] - last['baseline']) < SAME_ROW_EM * min(line['em'], last['em'])
+                     and line['left'] - last['right'] > TYPE_DASH_EM * min(line['em'], last['em']))
+            dashed = re.search(r'[—-]\s*$', text) or re.match(r'\s*[—-]', line['text'])
+            text += ' — ' if apart and not dashed else ' '
+        text += line['text']
+        last = line
+    return text
+
+
 def fields_of(lines, template, with_stats=True):
     lines = flavor_split(lines)
     fields = {}
     for region, field in FIELD_REGIONS.items():
-        found = [line for line in lines if line['region'] == region]
+        found = by_position([line for line in lines if line['region'] == region])
+        if region == 'type':
+            fields[field] = type_line(found) or None
+            continue
         joiner = '' if region == 'cost' else ' '
-        fields[field] = joiner.join(line['text'] for line in sorted(found, key=lambda line: (line['baseline'], line['left']))) or None
+        fields[field] = joiner.join(line['text'] for line in found) or None
     split_name_cost(fields)
     levels = level_bands(lines)
     if levels:

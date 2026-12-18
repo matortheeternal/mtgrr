@@ -69,6 +69,15 @@ class Assemble(unittest.TestCase):
                          ('Genegrafted Charger', '{2}{G}', 'Creature — Beast Mutant'))
         self.assertEqual((fields['power'], fields['toughness'], fields['flavorText']), ('2', '2', '"A quote."'))
 
+    def test_type_pieces_far_apart_are_joined_with_a_dash(self):
+        # MSE's m15-textless-land: "Basic Land" at the left of the type bar, "Forest" at the right.
+        def typed(*pieces):
+            return assemble([line(text, 880, 'type', left, right) for text, left, right in pieces],
+                            'mse/m15-textless-land')['fields']['typeLine']
+        self.assertEqual(typed(('Basic Land', 62, 260), ('Forest', 440, 560)), 'Basic Land — Forest')
+        self.assertEqual(typed(('Creature', 64, 200), ('— Bear', 210, 300)), 'Creature — Bear')
+        self.assertEqual(typed(('Creature —', 64, 220), ('Bear', 400, 470)), 'Creature — Bear')
+
     def test_leveler_bands(self):
         # Card Magician's geometry (Ghost Sigil Champion, cards 750 wide).
         def at(text, baseline, left, right, em=22, region='rules'):
