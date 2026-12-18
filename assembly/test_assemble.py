@@ -98,6 +98,31 @@ class Assemble(unittest.TestCase):
                          'Flying\nLEVEL 1-3\n3/4\nWhenever Ivy attacks, put a +1/+1 counter on another target '
                          'attacking creature.\nLEVEL 4+\n4/5')
 
+    def test_leveler_bands_from_their_ranges_when_no_label_is_read(self):
+        # The Doorman (Classic frame): the reader misses every small LEVEL
+        # label, reading pieces of it, and one band's P/T also as a stray 4.
+        def at(text, baseline, left, right, em, region='rules'):
+            return line(text, baseline, region, left, right, em)
+        lines = [at('Level up {1} ({1}: Put a level counter', 687, 96, 550, 32), at('2/2', 706, 594, 654, 47, 'pt'),
+                 at('on this. Level up only as a sorcery.)', 717, 96, 540, 31),
+                 at('When The Doorman', 759, 210, 486, 30), at('Vv', 768, 126, 158, 18), at('L', 769, 104, 116, 18),
+                 at('deals damage to a player,', 788, 210, 536, 30), at('3/3', 791, 592, 654, 43),
+                 at('2-5', 803, 100, 160, 35), at('draw a card.', 818, 210, 370, 31),
+                 at('Menace', 844, 210, 292, 25), at('E', 853, 136, 150, 18, 'pre'), at('L', 854, 104, 126, 19),
+                 at('When The Doorman deals', 876, 210, 482, 24), at('4', 875, 598, 612, 46),
+                 at('4/4', 877, 602, 656, 46), at('6+', 890, 110, 148, 37),
+                 at('damage to a player, draw a card.', 899, 210, 538, 24)]
+        fields = assemble(lines, 'magic/M15/Main')['fields']
+        self.assertEqual(fields['rulesText'], 'Level up {1} ({1}: Put a level counter on this. Level up only as a '
+                         'sorcery.)\nLEVEL 2-5\n3/3\nWhen The Doorman deals damage to a player, draw a card.\n'
+                         'LEVEL 6+\n4/4\nMenace\nWhen The Doorman deals damage to a player, draw a card.')
+        self.assertEqual((fields['power'], fields['toughness']), ('2', '2'))
+
+    def test_a_range_at_the_left_is_no_band_without_level_up(self):
+        lines = [line('Roll a d20.', 700, left=66, right=300), line('1-9', 740, left=66, right=110),
+                 line('Draw a card.', 740, left=130, right=400)]
+        self.assertEqual(assemble(lines, 'magic/M15/Main')['fields']['rulesText'], 'Roll a d20.\n1-9 Draw a card.')
+
     def test_a_cost_read_into_the_name_is_the_mana_cost(self):
         lines = [line('Tracker of the Long Road {2}{G}', 94, 'name', 64, 696), line('Creature — Elf', 629, 'type')]
         fields = assemble(lines, 'cc/m15Regular')['fields']

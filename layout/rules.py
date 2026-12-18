@@ -37,6 +37,8 @@ TEMPLATES = {
 TEXTLESS_LAND_TEMPLATE = 'magic/M15/Land'
 LAND_TYPE = re.compile(r'\bland\b', re.I)
 TOKEN_TYPE = re.compile(r'\btoken\b', re.I)
+LEVEL_UP = re.compile(r'\blevel up\b', re.I)
+LEVEL_RANGE = re.compile(r'^\d+\s*(?:-\s*\d+|\+)$')
 
 FACE_SYMBOL_NAME_LEFT = (100, 140)  # names start at 64, or 120 after a face symbol;
                                    # MSE centers planeswalker names that have no cost
@@ -72,6 +74,10 @@ def family(regions, name, kind):
     if any(line['right'] < LEVEL_LABEL_RIGHT and line.get('text', '').strip().upper() == 'LEVEL'
            for line in regions.get('rules', [])):
         return 'leveler'
+    if any(LEVEL_UP.search(line.get('text', '')) for line in regions.get('rules', [])) and any(
+            line['right'] < LEVEL_LABEL_RIGHT and LEVEL_RANGE.match(line.get('text', '').strip())
+            for line in regions.get('rules', [])):
+        return 'leveler'  # the small LEVEL labels misread, but their ranges ("2-5", "6+") read
     return 'main'
 
 

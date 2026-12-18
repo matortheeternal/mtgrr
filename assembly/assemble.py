@@ -13,7 +13,12 @@ template (from the template classifier, once it exists).
 - A leveler's bands each have a LEVEL label with its range ("1-3") in an
   arrow at the left, their text in the middle and a P/T box at the right.
   Each band is read as "LEVEL 1-3", its P/T and its text, as answer keys write
-  it; the lines above the first band are the card's own text.
+  it; the lines above the first band are the card's own text. The LEVEL
+  label is set small, and the reader often misreads it ("LVEL", "veLl", or
+  pieces of it in other regions); on a card with "Level up" whose labels are
+  not read, the ranges at the left ("2-5", "6+") anchor the bands, and what
+  sits just above a range left of the band text is its label. A band's P/T
+  is the one read as a P/T where the detector also found a stray piece of it.
 - A wrap is a space, except at hyphens, opening parentheses and some dashes.
 - A second name starts a part where the template has one (an adventure's
   page), and that part takes the lines below its name and left of the main
@@ -70,6 +75,10 @@ LEVEL_LABEL_RIGHT = 225
 LEVEL_PT_LEFT = 560
 LEVEL_RANGE_EM = 3  # a range sits within this many label heights below its LEVEL
 LEVEL_BAND_EM = 7   # a band is about this many label heights tall
+LEVEL_RANGE = re.compile(r'^\d+\s*(?:-\s*\d+|\+)$')
+LEVEL_UP = re.compile(r'\blevel up\b', re.I)
+LABEL_ABOVE_EM = 1.5  # a label sits within this many range heights above its range
+STATS = re.compile(r'^[\d*X+-]+/[\d*X+-]+$')
 
 # The part a template's second name starts.
 SUBPARTS = {'magic/M15/Adventure': 'adventure'}
@@ -255,25 +264,46 @@ def saga_text(rules, badges, template=None):
     return '\n'.join(lines + rest)
 
 
-def level_bands(lines):
-    """A leveler's bands as (label lines, band lines), and the lines above
-    them, or None when the card has no LEVEL labels."""
+def level_labels(lines):
+    """A leveler's labels as (marker, range lines) pairs, top to bottom, where
+    the marker is the LEVEL line or, where the reader missed every LEVEL, a
+    stand-in at the top of what sits above the range; [] for other cards."""
     markers = by_position(line for line in lines if line['region'] == 'rules'
                           and line['right'] < LEVEL_LABEL_RIGHT and line['text'].strip().upper() == 'LEVEL')
-    if not markers:
-        return None
+    if markers:
+        labels = []
+        for index, marker in enumerate(markers):
+            end = markers[index + 1]['baseline'] if index + 1 < len(markers) else float('inf')
+            ranges = [line for line in lines if line['region'] == 'rules' and line is not marker
+                      and line['right'] <= marker['right'] + marker['em'] and marker['baseline'] < line['baseline'] < end
+                      and line['baseline'] - marker['baseline'] < LEVEL_RANGE_EM * marker['em']]
+            labels.append((marker, by_position(ranges)))
+        return labels
+    if not any(line['region'] == 'rules' and LEVEL_UP.search(line['text']) for line in lines):
+        return []
     labels = []
-    for index, marker in enumerate(markers):
-        end = markers[index + 1]['baseline'] if index + 1 < len(markers) else float('inf')
-        ranges = [line for line in lines if line['region'] == 'rules' and line is not marker
-                  and line['right'] <= marker['right'] + marker['em'] and marker['baseline'] < line['baseline'] < end
-                  and line['baseline'] - marker['baseline'] < LEVEL_RANGE_EM * marker['em']]
-        labels.append((marker, by_position(ranges)))
+    for found in by_position(line for line in lines if line['right'] < LEVEL_LABEL_RIGHT
+                             and line['region'] not in FIELD_REGIONS and LEVEL_RANGE.match(line['text'].strip())):
+        above = [line for line in lines if line is not found and line['right'] < LEVEL_LABEL_RIGHT
+                 and line['region'] not in FIELD_REGIONS
+                 and 0 < found['baseline'] - line['baseline'] < LABEL_ABOVE_EM * found['em']]
+        top = min([line['baseline'] for line in above], default=found['baseline'] - found['em'])
+        labels.append(({'baseline': top, 'em': found['em'] / 2, 'pieces': above}, [found]))
+    return labels
+
+
+def level_bands(lines):
+    """A leveler's bands as (label lines, band lines), and the lines above
+    them, or None when the card has no level labels."""
+    labels = level_labels(lines)
+    if not labels:
+        return None
     centers = [(marker['baseline'] + (ranges[-1]['baseline'] if ranges else marker['baseline'])) / 2
                for marker, ranges in labels]
     gaps = sorted(b - a for a, b in zip(centers, centers[1:]))
-    half = gaps[len(gaps) // 2] / 2 if gaps else LEVEL_BAND_EM * markers[0]['em'] / 2
-    taken = {id(marker) for marker, _ in labels} | {id(line) for _, ranges in labels for line in ranges}
+    half = gaps[len(gaps) // 2] / 2 if gaps else LEVEL_BAND_EM * labels[0][0]['em'] / 2
+    taken = {id(marker) for marker, _ in labels} | {id(line) for _, ranges in labels for line in ranges} \
+        | {id(piece) for marker, _ in labels for piece in marker.get('pieces', [])}
     above, bands = [], [[] for _ in labels]
     for line in lines:
         if id(line) in taken or line['region'] not in ('rules', 'pt'):
@@ -290,7 +320,8 @@ def leveler_text(bands, above):
     for (marker, ranges), band in bands:
         texts.append('LEVEL ' + ''.join(line['text'].strip() for line in ranges))
         pt = [line for line in band if line['left'] > LEVEL_PT_LEFT]
-        texts.append(''.join(line['text'].strip() for line in by_position(pt)))
+        stats = [line for line in pt if STATS.match(line['text'].strip())]
+        texts.append(''.join(line['text'].strip() for line in by_position(stats if len(stats) == 1 else pt)))
         texts.extend(join(group) for group in paragraphs([line for line in band if line['left'] <= LEVEL_PT_LEFT]))
     return '\n'.join(text for text in texts if text)
 

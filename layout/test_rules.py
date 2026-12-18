@@ -41,6 +41,16 @@ class Facts(unittest.TestCase):
         self.assertEqual(facts(lines)['family'], 'leveler')
         self.assertEqual(facts(lines[:3])['family'], 'main')
 
+    def test_level_ranges_make_a_leveler_when_the_labels_are_misread(self):
+        lines = [{'region': 'name', 'text': 'Doorman', 'baseline': 94, 'left': 64, 'right': 300, 'em': 30},
+                 {'region': 'type', 'text': 'Creature', 'baseline': 628, 'left': 64, 'right': 300, 'em': 30},
+                 {'region': 'rules', 'text': 'Level up {1}', 'baseline': 699, 'left': 66, 'right': 528, 'em': 32},
+                 {'region': 'rules', 'text': 'evel', 'baseline': 790, 'left': 70, 'right': 112, 'em': 23},
+                 {'region': 'rules', 'text': '2-5', 'baseline': 819, 'left': 66, 'right': 116, 'em': 31}]
+        self.assertEqual(facts(lines)['family'], 'leveler')
+        lines[2]['text'] = 'Roll a d20.'
+        self.assertEqual(facts(lines)['family'], 'main')
+
     def test_classic_names_sit_lower_than_planeswalkers(self):
         def card(name_baseline, type_text='Creature', rules=True):
             lines = [{'region': 'name', 'text': 'A', 'baseline': name_baseline, 'left': 84, 'right': 300, 'em': 41},
