@@ -1,7 +1,7 @@
 // Splits the glyphs and symbols an MSE render recorded (MSE_RENDER_LABELS;
 // src/render/labels.cpp in the mtgrr-labels branch) into text lines, grouped
 // as Card Magician's are, with the same region names.
-import { linesFromItems } from '../../card-magician/labels/lines.js';
+import { LINE_BOTTOM, LINE_TOP, linesFromItems } from '../../card-magician/labels/lines.js';
 import { hybrid } from '../../card-magician/labels/symbols.js';
 
 // MSE font sizes are in points, and its internal units are pixels at 96 dpi.
@@ -111,30 +111,72 @@ function rarityGlyph(glyphs) {
     return code[first];
 }
 
+// Symbol fonts that draw plain text letters as images (magic-new-token's
+// embossed gold uppercase name banner) rather than Magic symbols.
+const TEXT_SYMBOL_FONTS = new Set(['magic-embossedletters']);
+
+function isTextSymbol(symbol) {
+    if (symbol.font) return TEXT_SYMBOL_FONTS.has(symbol.font);
+    // Older label files did not record symbol.font; only new-token draws symbols in name.
+    return symbol.field === 'name';
+}
+
 function faceItems(face) {
     const spans = Object.fromEntries(Object.entries(face.fields ?? {}).map(([field, tagged]) => [field, flavorSpans(tagged)]));
     const rarity = rarityGlyph(face.glyphs);
-    const glyphs = onCostBaselines(face.glyphs.flatMap(glyph => {
-        const region = glyph === rarity ? RARITY_REGION : regionOf(glyph.field, glyph.index, spans[glyph.field] ?? []);
-        if (!region) return [];
-        const text = glyph.text.replace(INVISIBLE, '');
-        if (!text) return [];
-        return [toFace({
-            field: glyph.field, region, part: partOf(glyph.field), text, space: !text.trim(),
-            x: glyph.x, right: glyph.x + glyph.advance, baseline: glyph.y,
-            size: glyph.size * EM_PER_POINT, font: glyph.font, matrix: glyph.matrix
-        })];
-    }));
-    const symbols = face.symbols.flatMap(symbol => {
+    const textSymbolBaselines = {};
+    const textSymbolGlyphs = [];
+    const symbols = [];
+    for (const symbol of face.symbols) {
         const region = regionOf(symbol.field, -1, []);
-        if (!region || !symbol.code.trim()) return [];
+        if (!region) continue;
         const [x, y, width, height] = symbol.box;
-        return [toFace({
+        if (isTextSymbol(symbol)) {
+            const size = height / (LINE_TOP + LINE_BOTTOM);
+            const baseline = y + LINE_TOP * size;
+            const item = toFace({
+                field: symbol.field, region, part: partOf(symbol.field),
+                text: symbol.code.toUpperCase(), space: !symbol.code.trim(),
+                x, right: x + width, baseline, size,
+                font: symbol.font ?? 'magic-embossedletters', matrix: symbol.matrix
+            });
+            textSymbolBaselines[symbol.field] ??= item.baseline;
+            textSymbolGlyphs.push(item);
+            continue;
+        }
+        if (!symbol.code.trim()) continue;
+        symbols.push(toFace({
             region: region === 'Text' || region === 'part2.Text' ? `${region}/rules` : region, part: partOf(symbol.field),
             text: symbolToken(symbol.code), symbol: true,
             x, right: x + width, top: y, bottom: y + height, matrix: symbol.matrix
-        })];
-    });
+        }));
+    }
+    const glyphs = onCostBaselines([
+        ...face.glyphs.flatMap(glyph => {
+            const region = glyph === rarity ? RARITY_REGION : regionOf(glyph.field, glyph.index, spans[glyph.field] ?? []);
+            if (!region) return [];
+            // Characters an always-symbol field (magic-new-token's name) cannot draw
+            // fall back to MSE's unconfigured 1pt black default font on a black box
+            // and are invisible. Keep only a space marker when the field also has
+            // visible text symbols so gaps between letters remain separated.
+            if (glyph.field in textSymbolBaselines) {
+                return [toFace({
+                    field: glyph.field, region, part: partOf(glyph.field), text: ' ', space: true,
+                    x: glyph.x, right: glyph.x + glyph.advance, baseline: glyph.y,
+                    size: glyph.size * EM_PER_POINT, font: glyph.font, matrix: glyph.matrix
+                })].map(item => ({ ...item, baseline: textSymbolBaselines[glyph.field] }));
+            }
+            if (glyph.field === 'name' && glyph.size <= 1) return [];
+            const text = glyph.text.replace(INVISIBLE, '');
+            if (!text) return [];
+            return [toFace({
+                field: glyph.field, region, part: partOf(glyph.field), text, space: !text.trim(),
+                x: glyph.x, right: glyph.x + glyph.advance, baseline: glyph.y,
+                size: glyph.size * EM_PER_POINT, font: glyph.font, matrix: glyph.matrix
+            })];
+        }),
+        ...textSymbolGlyphs
+    ]);
     return { glyphs, symbols };
 }
 

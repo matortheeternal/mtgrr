@@ -80,6 +80,40 @@ describe('faceLines', () => {
         const numberOnly = faceLines({ fields: {}, symbols: [], glyphs: glyphs('card_code', '0116/250') });
         assert.deepEqual(numberOnly.map(line => [line.region, line.text]), [['Footer:renderInfo/number', '0116/250']]);
     });
+
+    test('reads magic-embossedletters token names as uppercase plain text and omits undrawable fallback glyphs', () => {
+        const embossed = (text, { startX = 10, font = 'magic-embossedletters' } = {}) => [...text].map((code, index) => ({
+            field: 'name', code, ...(font ? { font } : {}),
+            box: [startX + index * 12, 6, code === ' ' ? 4 : 10, 21],
+            matrix: [2, 0, 0, 2, 100, 50]
+        }));
+        const fallback = (text, x) => ({
+            field: 'name', text, index: 0, x, y: 19, advance: 4, top: 5,
+            size: 1, font: 'Noto Sans', bold: false, italic: false, matrix: [2, 0, 0, 2, 100, 50]
+        });
+
+        const simple = faceLines({ fields: {}, glyphs: [], symbols: embossed('Equipment') });
+        assert.equal(simple.length, 1);
+        assert.equal(simple[0].text, 'EQUIPMENT');
+        assert.equal(simple[0].symbols, 0);
+        assert.deepEqual(simple[0].fonts, ['magic-embossedletters']);
+
+        // "Spirit (SMB)" has invisible fallback "(" and ")" glyphs.
+        const withParens = faceLines({
+            fields: {},
+            glyphs: [fallback('(', 94), fallback(')', 134)],
+            symbols: [...embossed('Spirit ', { startX: 10 }), ...embossed('SMB', { startX: 98 })]
+        });
+        assert.deepEqual(withParens.map(line => line.text), ['SPIRIT SMB']);
+
+        // Older labels without symbol.font still read name symbols as plain text.
+        const legacy = faceLines({ fields: {}, glyphs: [], symbols: embossed('Elf', { font: null }) });
+        assert.deepEqual(legacy.map(line => line.text), ['ELF']);
+
+        // A name consisting only of undrawable fallback glyphs produces no line.
+        const digitsOnly = faceLines({ fields: {}, glyphs: [fallback('1', 10), fallback('2', 14)], symbols: [] });
+        assert.deepEqual(digitsOnly, []);
+    });
 });
 
 describe('symbolToken', () => {
