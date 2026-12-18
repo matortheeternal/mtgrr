@@ -76,3 +76,19 @@ describe('script scope', () => {
         assert.equal(anyNonLatin({ name: 'Savathûn, Æther µ Ω 👁 {G/W}' }), false);
     });
 });
+
+describe('labelLines in the image', () => {
+    test('drops lines outside the exported image, such as the hidden half of a meld back face', () => {
+        const result = label(['Inside']);
+        result.image = { width: 750, height: 1046 };
+        assert.deepEqual(labelLines(result).map(line => line.text), ['Inside']);
+        const shifted = { ...result, glyphs: result.glyphs.map(glyph => ({ ...glyph, matrix: [2, 0, 0, 2, -400, 0] })) };
+        assert.deepEqual(labelLines(shifted), []);
+    });
+
+    test('drops a line running past the edge', () => {
+        const result = label(['A long credit running off the edge']);
+        result.image = { width: 200, height: 1046 };
+        assert.deepEqual(labelLines(result), []);
+    });
+});

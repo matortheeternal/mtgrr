@@ -226,7 +226,27 @@ export function linesFromItems(glyphs, symbols, { paintedSpaces = false } = {}) 
     return all;
 }
 
-/** @returns {object[]} the label's text lines, in reading order. */
+// How far, in image pixels, a line may reach past the image's edge.
+const EDGE_TOLERANCE = 2;
+
+// Whether a line lies within the exported image. A meld back face's half
+// (meldStyle) draws the whole sideways card and shows only one half; text
+// running past the edge (a long credit) is cut. Neither shows its labelled text.
+function inImage(line, width, height) {
+    const [a, b, c, d, e, f] = line.matrix;
+    const [left, top, right, bottom] = line.box;
+    const corners = [[left, top], [right, top], [left, bottom], [right, bottom]]
+        .map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]);
+    const xs = corners.map(([x]) => x);
+    const ys = corners.map(([, y]) => y);
+    return Math.min(...xs) >= -EDGE_TOLERANCE && Math.min(...ys) >= -EDGE_TOLERANCE
+        && Math.max(...xs) <= width + EDGE_TOLERANCE && Math.max(...ys) <= height + EDGE_TOLERANCE;
+}
+
+/** @returns {object[]} the label's text lines within its image, in reading order. */
 export function labelLines(label) {
-    return linesFromItems(glyphItems(label), [...symbolItems(label), ...chapterItems(label)]);
+    const lines = linesFromItems(glyphItems(label), [...symbolItems(label), ...chapterItems(label)]);
+    const { width, height } = label.image ?? {};
+    if (!width || !height) return lines;
+    return lines.filter(line => inImage(line, width, height));
 }
