@@ -48,13 +48,21 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, '../detector'))  # after visual/: both have a train.py
-from data import REGIONS, read_split, scaled_card  # noqa: E402
+from data import REGIONS, TRANSPOSE, WIDTH, read_split, read_views, scaled_card  # noqa: E402
 
 RENDERERS = ['card-magician', 'mse', 'card-conjurer']
 # Appended in order, so earlier models' outputs keep their meaning.
 LAYOUTS = ['normal', 'split', 'aftermath', 'room', 'battle']
 RARITIES = ['common', 'uncommon', 'rare', 'mythic', 'special']
 COLORS = 'WUBRG'
+# A Card Magician frame's colors (frame_colors()): the colors it shows, and
+# whether it is gold, hybrid, a land's or an artifact's. Training ignores
+# an UNKNOWN target.
+FRAME_COLORS = [*COLORS, 'gold', 'hybrid', 'land', 'artifact']
+UNKNOWN = -1
+# Card Magician frame options that hide or change a frame's colors, and its
+# Spotlight frames, which draw none.
+HIDDEN_FRAMES = {'clear', 'devoid', 'shifted', 'fnm'}
 FACES = ['none', 'day', 'night', 'modal_front', 'modal_back', 'battle', 'back_triangle']
 # Card Magician's frame styles: the era its template names carry.
 FRAMES = ['M15', 'Classic', 'M20']
@@ -195,7 +203,21 @@ def clear_frame(image_path):
     return int(label['card']['template'] == 'magic/M15/Main' and bool(lefts) and min(lefts) < CLEAR_ART_LEFT)
 
 
-def labels(row, rarities, image_path):
+def frame_colors(appearance):
+    """FRAME_COLORS targets from Card Magician's appearance of a face
+    (.ai/visual/frame_colors.mjs: colors, gold, hybrid, land, artifact). A
+    frame of three or more colors is plain gold: it shows no colors. A
+    frame that hides its colors is unknown."""
+    if not appearance:
+        return None
+    if appearance['styles'].get('frame') in HIDDEN_FRAMES or appearance['template'].startswith('magic/Spotlight/'):
+        return [UNKNOWN] * len(FRAME_COLORS)
+    colors = appearance['colors'].upper() if len(appearance['colors']) <= 2 else ''
+    return [int(color in colors) for color in COLORS] + [int(appearance[flag]) for flag in
+                                                         ('gold', 'hybrid', 'land', 'artifact')]
+
+
+def labels(row, rarities, image_path, appearance=None):
     """The labels of one index row; None where the renderer doesn't draw it."""
     key = row.get('key')
     if key:
@@ -206,7 +228,8 @@ def labels(row, rarities, image_path):
         return {'renderer': 'card-magician', 'template': key['template'], 'layout': layout, 'clear': clear_frame(image_path),
                 # Answer keys @4 and later key the printed rarity apart from the symbol's.
                 'rarity': key['fields'].get('raritySymbol', key['fields'].get('rarity')), 'indicator': [int(color in indicator) for color in COLORS],
-                'face': face_symbol(key), 'watermark': key['fields'].get('watermark') or 'none'}
+                'face': face_symbol(key), 'watermark': key['fields'].get('watermark') or 'none',
+                'frameColor': frame_colors(appearance)}
     renderer = row['renderer']
     # MSE's split cards and battles export landscape, its aftermath cards
     # portrait with one half sideways; Card Conjurer draws no rotated layout.
@@ -214,7 +237,7 @@ def labels(row, rarities, image_path):
     return {'renderer': renderer, 'template': template_of(row), 'layout': layout, 'clear': 0,
             'rarity': rarities[renderer].get(base_name(row['image'])) if renderer == 'mse' else None,
             'rarityRendered': rarities[renderer].get(base_name(row['image'])),
-            'indicator': [0] * len(COLORS), 'face': 'none', 'watermark': 'none'}
+            'indicator': [0] * len(COLORS), 'face': 'none', 'watermark': 'none', 'frameColor': None}
 
 
 def anchors(lines, scale):
@@ -242,11 +265,33 @@ def cut(image, kind, anchor):
 
 
 def extract(task):
-    """(image path, its lines in the file's pixels or None) -> card_inputs()."""
-    path, lines = task
+    """(image path, its upright lines in the file's pixels or None, the
+    lines the detector finds on it for a card with rotated text, and the
+    turns of a sideways card's view) -> card_inputs(). A card with rotated
+    text has its thumb cut with the lines the detector finds, as at
+    inference; a sideways card (a meld half) has its windows cut from its
+    view turned upright (sideways_view()), from the lines found there."""
+    path, lines, found, turn = task
     with Image.open(path) as image:
-        image, scale = scaled_card(image.convert('RGB'))
-    return card_inputs(image, lines, scale)
+        image = image.convert('RGB')
+    card, scale = scaled_card(image)
+    if found is None:
+        return card_inputs(card, lines, scale)
+    thumb = card_inputs(card, found, scale)[0]
+    if not turn:
+        return thumb, {}, {}
+    view, scale = sideways_view(image, turn)
+    _, windows, anchors = card_inputs(view, lines, scale)
+    regions = {line['region'] for line in lines}
+    return thumb, {kind: pixels for kind, pixels in windows.items() if WINDOWS[kind]['anchor'] in regions}, anchors
+
+
+def sideways_view(image, turn):
+    """A sideways card turned upright, scaled to the detector's width (a meld
+    half is half a card drawn larger), and the scale from the turned file."""
+    view = image.transpose(TRANSPOSE[turn])
+    scale = WIDTH / view.width
+    return view.resize((WIDTH, round(view.height * scale)), Image.Resampling.BICUBIC), scale
 
 
 def card_inputs(image, lines, scale=1.0):
@@ -273,6 +318,15 @@ def found_lines(path):
         return {row['image']: row['lines'] for row in map(json.loads, file)}
 
 
+def task_of(dataset, image, lines, found_rotated, views):
+    """extract()'s task for an image."""
+    path = os.path.join(dataset, image)
+    if image not in found_rotated:
+        return path, lines.get(image), None, None
+    turn, view = views.get(image, (None, None))
+    return path, view, found_rotated[image], turn
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--dataset', required=True)
@@ -281,6 +335,8 @@ def main():
     parser.add_argument('--lines', help='found lines to anchor windows on; default: the labelled lines')
     parser.add_argument('--name', help='output name; default: the split')
     parser.add_argument('--workers', type=int, default=6)
+    parser.add_argument('--frame-colors', help="Card Magician frames' appearances (.ai/visual/frame_colors.mjs)")
+    parser.add_argument('--found-rotated', help='lines the detector finds on the cards with rotated text')
     args = parser.parse_args()
     name = args.name or args.split
 
@@ -292,6 +348,16 @@ def main():
         lines = {image: [{**line, 'region': REGIONS[line['region']]} for line in image_lines]
                  for image, image_lines in read_split(args.dataset, args.split).items()}
     rarities = {'mse': mse_rarities(), 'card-conjurer': cc_rarities()}
+    appearances = {}
+    if args.frame_colors:
+        with open(args.frame_colors) as file:
+            appearances = {record['image']: record for record in map(json.loads, file)}
+    found_rotated = found_lines(args.found_rotated) if args.found_rotated else {}
+    sideways = {row['image'] for row in rows if (row.get('key') or {}).get('options', {}).get('meldStyle')}
+    views = {}
+    if not args.lines and sideways:
+        views = {image: (k, [{**line, 'region': REGIONS[line['region']]} for line in view_lines])
+                 for image, k, view_lines in read_views(args.dataset, args.split) if image in sideways and k}
 
     os.makedirs(args.out, exist_ok=True)
     count = len(rows)
@@ -300,7 +366,7 @@ def main():
     for kind in WINDOWS:
         arrays[kind] = np.lib.format.open_memmap(os.path.join(args.out, f'{name}-{kind}.npy'), 'w+', np.uint8,
                                                  (count, *window_shape(kind), 3))
-    tasks = [(os.path.join(args.dataset, row['image']), lines.get(row['image'])) for row in rows]
+    tasks = [task_of(args.dataset, row['image'], lines, found_rotated, views) for row in rows]
     missing = 0
     with Pool(args.workers) as pool, open(os.path.join(args.out, f'{name}.jsonl'), 'w') as out:
         for index, (thumb, windows, found) in enumerate(pool.imap(extract, tasks, chunksize=16)):
@@ -309,7 +375,7 @@ def main():
             for kind, pixels in windows.items():
                 arrays[kind][index] = pixels
             record = {'image': row['image'], 'source': row['image'].split('/')[1] if row['image'].startswith('runs/') else 'all',
-                      **labels(row, rarities, tasks[index][0]),
+                      **labels(row, rarities, tasks[index][0], appearances.get(row['image'])),
                       'windows': sorted(windows), 'anchors': found}
             if record['renderer'] == 'mse' and record['rarity'] is None:
                 missing += 1

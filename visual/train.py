@@ -26,8 +26,8 @@ from torch.nn import functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from extract import (COLORS, FACES, FRAMES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS,  # noqa: E402
-                     frame_of, same_renderer, same_watermark)  # noqa: E402
+from extract import (COLORS, FACES, FRAME_COLORS, FRAMES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB,  # noqa: E402
+                     UNKNOWN, WATERMARKS, WINDOWS, frame_of, same_renderer, same_watermark)  # noqa: E402
 from nets import SmallNet, outputs, read_thumb  # noqa: E402
 
 THUMB_SHIFT = 4  # px of random shift for thumbnails in training
@@ -59,7 +59,9 @@ def weight(task, record):
 def target(task, record):
     if task == 'thumb':
         frame = FRAMES.index(record['frame']) if record['frame'] else IGNORE
-        return [RENDERERS.index(record['renderer']), LAYOUTS.index(record['layout']), record.get('clear', 0), frame]
+        colors = record.get('frameColor') or [UNKNOWN] * len(FRAME_COLORS)
+        return [RENDERERS.index(record['renderer']), LAYOUTS.index(record['layout']), record.get('clear', 0), frame,
+                *colors]
     if task == 'watermark':
         return WATERMARKS.index(record.get('watermark', 'none'))
     if task == 'rarity':
@@ -144,11 +146,16 @@ def loss_of(task, logits, targets):
     if task == 'thumb':
         renderer, layout = logits[:, :len(RENDERERS)], logits[:, len(RENDERERS):len(RENDERERS) + len(LAYOUTS)]
         clear = logits[:, len(RENDERERS) + len(LAYOUTS)]
-        frame = logits[:, len(RENDERERS) + len(LAYOUTS) + 1:]
+        start = len(RENDERERS) + len(LAYOUTS) + 1
+        frame = logits[:, start:start + len(FRAMES)]
         known = targets[:, 3] != IGNORE
         frame_loss = F.cross_entropy(frame[known], targets[known, 3]) if known.any() else frame.sum() * 0
+        colors, color_targets = logits[:, start + len(FRAMES):], targets[:, 4:]
+        shown = color_targets != UNKNOWN
+        color_loss = (F.binary_cross_entropy_with_logits(colors[shown], color_targets[shown].float())
+                      if shown.any() else colors.sum() * 0)
         return (F.cross_entropy(renderer, targets[:, 0]) + F.cross_entropy(layout, targets[:, 1])
-                + F.binary_cross_entropy_with_logits(clear, targets[:, 2].float()) + frame_loss)
+                + F.binary_cross_entropy_with_logits(clear, targets[:, 2].float()) + frame_loss + color_loss)
     if task == 'indicator':
         return F.binary_cross_entropy_with_logits(logits, targets.float())
     return F.cross_entropy(logits, targets)
@@ -214,7 +221,7 @@ def predict(models, split, device, batch_size=512):
     return results
 
 
-FIELDS = ('renderer', 'layout', 'clear', 'frame', 'rarity', 'indicator', 'face', 'watermark')
+FIELDS = ('renderer', 'layout', 'clear', 'frame', 'frameColor', 'rarity', 'indicator', 'face', 'watermark')
 
 
 
@@ -233,6 +240,8 @@ def score(split, predictions):
                 same = same_watermark(predicted[field], record[field])
             elif field == 'renderer':
                 same = same_renderer(predicted[field], record[field], record.get('template'))
+            elif field == 'frameColor':
+                same = all(want in (UNKNOWN, got) for want, got in zip(record[field], predicted[field]))
             else:
                 same = predicted[field] == record[field]
             if not same:
@@ -282,7 +291,7 @@ def main():
         models[task], seconds[task] = train_task(task, train, args, device)
     torch.save({'models': {task: model.state_dict() for task, model in models.items()},
                 'config': {**vars(args), 'renderers': RENDERERS, 'layouts': LAYOUTS, 'rarities': RARITIES,
-                           'colors': COLORS, 'faces': FACES, 'frames': FRAMES, 'watermarks': WATERMARKS, 'windows': WINDOWS,
+                           'colors': COLORS, 'frameColors': FRAME_COLORS, 'faces': FACES, 'frames': FRAMES, 'watermarks': WATERMARKS, 'windows': WINDOWS,
                            'margin': MARGIN, 'thumb': THUMB}},
                os.path.join(args.out, 'model.pt'))
 
