@@ -8,6 +8,6 @@ MODELS = {
     'detector': os.path.join(DATA, 'detector/det-5/best.pt'),
     'masks': os.path.join(DATA, 'detector/det-5/masks.npz'),
     'recognizer': os.path.join(DATA, 'recognizer/conv-6/best.pt'),
-    'visual': os.path.join(DATA, 'visual/vis-5'),
+    'visual': os.path.join(DATA, 'visual/vis-6'),
     'art_visibility': os.path.join(DATA, 'layout/art-visibility.npz'),
 }

@@ -59,7 +59,10 @@ FRAME_COLORS = [*COLORS, 'gold', 'hybrid', 'land', 'artifact']
 UNKNOWN = -1
 # Card Magician frame options that hide or change a frame's colors, and its
 # Spotlight frames, which draw none.
-HIDDEN_FRAMES = {'clear', 'devoid', 'shifted', 'fnm'}
+HIDDEN_FRAMES = {'devoid', 'shifted', 'fnm'}
+# The clear frame draws no color at all: the art shows where the frame would.
+COLORLESS_FRAMES = {'clear'}
+CLASSIC = 'magic/Classic/'
 FACES = ['none', 'day', 'night', 'modal_front', 'modal_back', 'battle', 'back_triangle']
 # Card Magician's frame styles: the era its template names carry.
 FRAMES = ['M15', 'Classic', 'M20']
@@ -201,17 +204,39 @@ def clear_frame(image_path):
 
 
 def frame_colors(appearance):
-    """FRAME_COLORS targets from Card Magician's appearance of a face
-    (.ai/visual/frame_colors.mjs: colors, gold, hybrid, land, artifact). A
-    frame of three or more colors is plain gold: it shows no colors. A
-    frame that hides its colors is unknown."""
+    """FRAME_COLORS targets for what a Card Magician frame draws, from the
+    appearance of a face (.ai/visual/frame_colors.mjs: colors, gold, hybrid,
+    land, artifact, color key, styles). A frame that hides its colors is
+    unknown. What the frame code draws, where it differs from the colors:
+    - three or more colors are plain gold, showing none;
+    - the clear frame shows no color;
+    - Classic gold covers both colors, and the artifact look covers the
+      colors and hybrid split, unless its gradient is on the trim only;
+      Classic draws no artifact look on a gold frame;
+    - Classic's Eldrazi style draws any frame with the colorless key (a
+      hybrid's too) as Eldrazi colorless;
+    - M15's nyx trim covers the artifact look."""
     if not appearance:
         return None
-    if appearance['styles'].get('frame') in HIDDEN_FRAMES or appearance['template'].startswith('magic/Spotlight/'):
+    styles, template = appearance['styles'], appearance['template']
+    if styles.get('frame') in HIDDEN_FRAMES or template.startswith('magic/Spotlight/'):
         return [UNKNOWN] * len(FRAME_COLORS)
+    if styles.get('frame') in COLORLESS_FRAMES:
+        return [0] * len(FRAME_COLORS)
     colors = appearance['colors'].upper() if len(appearance['colors']) <= 2 else ''
-    return [int(color in colors) for color in COLORS] + [int(appearance[flag]) for flag in
-                                                         ('gold', 'hybrid', 'land', 'artifact')]
+    flags = {flag: bool(appearance[flag]) for flag in ('gold', 'hybrid', 'land', 'artifact')}
+    classic = template.startswith(CLASSIC)
+    if classic and styles.get('colorlessStyle') == 'eldrazi' and appearance.get('colorKey') == 'c' and not flags['land']:
+        return [0] * len(FRAME_COLORS)
+    if classic and flags['gold'] and not flags['land']:
+        colors = colors if styles.get('multicolorGradient') == 'trim' else ''
+        flags['artifact'] = False
+    if classic and flags['artifact'] and not flags['gold'] and not flags['land'] \
+            and styles.get('artifactGradient') != 'trim':
+        colors, flags['hybrid'] = '', False
+    if not classic and styles.get('nyxStyle', 'disabled') != 'disabled':
+        flags['artifact'] = False
+    return [int(color in colors) for color in COLORS] + [int(flags[flag]) for flag in ('gold', 'hybrid', 'land', 'artifact')]
 
 
 def labels(row, rarities, image_path, appearance=None):

@@ -39,7 +39,7 @@ class SmallNet(nn.Module):
         self.head = nn.Linear(2 * channels, outputs)
 
     def forward(self, images):
-        """images: N x 3 x H x W, uint8 RGB."""
+        """images: N x 3 x H x W, RGB in [0, 255], uint8 or float."""
         features = self.features(images.float() / 255 - 0.5)
         pooled = torch.cat([features.mean((2, 3)), features.amax((2, 3))], 1)
         return self.head(pooled)
