@@ -9,8 +9,8 @@ labels its harness knows, and small images cut from it.
 Images (uint8 RGB, cut from the card scaled to 750 px wide, as the detector
 sees it):
 - thumb: the whole card, small. It finds split, aftermath and room cards,
-  whose text is rotated, so they must be found before the detector runs, and
-  the renderer. The rarity symbol is painted over: our MSE renders draw a
+  whose text is rotated, so they must be found before the detector runs, the
+  renderer and the frame style (frame_of()). The rarity symbol is painted over: our MSE renders draw a
   plain square and our Card Conjurer renders an uncolored symbol, which real
   cards don't, so the renderer must not be told by them.
 - rarity: the right end of the type bar, anchored on the first type line's
@@ -56,6 +56,8 @@ LAYOUTS = ['normal', 'split', 'aftermath', 'room', 'battle']
 RARITIES = ['common', 'uncommon', 'rare', 'mythic', 'special']
 COLORS = 'WUBRG'
 FACES = ['none', 'day', 'night', 'modal_front', 'modal_back', 'battle', 'back_triangle']
+# Card Magician's frame styles: the era its template names carry.
+FRAMES = ['M15', 'Classic', 'M20']
 # Card Magician's watermarks, as harness/card-magician/project/watermarks.js
 # lists them.
 _GUILDS = ['wu', 'wr', 'ub', 'ur', 'bg', 'rg', 'wb', 'br', 'wg', 'ug']
@@ -88,6 +90,21 @@ def template_of(row):
 # doesn't tell them apart.
 def classic(template):
     return bool(template) and (template.startswith('magic/Classic/') or template in ('mse/old', 'mse/old-token'))
+
+
+def frame_of(template):
+    """The frame style a template draws, or None where it is none of
+    FRAMES: Card Magician's era (not Spotlight), MSE's M15 styles and its old
+    styles, which share Card Magician's classic artwork. MSE's other styles and
+    Card Conjurer's frames are not scored."""
+    if not template:
+        return None
+    era = re.match(r'magic/([^/]+)/', template)
+    if era:
+        return era.group(1) if era.group(1) in FRAMES else None
+    if classic(template):
+        return 'Classic'
+    return 'M15' if template.startswith('mse/m15-') else None
 
 
 def same_renderer(a, b, template):

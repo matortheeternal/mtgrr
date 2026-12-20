@@ -25,7 +25,7 @@ from extract import FACES, MARGIN, RARITIES, WATERMARKS, extract, found_lines  #
 from nets import load_nets, read_thumb  # noqa: E402
 
 sys.path.insert(0, os.path.join(HERE, '../layout'))
-from rules import card_facts, facts  # noqa: E402
+from rules import card_facts, facts, framed_template  # noqa: E402
 
 sys.path.insert(0, os.path.join(HERE, '../detector'))
 from data import WIDTH, image_scale  # noqa: E402
@@ -105,6 +105,7 @@ def main():
                           for line in lines.get(row['image'], [])]
                 found = card_facts(facts(scaled), seen)
                 record = {'image': row['image'], **found, 'visual': seen}
+                found = {**found, 'template': framed_template(found['template'], found['frame'])}
                 out.write(json.dumps(record, ensure_ascii=False) + '\n')
                 source = row['image'].split('/')[1] if row['image'].startswith('runs/') else 'all'
                 expected_renderer = row.get('renderer') or 'card-magician'

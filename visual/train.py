@@ -26,10 +26,12 @@ from torch.nn import functional as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS, same_renderer, same_watermark  # noqa: E402
+from extract import (COLORS, FACES, FRAMES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS,  # noqa: E402
+                     frame_of, same_renderer, same_watermark)  # noqa: E402
 from nets import SmallNet, outputs, read_thumb  # noqa: E402
 
 THUMB_SHIFT = 4  # px of random shift for thumbnails in training
+IGNORE = -100  # a frame style target where the card has none of FRAMES
 # Training draws these cards more often: they are rare and their mistakes count.
 WEIGHTS = {'layout': 20.0, 'clear': 10.0, 'indicator': 4.0, 'watermark': 3.0}
 
@@ -56,7 +58,8 @@ def weight(task, record):
 
 def target(task, record):
     if task == 'thumb':
-        return [RENDERERS.index(record['renderer']), LAYOUTS.index(record['layout']), record.get('clear', 0)]
+        frame = FRAMES.index(record['frame']) if record['frame'] else IGNORE
+        return [RENDERERS.index(record['renderer']), LAYOUTS.index(record['layout']), record.get('clear', 0), frame]
     if task == 'watermark':
         return WATERMARKS.index(record.get('watermark', 'none'))
     if task == 'rarity':
@@ -76,6 +79,8 @@ class Split:
                 continue
             with open(os.path.join(directory, f'{name}.jsonl')) as file:
                 records = [json.loads(line) for line in file]
+            for record in records:
+                record['frame'] = frame_of(record.get('template'))
             arrays = {task: np.load(os.path.join(directory, f'{name}-{task}.npy'), mmap_mode='r')
                       for task in ('thumb', *WINDOWS) if os.path.exists(os.path.join(directory, f'{name}-{task}.npy'))}
             self.parts.append((len(self.records), arrays))
@@ -139,8 +144,11 @@ def loss_of(task, logits, targets):
     if task == 'thumb':
         renderer, layout = logits[:, :len(RENDERERS)], logits[:, len(RENDERERS):len(RENDERERS) + len(LAYOUTS)]
         clear = logits[:, len(RENDERERS) + len(LAYOUTS)]
+        frame = logits[:, len(RENDERERS) + len(LAYOUTS) + 1:]
+        known = targets[:, 3] != IGNORE
+        frame_loss = F.cross_entropy(frame[known], targets[known, 3]) if known.any() else frame.sum() * 0
         return (F.cross_entropy(renderer, targets[:, 0]) + F.cross_entropy(layout, targets[:, 1])
-                + F.binary_cross_entropy_with_logits(clear, targets[:, 2].float()))
+                + F.binary_cross_entropy_with_logits(clear, targets[:, 2].float()) + frame_loss)
     if task == 'indicator':
         return F.binary_cross_entropy_with_logits(logits, targets.float())
     return F.cross_entropy(logits, targets)
@@ -206,7 +214,7 @@ def predict(models, split, device, batch_size=512):
     return results
 
 
-FIELDS = ('renderer', 'layout', 'clear', 'rarity', 'indicator', 'face', 'watermark')
+FIELDS = ('renderer', 'layout', 'clear', 'frame', 'rarity', 'indicator', 'face', 'watermark')
 
 
 
@@ -270,11 +278,11 @@ def main():
             models[task] = SmallNet(state['head.weight'].shape[0])
             models[task].load_state_dict(state)
             models[task].to(device)
-    for task in args.tasks.split(','):
+    for task in filter(None, args.tasks.split(',')):  # --tasks '' --base: scores the base model
         models[task], seconds[task] = train_task(task, train, args, device)
     torch.save({'models': {task: model.state_dict() for task, model in models.items()},
                 'config': {**vars(args), 'renderers': RENDERERS, 'layouts': LAYOUTS, 'rarities': RARITIES,
-                           'colors': COLORS, 'faces': FACES, 'watermarks': WATERMARKS, 'windows': WINDOWS,
+                           'colors': COLORS, 'faces': FACES, 'frames': FRAMES, 'watermarks': WATERMARKS, 'windows': WINDOWS,
                            'margin': MARGIN, 'thumb': THUMB}},
                os.path.join(args.out, 'model.pt'))
 

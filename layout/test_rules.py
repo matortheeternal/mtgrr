@@ -1,7 +1,7 @@
 """Unit tests for rules.py:  .venv/bin/python -m unittest discover layout"""
 import unittest
 
-from rules import card_facts, facts
+from rules import card_facts, facts, framed_template
 
 SEEN = {'renderer': 'card-magician', 'layout': 'normal', 'rarity': 'rare', 'indicator': [0] * 5, 'face': 'none'}
 
@@ -42,6 +42,16 @@ class CardFacts(unittest.TestCase):
         found = card_facts(line_facts, {**SEEN, 'face': 'night'})
         self.assertEqual((found['layout'], found['template']), ('transform', 'magic/M15/Main'))
         self.assertEqual(card_facts(line_facts, SEEN)['template'], 'magic/M15/Token')
+
+    def test_the_m20_frame_draws_only_tokens(self):
+        found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'frame': 'M20'})
+        self.assertEqual((found['layout'], found['template'], found['frame']), ('token', 'magic/M15/Token', 'M20'))
+
+    def test_frame_style_names_the_template(self):
+        self.assertEqual(framed_template('magic/M15/Main', 'Classic'), 'magic/Classic/Main')
+        self.assertEqual(framed_template('magic/M15/Token', 'M20'), 'magic/M20/Token')
+        self.assertEqual(framed_template('magic/M15/Adventure', 'Classic'), 'magic/M15/Adventure')  # no Classic one
+        self.assertEqual(framed_template('magic/M15/Main', None), 'magic/M15/Main')
 
     def test_indicator_colors_in_wubrg_order(self):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'indicator': [1, 0, 0, 0, 1]})

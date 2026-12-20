@@ -1,7 +1,8 @@
 """The visual model: five small CNNs, one per input (visual/extract.py).
 
 - thumb: renderer, the layouts with rotated text (split, aftermath, room),
-  and Card Magician's clear frame (one yes/no output)
+  Card Magician's clear frame (one yes/no output) and the frame style (M15,
+  Classic or M20)
 - rarity: the set symbol's rarity
 - indicator: the color indicator's colors, one yes/no output per color
 - face: the face symbol (none, day, night, modal front, modal back)
@@ -13,14 +14,14 @@ max pooling over the whole map, so the symbol may sit anywhere in its window.
 import torch
 from torch import nn
 
-from extract import COLORS, FACES, LAYOUTS, RARITIES, RENDERERS, WATERMARKS
+from extract import COLORS, FACES, FRAMES, LAYOUTS, RARITIES, RENDERERS, WATERMARKS
 
 WIDTHS = (16, 32, 64, 96)
 
 
 def outputs(task):
     """The number of outputs of a task's network."""
-    return {'thumb': len(RENDERERS) + len(LAYOUTS) + 1, 'rarity': len(RARITIES), 'indicator': len(COLORS),
+    return {'thumb': len(RENDERERS) + len(LAYOUTS) + 1 + len(FRAMES), 'rarity': len(RARITIES), 'indicator': len(COLORS),
             'face': len(FACES), 'watermark': len(WATERMARKS)}[task]
 
 
@@ -43,20 +44,24 @@ class SmallNet(nn.Module):
         return self.head(pooled)
 
 
-# The thumb's layout count and whether it has a clear-frame output, by its
-# number of outputs: vis-1 (4 layouts), vis-2 (4 layouts and clear), then
-# with battles.
-THUMB_OUTPUTS = {len(RENDERERS) + 4: (4, False), len(RENDERERS) + 5: (4, True),
-                 len(RENDERERS) + len(LAYOUTS) + 1: (len(LAYOUTS), True)}
+# The thumb's layout count, whether it has a clear-frame output and whether
+# it has frame styles, by its number of outputs: vis-1 (4 layouts), vis-2 (4
+# layouts and clear), vis-3 (with battles), then with frame styles.
+THUMB_OUTPUTS = {len(RENDERERS) + 4: (4, False, False), len(RENDERERS) + 5: (4, True, False),
+                 len(RENDERERS) + len(LAYOUTS) + 1: (len(LAYOUTS), True, False),
+                 len(RENDERERS) + len(LAYOUTS) + 1 + len(FRAMES): (len(LAYOUTS), True, True)}
 
 
 def read_thumb(row):
-    """The thumb network's renderer, layout and (if it has the output) clear frame."""
-    layouts, clear = THUMB_OUTPUTS[len(row)]
+    """The thumb network's renderer, layout and (if it has the outputs) clear
+    frame and frame style."""
+    layouts, clear, frames = THUMB_OUTPUTS[len(row)]
     result = {'renderer': RENDERERS[row[:len(RENDERERS)].argmax()],
               'layout': LAYOUTS[row[len(RENDERERS):len(RENDERERS) + layouts].argmax()]}
     if clear:
         result['clear'] = int(row[len(RENDERERS) + layouts] > 0)
+    if frames:
+        result['frame'] = FRAMES[row[len(RENDERERS) + layouts + 1:].argmax()]
     return result
 
 

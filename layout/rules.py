@@ -136,16 +136,29 @@ SOURCE_TEMPLATES = {
     'card-conjurer': {None: 'cc/m15Regular'},
 }
 FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal'}
+# Card Magician's templates in its other frame styles, by the M15 template's
+# last part. The pipeline works with the M15 names (assembly and art are kept
+# by them) and names the frame only in its output: framed_template().
+FRAME_TEMPLATES = {'Classic': {'Main', 'Saga', 'Split', 'Token', 'Walker'}, 'M20': {'Token'}}
 # Templates that draw a watermark (Card Magician's M15 Main only).
 WATERMARK_TEMPLATES = {'magic/M15/Main'}
 COLORS = 'WUBRG'
+
+
+def framed_template(template, frame):
+    """A template's name in the frame style the visual model saw (M15,
+    Classic or M20), where Card Magician has that template in it."""
+    name = template.rsplit('/', 1)[-1]
+    if template.startswith('magic/M15/') and name in FRAME_TEMPLATES.get(frame, ()):
+        return f'magic/{frame}/{name}'
+    return template
 
 
 def card_facts(line_facts, visual):
     """A card's layout, template, rarity and color indicator, from the facts its
     lines give (facts()) and what the visual model saw (visual/predict.py):
     {renderer, layout ('normal' or a rotated layout), rarity, indicator (a
-    yes/no per WUBRG color), face}."""
+    yes/no per WUBRG color), face, frame}."""
     rotated = visual['layout'] in ROTATED_TEMPLATES
     if rotated:
         layout, template = visual['layout'], ROTATED_TEMPLATES[visual['layout']]
@@ -155,6 +168,9 @@ def card_facts(line_facts, visual):
         if line_facts.get('tallToken') and visual.get('face') not in (None, 'none'):
             # No token in val has a face symbol; double-faced cards' long names do look centred.
             line_facts = {**line_facts, 'family': 'main', 'template': TEMPLATES['main']}
+        elif visual.get('frame') == 'M20' and line_facts['family'] == 'main':
+            # The M20 frame draws tokens only; a short token name can sit at the margin.
+            line_facts = {**line_facts, 'family': 'token', 'template': TEMPLATES['token']}
         template = line_facts['template']
         layout = FACE_LAYOUTS.get(visual.get('face'), FAMILY_LAYOUTS[line_facts['family']])
     colors = [color for color, shown in zip(COLORS, visual.get('indicator') or []) if shown]
@@ -162,7 +178,7 @@ def card_facts(line_facts, visual):
     source = template if layout == 'battle' else \
         renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
     watermark = visual.get('watermark') if template in WATERMARK_TEMPLATES and not rotated else None
-    return {'renderer': visual['renderer'], 'layout': layout, 'template': template,
+    return {'renderer': visual['renderer'], 'layout': layout, 'template': template, 'frame': visual.get('frame'),
             'sourceTemplate': template if rotated else source,
             'faceSymbol': visual.get('face') if visual.get('face') not in (None, 'none') else None,
             'rarity': visual.get('rarity'), 'rarityConfidence': visual.get('rarityConfidence'),

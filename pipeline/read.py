@@ -62,7 +62,7 @@ from model import load as load_detector  # noqa: E402
 from evaluate import Reader, recognizer_crops  # noqa: E402
 from extract import card_inputs  # noqa: E402
 from predict import VisualModel  # noqa: E402
-from rules import card_facts, facts  # noqa: E402
+from rules import card_facts, facts, framed_template  # noqa: E402
 from art import art_boxes, cut, load_visibility, visibility_for  # noqa: E402
 
 # assembly/assemble.py by path: its directory's evaluate.py is not the detector's.
@@ -160,7 +160,8 @@ class Pipeline:
     def assemble(card, lines):
         if card.get('error'):
             return {'error': card['error']}
-        result = {'renderer': card['renderer'], 'layout': card['layout'], 'template': card['template'],
+        result = {'renderer': card['renderer'], 'layout': card['layout'],
+                  'template': framed_template(card['template'], card.get('frame')),
                   'faceSymbol': card['faceSymbol'], 'art': card['art']}
         if card['layout'] in ('split', 'aftermath', 'room'):
             return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
