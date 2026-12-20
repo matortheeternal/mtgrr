@@ -49,6 +49,15 @@ class CardFacts(unittest.TestCase):
 
 
 class Facts(unittest.TestCase):
+    def test_a_land_with_a_flavor_line_read_as_rules(self):
+        lines = [{'region': 'name', 'text': 'Island', 'baseline': 94, 'left': 64, 'right': 160, 'em': 30},
+                 {'region': 'type', 'text': 'Basic Land — Island', 'baseline': 628, 'left': 64, 'right': 330, 'em': 30},
+                 {'region': 'flavor', 'text': '“He stood before', 'baseline': 768, 'left': 60, 'right': 600, 'em': 30},
+                 {'region': 'rules', 'text': 'must hold strongly', 'baseline': 842, 'left': 66, 'right': 600, 'em': 30}]
+        self.assertEqual(facts(lines)['family'], 'land')
+        lines[2], lines[3] = {**lines[3], 'baseline': 768}, {**lines[2], 'baseline': 842}  # rules, then flavor
+        self.assertEqual(facts(lines)['family'], 'main')
+
     def test_level_labels_make_a_leveler(self):
         lines = [{'region': 'name', 'text': 'Champion', 'baseline': 94, 'left': 64, 'right': 300, 'em': 30},
                  {'region': 'type', 'text': 'Creature', 'baseline': 628, 'left': 64, 'right': 300, 'em': 30},

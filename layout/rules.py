@@ -84,8 +84,13 @@ def family(regions, name, kind):
 
 
 def is_land(regions, kind):
-    """A land with no cost, P/T or text: only a name and a Land type line."""
-    if not kind or any(regions.get(region) for region in ('cost', 'pt', 'rules', 'pre', 'chapter', 'loyalty')):
+    """A land with no cost, P/T or text: only a name and a Land type line.
+    Rules text never follows flavor text, so a rules line below the first
+    flavor line is flavor read as rules."""
+    if not kind or any(regions.get(region) for region in ('cost', 'pt', 'pre', 'chapter', 'loyalty')):
+        return False
+    flavor = first(regions.get('flavor', []))
+    if any(not flavor or line['baseline'] < flavor['baseline'] for line in regions.get('rules', [])):
         return False
     text = ' '.join(line.get('text', '') for line in regions['type'])
     return bool(LAND_TYPE.search(text)) and not TOKEN_TYPE.search(text)
