@@ -258,6 +258,14 @@ describe('Magic text assembly (assemble.js)', () => {
                 .toBe('Read ahead');
         });
 
+        it('keeps the Mechanic subtitle as preText', () => {
+            const lines = [
+                ...stack(['Reminder'], 200, [], 'pre'),
+                ...stack(['You can mark a creature.'], 500, [])
+            ];
+            expect(assemble(lines, 'magic/M20/Mechanic').fields.preText).toBe('Reminder');
+        });
+
         it('handles class reminders', () => {
             const lines = [
                 ...stack(

@@ -310,6 +310,10 @@ class Reminders(unittest.TestCase):
         self.assertEqual(assemble(lines, 'magic/M15/Class')['fields']['preText'],
                          '(Level up as a sorcery to add its ability.)')
 
+    def test_the_mechanic_subtitle_is_pretext(self):
+        lines = [*stack(['Reminder'], 200, [], region='pre'), *stack(['You can mark a creature.'], 500, [])]
+        self.assertEqual(assemble(lines, 'magic/M20/Mechanic')['fields']['preText'], 'Reminder')
+
     def test_saga_creature_text_below_the_type_line_is_posttext(self):
         lines = [*self.saga(self.STANDARD.format('II')), line('Flying', 900, left=200, right=300)]
         fields = assemble(lines, 'magic/M15/SagaCreature')['fields']

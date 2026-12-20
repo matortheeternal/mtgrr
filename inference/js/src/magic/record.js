@@ -1,4 +1,4 @@
-import { framedTemplate } from './rules.js';
+import { framedTemplate, shownLayout } from './rules.js';
 import { assemble, assembleParts, halves, rarity } from './assemble.js';
 import { illustrator } from './credit.js';
 
@@ -29,7 +29,7 @@ function assembleText(card, views) {
 function heading(card) {
     const result = {
         renderer: card.renderer,
-        layout: card.layout,
+        layout: shownLayout(card),
         template: framedTemplate(card.template, card.frame),
         faceSymbol: card.faceSymbol,
         art: card.art

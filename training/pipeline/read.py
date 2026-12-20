@@ -64,7 +64,7 @@ from training.detector.evaluate import Reader, recognizer_crops
 from training.detector import masks as text_masks
 from training.detector.model import load as load_detector
 from training.layout.art import art_boxes, cut, load_visibility, visibility_for
-from training.layout.rules import card_facts, facts, framed_template
+from training.layout.rules import FACE_LAYOUTS, battle_face, card_facts, facts, framed_template
 from training.visual.extract import WINDOWS, card_inputs
 from training.visual.predict import VisualModel
 
@@ -189,6 +189,9 @@ class Pipeline:
         views = [(index, k) for index, entry in enumerate(cards) for k in entry['card']['views'] if k]
         for (index, k), found in zip(views, self.detect([turned(cards[index]['scaled'], k) for index, k in views])):
             cards[index]['found'][k] = found
+            card = cards[index]['card']
+            if card['layout'] == 'battle' and k in card['textTurns'] and battle_face(found):
+                card['faceSymbol'] = 'battle'
         self.half_rarity(cards)
         crops, owners = [], []
         for index, entry in enumerate(cards):
@@ -222,7 +225,8 @@ class Pipeline:
         the pixels of the image so turned}."""
         if card.get('error'):
             return {'error': card['error']}
-        result = {'renderer': card['renderer'], 'layout': card['layout'],
+        layout = FACE_LAYOUTS.get(card['faceSymbol'], card['layout']) if card['layout'] == 'battle' else card['layout']
+        result = {'renderer': card['renderer'], 'layout': layout,
                   'template': framed_template(card['template'], card.get('frame')),
                   'faceSymbol': card['faceSymbol'], 'art': card['art']}
         if card.get('frameColor'):

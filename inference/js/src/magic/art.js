@@ -24,6 +24,9 @@ const BOXES = {
     'mse/m15-mainframe-planeswalker': [['artImage', 50, 104, 648, 856]],
     'mse/m15-saga': [['artImage', 376, 118, 314, 758]]
 };
+BOXES['magic/M20/Emblem'] = BOXES['magic/M15/Token'];
+BOXES['magic/M20/MechanicEmblem'] = BOXES['magic/M15/Token'];
+BOXES['magic/Spotlight/Map'] = BOXES['magic/M15/Main'];
 
 const CLEAR = {
     'magic/M15/Main': [['artImage', 30, 116, 690, 468]]
@@ -39,7 +42,9 @@ const ABOVE_TYPE = {
     'magic/M15/Main': 43,
     'magic/M15/Adventure': 43,
     'magic/M15/Token': 38,
-    'magic/M15/Walker': 41
+    'magic/M15/Walker': 41,
+    'magic/M20/Emblem': 38,
+    'magic/Spotlight/Map': 43
 };
 
 const ANCHOR_MIN = 0.6;

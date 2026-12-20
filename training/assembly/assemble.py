@@ -35,7 +35,8 @@ template (from the template classifier, once it exists).
   numbered in order.
 - The reminder above a saga's or class's text (the "pre" region) is the
   card's own preText only when it differs from the one the template writes
-  itself; sagas' name their last chapter.
+  itself; sagas' name their last chapter. The M20 Mechanic template's
+  subtitle is always the card's own.
 - A saga creature's text below its type line is its postText.
 - A name never holds mana symbols: from the first one on, a name line is
   the mana cost run into it (Card Conjurer sets long names that close).
@@ -110,6 +111,7 @@ SUBPARTS = {'magic/M15/Adventure': 'adventure', 'mse/m15-adventure': 'adventure'
 BATTLES = {'magic/M15/Battle', 'mse/m15-mainframe-battles'}
 SAGAS = {'magic/M15/Saga', 'magic/M15/SagaCreature', 'mse/m15-saga'}
 CLASSES = {'magic/M15/Class'}
+SUBTITLED = {'magic/M20/Mechanic'}  # its "pre" region is a subtitle the template never writes
 POST_TEXT_TEMPLATES = {'magic/M15/SagaCreature'}
 CLASS_PRE_TEXT = '(Gain the next level as a sorcery to add its ability.)'
 # Typography that does not make a reminder the card's own.
@@ -594,6 +596,8 @@ def pre_text(pre, lines, template):
         standard = saga_pre_text(lines)
     elif template in CLASSES:
         standard = CLASS_PRE_TEXT
+    elif template in SUBTITLED:
+        standard = ''
     else:
         return None
     text = '\n'.join(join(group) for group in paragraphs(pre))

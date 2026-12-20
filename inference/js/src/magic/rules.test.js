@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { expect } from '../testing/expect.js';
-import { cardFacts, framedTemplate } from './rules.js';
+import { battleFace, cardFacts, framedTemplate } from './rules.js';
 
 const SEEN = {
     renderer: 'card-magician',
@@ -36,6 +36,42 @@ describe('Magic layout rules', () => {
         );
         expect([found.layout, found.template, found.frame])
             .toEqual(['token', 'magic/M15/Token', 'M20']);
+    });
+
+    it('tells the M20 helper cards and Spotlight maps apart', () => {
+        const helper = (facts, seen = {}) => {
+            const lineFacts = {
+                family: 'main', template: 'magic/M15/Main', nameCentred: true,
+                typed: false, emblemType: false, ...facts
+            };
+            const found = cardFacts(lineFacts, { ...SEEN, frame: 'M20', ...seen });
+            return [found.layout, found.template];
+        };
+        expect(helper({ nameBaseline: 57 }))
+            .toEqual(['archetypes', 'magic/M20/Archetypes']);
+        expect(helper({ nameBaseline: 200 })).toEqual(['reminder', 'magic/M20/Mechanic']);
+        expect(helper({ nameBaseline: 804 }))
+            .toEqual(['reminder', 'magic/M20/MechanicEmblem']);
+        expect(helper({ nameBaseline: 98, typed: true, emblemType: true }))
+            .toEqual(['emblem', 'magic/M20/Emblem']);
+        const night = { frame: null, face: 'night' };
+        expect(helper({ nameBaseline: 84, typed: true }, night))
+            .toEqual(['transform', 'magic/Spotlight/Map']);
+        expect(helper({ nameBaseline: 94, typed: true }, night))
+            .toEqual(['transform', 'magic/M15/Main']);
+        const walker = {
+            family: 'walker', template: 'magic/M15/Walker', nameBaseline: 84
+        };
+        expect(helper(walker, night)).toEqual(['transform', 'magic/M15/Walker']);
+    });
+
+    it('reads a transforming battle and a back triangle as transforming', () => {
+        const name = left => [{ region: 'name', baseline: 90, left, right: 500 }];
+        expect(battleFace(name(200))).toBe(true);
+        expect(battleFace(name(144))).toBe(false);
+        const back = cardFacts({ family: 'main', template: 'magic/M15/Main' },
+                               { ...SEEN, face: 'back_triangle' });
+        expect(back.layout).toBe('transform');
     });
 
     it('names the template in the frame style seen', () => {

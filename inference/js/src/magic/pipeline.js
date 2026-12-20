@@ -5,7 +5,7 @@ import { windowInputs } from '../engine/visual.js';
 import { artBoxes } from './art.js';
 import { halfLine } from './assemble.js';
 import { assembleRecord } from './record.js';
-import { cardFacts, facts, framedTemplate } from './rules.js';
+import { battleFace, cardFacts, facts, framedTemplate } from './rules.js';
 import {
     HALVES, SIDEWAYS, WINDOW_FACTS, cardText, footerLines, hasNameOrType, hasTextTurns,
     textViews
@@ -83,8 +83,16 @@ class MagicCardRead {
     async detectViews() {
         this.uprightImage = turned(this.image, this.turn);
         this.uprightScaled = turned(this.scaled, this.turn);
-        for (const turn of this.card.views.slice(1))
-            this.found[turn] = await this.engine.detect(turned(this.uprightScaled, turn));
+        for (const turn of this.card.views.slice(1)) {
+            const found = await this.engine.detect(turned(this.uprightScaled, turn));
+            this.found[turn] = found;
+            if (this.isTransformingBattle(turn, found)) this.card.faceSymbol = 'battle';
+        }
+    }
+
+    isTransformingBattle(turn, found) {
+        const { layout, textTurns } = this.card;
+        return layout === 'battle' && textTurns.includes(turn) && battleFace(found);
     }
 
     halfInputs() {

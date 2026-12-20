@@ -1,7 +1,7 @@
 """Unit tests for rules.py:  .venv/bin/python -m unittest discover -s training/layout -t ."""
 import unittest
 
-from training.layout.rules import card_facts, facts, frame_color, framed_template
+from training.layout.rules import battle_face, card_facts, facts, frame_color, framed_template
 
 SEEN = {'renderer': 'card-magician', 'layout': 'normal', 'rarity': 'rare', 'indicator': [0] * 5, 'face': 'none'}
 
@@ -38,6 +38,37 @@ class CardFacts(unittest.TestCase):
                                     {**SEEN, 'frameColor': flags})['frameColor'], 'w')
         self.assertIsNone(card_facts({'family': 'main', 'template': 'magic/M15/Main'},
                                      {**SEEN, 'renderer': 'mse', 'frameColor': flags})['frameColor'])
+
+    def test_m20_helper_cards_and_spotlight_maps(self):
+        def helper(baseline, typed=False, emblem_type=False, **seen):
+            line_facts = {'family': 'main', 'template': 'magic/M15/Main', 'nameCentred': True,
+                          'typed': typed, 'emblemType': emblem_type, 'nameBaseline': baseline}
+            found = card_facts(line_facts, {**SEEN, 'frame': 'M20', **seen})
+            return found['layout'], found['template']
+        self.assertEqual(helper(57), ('archetypes', 'magic/M20/Archetypes'))
+        self.assertEqual(helper(200), ('reminder', 'magic/M20/Mechanic'))
+        self.assertEqual(helper(804), ('reminder', 'magic/M20/MechanicEmblem'))
+        self.assertEqual(helper(98, True, True), ('emblem', 'magic/M20/Emblem'))
+        self.assertEqual(helper(84, True, frame=None, face='night'), ('transform', 'magic/Spotlight/Map'))
+        self.assertEqual(helper(94, True, frame=None, face='night'), ('transform', 'magic/M15/Main'))
+        walker = {'family': 'walker', 'template': 'magic/M15/Walker', 'nameCentred': True, 'typed': True,
+                  'emblemType': False, 'nameBaseline': 84}
+        self.assertEqual(card_facts(walker, {**SEEN, 'face': 'night'})['template'], 'magic/M15/Walker')
+        token = {**walker, 'family': 'token', 'template': 'magic/M15/Token'}
+        self.assertEqual(card_facts(token, {**SEEN, 'face': 'night'})['template'], 'magic/Spotlight/Map')
+
+    def test_transforming_battle_and_back_triangle(self):
+        def name(left):
+            return [{'region': 'name', 'baseline': 90, 'left': left, 'right': 500}]
+        self.assertTrue(battle_face(name(200)))
+        self.assertFalse(battle_face(name(144)))
+        back = card_facts({'family': 'main', 'template': 'magic/M15/Main'}, {**SEEN, 'face': 'back_triangle'})
+        self.assertEqual(back['layout'], 'transform')
+
+    def test_no_frame_color_on_the_clear_frame(self):
+        found = card_facts({'family': 'main', 'template': 'magic/M15/Main'},
+                           {**SEEN, 'clear': 1, 'frameColor': [0] * 9})
+        self.assertIsNone(found['frameColor'])
 
 
 class FrameColor(unittest.TestCase):

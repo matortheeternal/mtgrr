@@ -35,10 +35,13 @@ TEMPLATES = {
     'main': 'magic/M15/Main', 'leveler': 'magic/M15/Main', 'token': 'magic/M15/Token',
     'walker': 'magic/M15/Walker', 'saga': 'magic/M15/Saga', 'sagaCreature': 'magic/M15/SagaCreature',
     'class': 'magic/M15/Class', 'adventure': 'magic/M15/Adventure', 'land': 'magic/M15/Main',
+    'emblem': 'magic/M20/Emblem', 'archetypes': 'magic/M20/Archetypes', 'mechanic': 'magic/M20/Mechanic',
+    'mechanicEmblem': 'magic/M20/MechanicEmblem', 'map': 'magic/Spotlight/Map',
 }
 TEXTLESS_LAND_TEMPLATE = 'magic/M15/Land'
 LAND_TYPE = re.compile(r'\bland\b', re.I)
 TOKEN_TYPE = re.compile(r'\btoken\b', re.I)
+EMBLEM_TYPE = re.compile(r'^\s*emblem\b', re.I)
 LEVEL_UP = re.compile(r'\blevel up\b', re.I)
 LEVEL_RANGE = re.compile(r'^\d+\s*(?:-\s*\d+|\+)$')
 
@@ -52,6 +55,14 @@ TOKEN_NAME_LEFT = 90            # ... and their names never start at the margin 
 LOW_TYPE_BASELINE = 880         # sagas and class cards have their type line at the bottom
 TALL_WALKER_TYPE_BASELINE = 590  # a tall planeswalker text box starts higher
 LEVEL_LABEL_RIGHT = 225         # level-up "LEVEL" labels end at 111 (156 in a wider margin)
+# Card Magician's M20 helper cards and Spotlight maps, by their name's baseline
+# (mixed-v3 train, as detected): archetypes 57; mechanics 164 to 201; mechanic
+# emblems mostly 439 to 876; a map's centred name 83 to 84, where a centred M15
+# double-faced name sits at 93 to 94.
+ARCHETYPES_NAME_BASELINE = 70
+MECHANIC_NAME_BASELINE = 300
+MAP_NAME_BASELINE = 88
+MAP_FAMILIES = {'main', 'token'}  # a map's centred name can make it look like a token
 
 
 def first(lines):
@@ -117,7 +128,30 @@ def facts(lines):
     result['colorIndicator'] = bool(kind and kind['left'] > INDICATOR_TYPE_LEFT)
     if result['family'] == 'walker':
         result['tall'] = bool(kind and kind['baseline'] < TALL_WALKER_TYPE_BASELINE)
+    result['nameBaseline'] = name['baseline'] if name else None
+    result['nameCentred'] = bool(name and abs((name['left'] + name['right']) / 2 - WIDTH / 2) < CENTERED)
+    result['typed'] = bool(kind)
+    result['emblemType'] = bool(kind and EMBLEM_TYPE.match(' '.join(line.get('text', '') for line in regions['type'])))
     return result
+
+
+def card_magician_family(line_facts, visual):
+    """Card Magician's M20 helper templates (emblem, archetypes, mechanic,
+    mechanic emblem) and Spotlight map, which the families above don't tell
+    apart; None for any other card."""
+    baseline = line_facts.get('nameBaseline')
+    if visual['renderer'] != 'card-magician' or baseline is None:
+        return None
+    if line_facts['family'] in MAP_FAMILIES and visual.get('face') not in (None, 'none') and line_facts['nameCentred'] \
+            and baseline < MAP_NAME_BASELINE:
+        return 'map'
+    if visual.get('frame') != 'M20':
+        return None
+    if line_facts['typed']:
+        return 'emblem' if line_facts['emblemType'] else None
+    if baseline < ARCHETYPES_NAME_BASELINE:
+        return 'archetypes'
+    return 'mechanic' if baseline < MECHANIC_NAME_BASELINE else 'mechanicEmblem'
 
 
 # The answer-key layout of each family, when no face symbol makes it a
@@ -125,6 +159,8 @@ def facts(lines):
 FAMILY_LAYOUTS = {
     'main': 'main', 'leveler': 'leveler', 'token': 'token', 'walker': 'walker', 'saga': 'saga',
     'sagaCreature': 'saga', 'class': 'class', 'adventure': 'adventure', 'land': 'land',
+    'emblem': 'emblem', 'archetypes': 'archetypes', 'mechanic': 'reminder', 'mechanicEmblem': 'reminder',
+    'map': 'main',
 }
 ROTATED_TEMPLATES = {'split': 'magic/M15/Split', 'aftermath': 'magic/M15/Aftermath', 'room': 'magic/M15/Room'}
 BATTLE_TEMPLATE = 'magic/M15/Battle'
@@ -136,7 +172,9 @@ SOURCE_TEMPLATES = {
             'battle': 'mse/m15-mainframe-battles', 'split': 'mse/m15-split-fusable', 'aftermath': 'mse/m15-aftermath'},
     'card-conjurer': {None: 'cc/m15Regular'},
 }
-FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal'}
+FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal',
+                'back_triangle': 'transform', 'battle': 'transform'}
+BATTLE_FACE_NAME_LEFT = 172  # a turned battle's name starts at 144, or 200 after a transforming battle's symbol
 # Card Magician's templates in its other frame styles, by the M15 template's
 # last part. The pipeline works with the M15 names (assembly and art are kept
 # by them) and names the frame only in its output: framed_template().
@@ -172,6 +210,13 @@ def framed_template(template, frame):
     return template
 
 
+def battle_face(lines):
+    """Whether a battle read turned shows the symbol of a battle that
+    transforms, which pushes its name right."""
+    name = first([line for line in lines if line['region'] == 'name'])
+    return bool(name and name['left'] > BATTLE_FACE_NAME_LEFT)
+
+
 def card_facts(line_facts, visual):
     """A card's layout, template, rarity and color indicator, from the facts its
     lines give (facts()) and what the visual model saw (visual/predict.py):
@@ -183,7 +228,10 @@ def card_facts(line_facts, visual):
     elif visual['layout'] == 'battle':  # a landscape card; its text reads across
         layout, template = 'battle', BATTLE_TEMPLATE
     else:
-        if line_facts.get('tallToken') and visual.get('face') not in (None, 'none'):
+        special = card_magician_family(line_facts, visual)
+        if special:
+            line_facts = {**line_facts, 'family': special, 'template': TEMPLATES[special], 'tallToken': False}
+        elif line_facts.get('tallToken') and visual.get('face') not in (None, 'none'):
             # No token in val has a face symbol; double-faced cards' long names do look centred.
             line_facts = {**line_facts, 'family': 'main', 'template': TEMPLATES['main']}
         elif visual.get('frame') == 'M20' and line_facts['family'] == 'main':
@@ -205,4 +253,4 @@ def card_facts(line_facts, visual):
             'colorIndicator': colors or None,
             'watermark': watermark if watermark != 'none' else None,
             'frameColor': frame_color(visual.get('frameColor'))
-            if visual['renderer'] == 'card-magician' and not rotated else None}
+            if visual['renderer'] == 'card-magician' and not rotated and not visual.get('clear') else None}

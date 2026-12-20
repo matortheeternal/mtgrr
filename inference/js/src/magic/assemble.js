@@ -18,6 +18,7 @@ const APOSTROPHE_SPACE = /(?<=[A-Za-z]) ’(?=(?:s|t|d|m|ll|re|ve)(?![\p{L}\p{N}
 const SUBPARTS = { 'magic/M15/Adventure': 'adventure', 'mse/m15-adventure': 'adventure' };
 const TEXT_REGIONS = new Set(['rules', 'flavor']);
 const CLASSES = new Set(['magic/M15/Class']);
+const SUBTITLED = new Set(['magic/M20/Mechanic']);
 const POST_TEXT_TEMPLATES = new Set(['magic/M15/SagaCreature']);
 const CLASS_PRE_TEXT = '(Gain the next level as a sorcery to add its ability.)';
 const FOLD_QUOTES = /[“”„‟″]/gu;
@@ -93,9 +94,16 @@ function fold(text) {
     return folded.trim();
 }
 
+function standardPreText(lines, template) {
+    if (SAGAS.has(template)) return sagaPreText(lines);
+    if (CLASSES.has(template)) return CLASS_PRE_TEXT;
+    if (SUBTITLED.has(template)) return '';
+    return null;
+}
+
 function preText(pre, lines, template) {
-    if (!SAGAS.has(template) && !CLASSES.has(template)) return null;
-    const standard = SAGAS.has(template) ? sagaPreText(lines) : CLASS_PRE_TEXT;
+    const standard = standardPreText(lines, template);
+    if (standard === null) return null;
     const text = joinAll(paragraphs(pre));
     return !text || fold(text) === fold(standard) ? null : text;
 }

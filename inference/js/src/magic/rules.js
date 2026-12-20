@@ -11,11 +11,17 @@ const TEMPLATES = {
     sagaCreature: 'magic/M15/SagaCreature',
     class: 'magic/M15/Class',
     adventure: 'magic/M15/Adventure',
-    land: 'magic/M15/Main'
+    land: 'magic/M15/Main',
+    emblem: 'magic/M20/Emblem',
+    archetypes: 'magic/M20/Archetypes',
+    mechanic: 'magic/M20/Mechanic',
+    mechanicEmblem: 'magic/M20/MechanicEmblem',
+    map: 'magic/Spotlight/Map'
 };
 const TEXTLESS_LAND_TEMPLATE = 'magic/M15/Land';
 const LAND_TYPE = /(?<![\p{L}\p{N}_])land(?![\p{L}\p{N}_])/iu;
 const TOKEN_TYPE = /(?<![\p{L}\p{N}_])token(?![\p{L}\p{N}_])/iu;
+const EMBLEM_TYPE = /^\s*emblem(?![\p{L}\p{N}_])/iu;
 const LEVEL_UP = /(?<![\p{L}\p{N}_])level up(?![\p{L}\p{N}_])/iu;
 const LEVEL_RANGE = /^\p{Nd}+\s*(?:-\s*\p{Nd}+|\+)$/u;
 
@@ -28,6 +34,10 @@ const TOKEN_NAME_LEFT = 90;
 const LOW_TYPE_BASELINE = 880;
 const TALL_WALKER_TYPE_BASELINE = 590;
 const LEVEL_LABEL_RIGHT = 225;
+const ARCHETYPES_NAME_BASELINE = 70;
+const MECHANIC_NAME_BASELINE = 300;
+const MAP_NAME_BASELINE = 88;
+const MAP_FAMILIES = new Set(['main', 'token']);
 
 const FAMILY_LAYOUTS = {
     main: 'main',
@@ -38,7 +48,12 @@ const FAMILY_LAYOUTS = {
     sagaCreature: 'saga',
     class: 'class',
     adventure: 'adventure',
-    land: 'land'
+    land: 'land',
+    emblem: 'emblem',
+    archetypes: 'archetypes',
+    mechanic: 'reminder',
+    mechanicEmblem: 'reminder',
+    map: 'main'
 };
 const ROTATED_TEMPLATES = {
     split: 'magic/M15/Split',
@@ -64,8 +79,11 @@ const FACE_LAYOUTS = {
     day: 'transform',
     night: 'transform',
     modal_front: 'modal',
-    modal_back: 'modal'
+    modal_back: 'modal',
+    back_triangle: 'transform',
+    battle: 'transform'
 };
+const BATTLE_FACE_NAME_LEFT = 172;
 const FRAME_TEMPLATES = {
     Classic: new Set(['Main', 'Saga', 'Split', 'Token', 'Walker']),
     M20: new Set(['Token'])
@@ -175,6 +193,16 @@ function hasFaceSymbol(name, found) {
     return Boolean(name) && found !== 'token' && low < name.left && name.left < high;
 }
 
+export function battleFace(lines) {
+    const name = first(lines.filter(line => line.region === 'name'));
+    return Boolean(name && name.left > BATTLE_FACE_NAME_LEFT);
+}
+
+export function shownLayout(card) {
+    if (card.layout !== 'battle') return card.layout;
+    return FACE_LAYOUTS[card.faceSymbol] ?? card.layout;
+}
+
 export function facts(lines) {
     const regions = byRegion(lines);
     const name = first(regions.name ?? []);
@@ -184,7 +212,39 @@ export function facts(lines) {
     result.colorIndicator = Boolean(kind && kind.left > INDICATOR_TYPE_LEFT);
     if (result.family === 'walker')
         result.tall = Boolean(kind && kind.baseline < TALL_WALKER_TYPE_BASELINE);
-    return result;
+    return { ...result, ...nameFacts(name, kind, regions) };
+}
+
+function nameFacts(name, kind, regions) {
+    const typeText = (regions.type ?? []).map(textOf).join(' ');
+    const centre = name ? (name.left + name.right) / 2 : null;
+    return {
+        nameBaseline: name ? name.baseline : null,
+        nameCentred: Boolean(name && Math.abs(centre - WIDTH / 2) < CENTERED),
+        typed: Boolean(kind),
+        emblemType: Boolean(kind && EMBLEM_TYPE.test(typeText))
+    };
+}
+
+function isMap(lineFacts, visual) {
+    const { family, nameBaseline, nameCentred } = lineFacts;
+    return MAP_FAMILIES.has(family) && seenFace(visual) && nameCentred
+        && nameBaseline < MAP_NAME_BASELINE;
+}
+
+function helperFamily(lineFacts) {
+    if (lineFacts.typed) return lineFacts.emblemType ? 'emblem' : null;
+    if (lineFacts.nameBaseline < ARCHETYPES_NAME_BASELINE) return 'archetypes';
+    if (lineFacts.nameBaseline < MECHANIC_NAME_BASELINE) return 'mechanic';
+    return 'mechanicEmblem';
+}
+
+function cardMagicianFamily(lineFacts, visual) {
+    const baseline = lineFacts.nameBaseline ?? null;
+    if (visual.renderer !== 'card-magician' || baseline === null) return null;
+    if (isMap(lineFacts, visual)) return 'map';
+    if (visual.frame !== 'M20') return null;
+    return helperFamily(lineFacts);
 }
 
 export function framedTemplate(template, frame) {
@@ -199,6 +259,11 @@ function seenFace(visual) {
 }
 
 function settledFacts(lineFacts, visual) {
+    const special = cardMagicianFamily(lineFacts, visual);
+    if (special) {
+        const template = TEMPLATES[special];
+        return { ...lineFacts, family: special, template, tallToken: false };
+    }
     if (lineFacts.tallToken && seenFace(visual))
         return { ...lineFacts, family: 'main', template: TEMPLATES.main };
     if (visual.frame === 'M20' && lineFacts.family === 'main')
@@ -223,7 +288,7 @@ function sourceTemplateOf(visual, family, template, layout) {
 }
 
 function frameColorOf(visual, rotated) {
-    if (visual.renderer !== 'card-magician' || rotated) return null;
+    if (visual.renderer !== 'card-magician' || rotated || visual.clear) return null;
     return frameColor(visual.frameColor ?? null);
 }
 

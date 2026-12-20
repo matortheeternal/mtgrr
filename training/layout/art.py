@@ -61,6 +61,12 @@ ABOVE_TYPE = {'magic/M15/Main': 43, 'magic/M15/Adventure': 43, 'magic/M15/Token'
 # the art's usual height) is not trusted to place the art.
 ANCHOR_RANGE = (0.6, 1.4)
 
+# Card Magician's M20 helpers and Spotlight maps, cut as the templates they
+# were read as before they had their own: archetype and mechanic cards have no art.
+BOXES.update({'magic/M20/Emblem': BOXES['magic/M15/Token'], 'magic/M20/MechanicEmblem': BOXES['magic/M15/Token'],
+              'magic/Spotlight/Map': BOXES['magic/M15/Main']})
+ABOVE_TYPE.update({'magic/M20/Emblem': ABOVE_TYPE['magic/M15/Token'], 'magic/Spotlight/Map': ABOVE_TYPE['magic/M15/Main']})
+
 
 def template_boxes(card, clear=False):
     """The usual boxes for a card (layout/rules.py card_facts())."""
