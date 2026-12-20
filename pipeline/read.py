@@ -71,10 +71,10 @@ assembly = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(assembly)
 
 DEFAULTS = {
-    'detector': 'data/detector/det-3/best.pt',
-    'masks': 'data/detector/det-3/masks.npz',
-    'recognizer': 'data/recognizer/crnn-4/best.pt',
-    'visual': 'data/visual/vis-1',
+    'detector': 'data/detector/det-5/best.pt',
+    'masks': 'data/detector/det-5/masks.npz',
+    'recognizer': 'data/recognizer/conv-6/best.pt',
+    'visual': 'data/visual/vis-4',
     'art_visibility': 'data/layout/art-visibility.npz',
 }
 NOT_A_CARD = 'not a card: no name or type line found'
