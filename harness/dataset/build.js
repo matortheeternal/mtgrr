@@ -3,7 +3,7 @@
 //
 //   <dataset>/runs/{train,val,test}/run.json   (harness/card-magician/cli.js --split)
 //   <dataset>/runs/train-<name>/run.json       (optional extra runs of a split)
-//   node harness/dataset/build.js <dataset>
+//   node harness/dataset/build.js <dataset> [--split val ...]
 //
 // Writes <dataset>/index/<split>.jsonl, one line per face image: the image and
 // label paths (relative to the dataset) and the image's answer key. A card is
@@ -142,14 +142,16 @@ async function harnessProvenance() {
 async function main() {
     const { values, positionals } = parseArgs({
         allowPositionals: true,
-        options: { 'build-note': { type: 'string' } }
+        options: { 'build-note': { type: 'string' }, split: { type: 'string', multiple: true } }
     });
     if (positionals.length !== 1)
-        throw new Error('Usage: node harness/dataset/build.js <dataset directory> [--build-note <why mixed builds are acceptable>]');
+        throw new Error('Usage: node harness/dataset/build.js <dataset directory> [--split <split>...] '
+            + '[--build-note <why mixed builds are acceptable>]');
     const datasetDirectory = path.resolve(positionals[0]);
     await mkdir(path.join(datasetDirectory, 'index'), { recursive: true });
     const splits = {};
-    for (const split of SPLITS) splits[split] = await indexSplit(datasetDirectory, split);
+    // --split indexes only those splits, e.g. a re-rendered val.
+    for (const split of values.split ?? SPLITS) splits[split] = await indexSplit(datasetDirectory, split);
     const allRuns = Object.values(splits).flatMap(info => Object.values(info.runs));
     const splitFiles = new Set(allRuns.map(info => info.split.file));
     if (splitFiles.size !== 1) throw new Error(`Splits come from different split files: ${[...splitFiles]}`);
@@ -170,7 +172,7 @@ async function main() {
         name: path.basename(datasetDirectory),
         builtAt: new Date().toISOString(),
         renderer: 'card-magician/M15',
-        answerKeySchema: (await readJsonLines(path.join(datasetDirectory, splits.train.index)))[0]?.key.schema,
+        answerKeySchema: (await readJsonLines(path.join(datasetDirectory, Object.values(splits)[0].index)))[0]?.key.schema,
         split: {
             version: allRuns[0].split.version,
             file: splitFile,
