@@ -12,7 +12,8 @@
 // design that would lose text a reader must see (a Classic split's fuse text,
 // a mana cost on a Map).
 import { sha256 } from '../../lib/hash.js';
-import M15Converter, { Rejection } from './m15.js';
+import Rejection from '../../lib/Rejection.js';
+import M15Converter from './m15.js';
 
 // The Spotlight Map frame is drawn, as in canon, only on the back face of a
 // transforming card, when that face is a Land or Legendary Land (so never

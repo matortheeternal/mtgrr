@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Rejection } from '../../card-magician/designs/m15.js';
+import Rejection from '../../lib/Rejection.js';
 import { scryfallCard } from './scryfall.js';
 
 // Card Magician's short mana notation ("2GW") in braces, as mana-scribe writes it.

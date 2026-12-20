@@ -8,7 +8,7 @@
 // syntax to MSE's tagged text: {X} symbols become <sym> runs, _emphasis_
 // becomes <i>. MSE italicizes reminder text itself, as Card Magician does.
 import { sha256 } from '../../lib/hash.js';
-import { Rejection } from '../../card-magician/designs/m15.js';
+import Rejection from '../../lib/Rejection.js';
 
 // Stylesheets by layout, with how often each is picked.
 export const STYLES = {

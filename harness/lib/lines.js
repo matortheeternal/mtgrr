@@ -1,0 +1,155 @@
+// Groups the glyphs and symbols a renderer drew into text lines, for training
+// and testing a line recognizer on exact crops.
+//
+// Glyphs on one baseline in one region form a line; inline symbols join the
+// line whose text they sit on. Each line has its rectangle in canvas user
+// space (before the paint transform) and that transform, so rotated text (split
+// and aftermath halves) is cropped upright. The transcription is what was
+// drawn: curly quotes, dashes and symbols such as {T}, with spaces read from
+// the gaps between them.
+
+// Vertical extent of a line crop, in font sizes from the baseline.
+export const LINE_TOP = 1.0;
+export const LINE_BOTTOM = 0.35;
+
+function sameMatrix(a, b) {
+    return a.every((value, index) => Math.abs(value - b[index]) < 1e-6);
+}
+
+// Groups the glyphs of a region by baseline, in the order they were painted.
+function baselineLines(glyphs) {
+    const lines = [];
+    for (const glyph of glyphs) {
+        const line = lines.find(candidate => candidate.region === glyph.region && candidate.part === glyph.part
+            && Math.abs(candidate.baseline - glyph.baseline) < 0.5 && sameMatrix(candidate.matrix, glyph.matrix));
+        if (line) line.items.push(glyph);
+        else lines.push({ region: glyph.region, part: glyph.part, baseline: glyph.baseline, matrix: glyph.matrix, items: [glyph] });
+    }
+    return lines;
+}
+
+// A symbol belongs to the line in its region whose text band its middle falls in.
+function attachSymbol(lines, symbol) {
+    const middle = (symbol.top + symbol.bottom) / 2;
+    let best = null;
+    for (const line of lines) {
+        if (line.region !== symbol.region || line.part !== symbol.part || !sameMatrix(line.matrix, symbol.matrix)) continue;
+        const size = Math.max(...line.items.filter(item => !item.symbol).map(item => item.size));
+        const top = line.baseline - LINE_TOP * size;
+        const bottom = line.baseline + LINE_BOTTOM * size;
+        if (middle < top || middle > bottom) continue;
+        const distance = Math.abs(middle - (line.baseline - size * 0.35));
+        if (!best || distance < best.distance) best = { line, distance };
+    }
+    if (best) best.line.items.push(symbol);
+    return Boolean(best);
+}
+
+// Lines of symbols alone (a mana cost), grouped by their vertical band.
+function symbolLines(symbols) {
+    const lines = [];
+    for (const symbol of symbols) {
+        const line = lines.find(candidate => candidate.region === symbol.region && candidate.part === symbol.part
+            && Math.abs(candidate.top - symbol.top) < (symbol.bottom - symbol.top) / 2
+            && sameMatrix(candidate.matrix, symbol.matrix));
+        if (line) line.items.push(symbol);
+        else lines.push({ region: symbol.region, part: symbol.part, top: symbol.top, matrix: symbol.matrix, items: [symbol] });
+    }
+    return lines;
+}
+
+// A space is read from the gap between neighbors: 0–0.075 em without one,
+// 0.225–0.3 em with one, for glyphs and symbols alike. Painted space glyphs
+// cannot be used, because Card Magician paints some of them at the start of
+// the line instead of where they are. Renderers that paint them in place
+// (MSE, which also narrows the space after a comma to about 0.13 em) pass
+// `paintedSpaces`: within a field, a space is wherever one was painted
+// between two marks; between fields (a cost badge and its colon), it is
+// still read from the gap.
+const SPACE_GAP = 0.15;
+
+function transcribe(items, size, paintedSpaces) {
+    const sorted = [...items].sort((a, b) => a.x - b.x);
+    const visible = sorted.filter(item => !item.space);
+    let text = '';
+    let previous = null;
+    let painted = false;
+    for (const item of sorted) {
+        if (item.space) {
+            painted = previous !== null;
+            continue;
+        }
+        if (previous) {
+            const gap = (item.x - previous.right) / size > SPACE_GAP;
+            if (paintedSpaces && item.field === previous.field ? painted : gap) text += ' ';
+        }
+        text += item.text;
+        previous = item;
+        painted = false;
+    }
+    return { text, visible };
+}
+
+// Text on one baseline can belong to separate boxes. Rules text is not
+// justified, so a gap of more than an em starts a new line.
+const SEGMENT_GAP = 1.0;
+
+function splitAtGaps(line) {
+    const glyphs = line.items.filter(item => !item.symbol);
+    const size = glyphs.length ? Math.max(...glyphs.map(item => item.size))
+        : Math.max(...line.items.map(item => item.bottom - item.top));
+    const items = [...line.items].sort((a, b) => a.x - b.x);
+    const segments = [];
+    for (const item of items) {
+        const current = segments.at(-1);
+        if (current && (item.x - current.right) / size <= SEGMENT_GAP) {
+            current.items.push(item);
+            current.right = Math.max(current.right, item.right);
+        } else {
+            segments.push({ ...line, items: [item], right: item.right });
+        }
+    }
+    return segments;
+}
+
+function finish(line, paintedSpaces) {
+    const glyphs = line.items.filter(item => !item.symbol && !item.space);
+    const size = glyphs.length ? Math.max(...glyphs.map(item => item.size)) : null;
+    const symbolHeight = Math.max(0, ...line.items.filter(item => item.symbol).map(item => item.bottom - item.top));
+    const { text, visible } = transcribe(line.items, size ?? symbolHeight, paintedSpaces);
+    if (!visible.length) return null;
+    const left = Math.min(...visible.map(item => item.x));
+    const right = Math.max(...visible.map(item => item.right));
+    let top;
+    let bottom;
+    if (size) {
+        top = line.baseline - LINE_TOP * size;
+        bottom = line.baseline + LINE_BOTTOM * size;
+    } else {
+        top = Math.min(...visible.map(item => item.top));
+        bottom = Math.max(...visible.map(item => item.bottom));
+    }
+    const fonts = [...new Set(glyphs.map(item => item.font))];
+    return {
+        region: line.region, ...(line.part && { part: line.part }), text,
+        box: [left, top, right, bottom].map(value => Math.round(value * 1000) / 1000),
+        matrix: line.matrix, fontSize: size, fonts,
+        symbols: visible.filter(item => item.symbol).length
+    };
+}
+
+/**
+ * Groups drawn glyphs and symbols into text lines, in reading order. Glyphs
+ * are {region, part, text, space, x, right, baseline, size, font, matrix};
+ * symbols are {region, part, text, symbol: true, x, right, top, bottom,
+ * matrix}. Positions are in the user space of their matrix. With
+ * `paintedSpaces`, spaces come from the painted space glyphs, not from gaps.
+ */
+export function linesFromItems(glyphs, symbols, { paintedSpaces = false } = {}) {
+    const lines = baselineLines(paintedSpaces ? glyphs : glyphs.filter(glyph => !glyph.space));
+    const loose = symbols.filter(symbol => !attachSymbol(lines, symbol));
+    const all = [...lines, ...symbolLines(loose)].flatMap(splitAtGaps).map(line => finish(line, paintedSpaces)).filter(Boolean);
+    // Reading order: by region as painted, then top to bottom.
+    all.sort((a, b) => a.region.localeCompare(b.region) || a.box[1] - b.box[1] || a.box[0] - b.box[0]);
+    return all;
+}

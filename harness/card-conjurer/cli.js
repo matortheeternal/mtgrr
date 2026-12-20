@@ -16,7 +16,8 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { parseArgs } from 'node:util';
 import { readEgghubCards } from '../card-magician/designs/egghub.js';
-import M15Converter, { Rejection } from '../card-magician/designs/m15.js';
+import M15Converter from '../card-magician/designs/m15.js';
+import Rejection from '../lib/Rejection.js';
 import { sampleDesigns } from '../card-magician/designs/sample.js';
 import SymbolNormalizer, { loadManaScribe } from '../card-magician/designs/symbols.js';
 import { listArt, pickArtSlots } from '../card-magician/project/art.js';
@@ -26,7 +27,7 @@ import CardConjurerApp from './app/CardConjurerApp.js';
 import Resizer from './app/resize.js';
 import { LAYOUTS, scryfallCard } from './designs/scryfall.js';
 import { collectorInfo, frameOf } from './designs/variety.js';
-import { creditNames } from '../card-magician/project/footer.js';
+import { creditNames } from '../lib/footer.js';
 import { cardLines } from './labels/lines.js';
 import { coloredSymbols, withPhyrexian } from '../card-magician/designs/variants.js';
 

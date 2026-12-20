@@ -14,6 +14,7 @@ import {
     convertFlavorText, convertRulesText, hasMarkupCharacters,
     splitPowerToughness, splitTypeLine
 } from './text.js';
+import Rejection from '../../lib/Rejection.js';
 import { readFace } from './egghub.js';
 import { anyNonLatin } from './script.js';
 
@@ -88,13 +89,6 @@ const TRAILING_PT = /\s*\[([^\[\]\/]+\/[^\[\]\/]+)\]\s*$/;
 // "6+ | ..." is Card Magician's syntax for Station abilities, so a die-roll
 // table written that way would render as a Station card.
 const STATION_SYNTAX = /\d+\+ \| /;
-
-export class Rejection extends Error {
-    constructor(reason) {
-        super(reason);
-        this.reason = reason;
-    }
-}
 
 function rarityOf(card, seed) {
     const rarity = RARITIES[String(card.rarity ?? '').toLowerCase()];

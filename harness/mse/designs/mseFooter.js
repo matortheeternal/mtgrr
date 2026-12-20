@@ -7,7 +7,7 @@
 // ("additional credit"), a vorthos box (footnote) and a secondary copyright
 // line (legal text).
 import { sha256 } from '../../lib/hash.js';
-import { footerFields } from '../../card-magician/project/footer.js';
+import { footerFields } from '../../lib/footer.js';
 
 const NUMBER_STYLES = ['0001', '001/099', '001', '1/99', '1', '0001/0099'];
 const LANGUAGES = ['DE', 'FR', 'IT', 'ES', 'PT', 'JA', 'KO', 'RU'];

@@ -1,8 +1,8 @@
 // Splits the marks the canvas tracker recorded on Card Conjurer's card canvas
 // (app/tracker.js) into text lines, grouped as Card Magician's are, with the
 // same region names. Positions are in the card canvas's pixels.
-import { LINE_BOTTOM, linesFromItems } from '../../card-magician/labels/lines.js';
-import { hybrid } from '../../card-magician/labels/symbols.js';
+import { hybrid } from '../../lib/hybrid.js';
+import { LINE_BOTTOM, linesFromItems } from '../../lib/lines.js';
 
 // Card Conjurer's text boxes, by their key in card.text, and its collector
 // information, by its key in card.bottomInfo (setBottomInfoStyle). The

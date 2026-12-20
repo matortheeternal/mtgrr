@@ -4,7 +4,7 @@
 // bottom of the card, with the same choices as the Card Magician harness's
 // footers (card-magician/project/footer.js).
 import { sha256 } from '../../lib/hash.js';
-import { footerFields } from '../../card-magician/project/footer.js';
+import { footerFields } from '../../lib/footer.js';
 
 // Auto frames by how often they are picked (creator/index.html #autoFrame).
 export const FRAMES = [

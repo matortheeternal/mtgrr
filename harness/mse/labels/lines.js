@@ -1,8 +1,8 @@
 // Splits the glyphs and symbols an MSE render recorded (MSE_RENDER_LABELS;
 // src/render/labels.cpp in the mtgrr-labels branch) into text lines, grouped
 // as Card Magician's are, with the same region names.
-import { LINE_BOTTOM, LINE_TOP, linesFromItems } from '../../card-magician/labels/lines.js';
-import { hybrid } from '../../card-magician/labels/symbols.js';
+import { hybrid } from '../../lib/hybrid.js';
+import { LINE_BOTTOM, LINE_TOP, linesFromItems } from '../../lib/lines.js';
 
 // MSE font sizes are in points, and its internal units are pixels at 96 dpi.
 export const EM_PER_POINT = 96 / 72;
