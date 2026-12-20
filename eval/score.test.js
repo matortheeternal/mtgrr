@@ -66,6 +66,29 @@ describe('compareImage', () => {
     });
 });
 
+describe('alike layouts', () => {
+    test('a MechanicEmblem card\'s emblem and reminder layouts are one', () => {
+        const key = { ...KEY, layout: 'emblem', template: 'magic/M20/MechanicEmblem' };
+        assert.deepEqual(compareImage(key, { ...key, layout: 'reminder' }).filter(r => !r.correct), []);
+        assert.equal(compareImage(key, { ...key, layout: 'main' }).filter(r => !r.correct).length, 1);
+    });
+});
+
+describe('out of scope', () => {
+    test('text with an accented letter is counted but not scored', () => {
+        const key = { ...KEY, fields: { ...KEY.fields, name: 'Séance Bear', rulesText: 'Æther burst' } };
+        const report = score([{ image: 'a.jpg', key }], new Map([['a.jpg', KEY]]));
+        assert.equal(report.imageErrors, 0);
+        assert.equal(report.outOfScope, 2);
+        assert.equal(report.fields.name, undefined);
+        assert.equal(report.reading.characters, 0);
+    });
+
+    test('typography outside ASCII stays in scope', () => {
+        assert.deepEqual(wrongFields(predict({ typeLine: 'Creature — Bean' })), ['typeLine']);
+    });
+});
+
 describe('score', () => {
     test('counts an image once however many fields are wrong, and flavor separately', () => {
         const rows = [

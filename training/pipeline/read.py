@@ -367,6 +367,7 @@ def main():
     parser.add_argument('images', nargs='*')
     parser.add_argument('--dataset', help='read and score a dataset split instead')
     parser.add_argument('--split', default='val')
+    parser.add_argument('--sample', help='with --dataset, read only the images this file lists (eval/sample.py)')
     parser.add_argument('--out', required=True, help='JSON lines for images; a directory for a dataset')
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--failures', default='20')
@@ -389,6 +390,10 @@ def main():
     if args.dataset:
         with open(os.path.join(args.dataset, 'index', f'{args.split}.jsonl')) as file:
             paths = [json.loads(line)['image'] for line in file if line.strip()]
+        if args.sample:
+            with open(args.sample) as file:
+                listed = {line.strip() for line in file}
+            paths = [path for path in paths if path in listed]
         os.makedirs(args.out, exist_ok=True)
         predictions = os.path.join(args.out, 'predictions.jsonl')
     else:
@@ -423,7 +428,8 @@ def main():
     if args.dataset:
         subprocess.run(['node', os.path.join(ROOT, 'eval/cli.js'), '--dataset', args.dataset, '--split', args.split,
                         '--predictions', predictions, '--failures', args.failures,
-                        '--report', os.path.join(args.out, 'report.json')], check=True)
+                        '--report', os.path.join(args.out, 'report.json'),
+                        *(['--only-predicted'] if args.sample else [])], check=True)
 
 
 if __name__ == '__main__':

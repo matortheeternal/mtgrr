@@ -43,7 +43,8 @@ async function main() {
     await writeFile(reportFile, JSON.stringify(report, null, 2) + '\n');
 
     console.log(`${report.images} images, ${report.imageErrors} with primary-field errors `
-        + `(${report.errorsPer100} per 100), ${report.missing} missing, ${report.flavorErrors} with flavor errors`);
+        + `(${report.errorsPer100} per 100), ${report.missing} missing, ${report.flavorErrors} with flavor errors, `
+        + `${report.outOfScope} fields out of scope`);
     console.log(`Reading (text box, line structure ignored): ${report.reading.errors} images wrong, `
         + `character error rate ${percent(report.reading.characterErrorRate)}`);
     console.log('\nfield            errors   char error rate');

@@ -1,0 +1,1732 @@
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Dig for Evidence 935e3609.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/RU04Eyeless Weaper 4f1bb1da.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Othra's Glory c9fc9190 - front.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/S-A Day at the Beach 197af9dd.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Church Cleanser 21edf0bc.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Scian Éadóchas 8deccd09.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/red and white Cleric 11SRC c67a4f6b.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/World on the Brink 8de36ccb.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Hody Jones, Hollow Idealist ee0034cb.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/CC02Royal Tram 680e0f29.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Game Master edf800bf.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Wish-Keeper 70ebc71b.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Personal Gain 037f16dd.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Arthur Icgasan 53a54b31.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Overgrown Enclave d56542c4.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Charming Pastures 9fe2dca6.jpg
+runs/cm/runs/val/batches/batch-0000/project/dist/mtgrr/Arcane Anomaly 6763ac26.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Guth Deichniúr Fear 218931da.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Chūnibyō Weeb 25680b30.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Moorlani Muse aba8dce1.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Ah, Dungeon Food! ba219eac.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Exl, Faerie Eater e7c82687.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Plains dc2865e2.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/MIDA Multi-Tool 5114d668.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Ba, the Sixth Sense 8c3d50bc - front.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Volcanic Rat bfcf765a.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/ZT12 The Iron God 8731b6c4.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/The Nine Gates 02a8ab8f.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Dread Wastes Marauder 0cf83fa0.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Kalmatar, the Hungering Maw 252b669d.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Might of Sakarias bfd5a725.jpg
+runs/cm/runs/val/batches/batch-0001/project/dist/mtgrr/Selenia, False Hope 6475a7b2.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Unassuming Hooptie_VRD 1285488b.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Snack Time f932d4dc - front.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Wary Bargainer 8f6fc0ae - back.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Song of the Dragons ab142987.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Titan's Tomb 88c01c6e.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Ravenous Taken Acolyte 3fc8b1bc.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/We Are the Many 49f5685d.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Latent Revival 4581b701.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Aarie, Worldwalker bd469d3c.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Ritual at Usi Wamane 16c1295f.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/CW15Fool's Doom 6a9b7796.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Swamp ddd02b14.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Plannetary Annihilation e560e78c.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Magnus, the Soul Stealer d5e818ec.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Pursuit of Perfection f6f6b6c7.jpg
+runs/cm/runs/val/batches/batch-0002/project/dist/mtgrr/Call a2f735a6.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Tch'Za, the Jaws of Darkness 7267cf66.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Calmkin Retreat 6dac6396.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Wooded Ward 85a09d0f.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Darkhand Enterprises_VRD c78c464e.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Return from the Fallen 2db8a7bf.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Island_KOD 2f4a92e8.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/He Who Wondered 5b3159b3.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/CW09Moth of the Dreamshrine b6665600.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/UB10Grim Dreams 3f096b25.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Niko, Defier of Fate 06e2607e.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Catch the Myth + Catch the Mist f7797838.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Revelation of Mirrors 90128647.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Poro Army 426d3453.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Darkrot Borderpost de2b5d5d.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Elf Insert 9fbb68fb.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/The Sisters of Prophecy 0f0b465e.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Priestess of the Pandesal c91ea381.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/The Oro Jackson f0980365.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Citadel Angel 45844d6c.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Qi Shackle e5beb8f9.jpg
+runs/cm/runs/val/batches/batch-0003/project/dist/mtgrr/Traveler's Bo-Staff ab2d68c3.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Unhallowed Beliefs aeeb03b7.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/The Skylight Observatory e9800f88.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Husk aabbce7b.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Madotsuki, Dream Walker 87ee37d8.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Warden of the Divine Court e3517f03.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Archons' Prowess 4b813f8c.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Game Theorist 73791175.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Wetlands 47c6a294.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Daring Skydiver 8ac98757.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Forest 88922cec.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/An Cinn Ag Dó a8856890.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Treasure dc3f381a.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Forest (SLK) 4ebe34c3.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/UM20Isma's Memory c0690cef.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Watcher's Companion 50e350d7.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/UB04 Masked Horror, Shadow of Scorn 242ef396.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/MONSOON 319f705e.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Mantra of Possibility 41cdbe0a.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Visceral Attack 20251976.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Ephara, Rebuilding Architect 66ba610f.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Laboon, Loyal Island Whale 18c4731b.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Deserter's Drake eb3e5614.jpg
+runs/cm/runs/val/batches/batch-0004/project/dist/mtgrr/Miraculous Forecast 4da3250f.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Ardy, Youthful Geomancer ab99dbe7.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Salva Tore dcdcbba2.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Toxic-Tail Bot 389c7927.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Vicious Cleaner_PRO_SRC 74cf601e.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Aunty Ruina 696b36b0.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Island b9b059a1.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Everlost Memory 28e78307.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Power Lines e7d547b1.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Acolyte of Artifice 15fcf01a.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Aelementiri Pilgrimage ad6cd0c9.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Impulse Amplifier 375ebc59.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Felhide Rampage 1f02c82d.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Onele Cheats Death 7a014439.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Balanced Dayan 65554119.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Revelation of Steel 995480ab.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/The Rathi Overlay b6247afa.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Sanguine Castigator e6cd7044.jpg
+runs/cm/runs/val/batches/batch-0005/project/dist/mtgrr/Mai, Running Free 32d5b0f2.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Taysir the Infinite 6e9e19e8.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Inquisitor's Strike 410d8cde.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Lumira, Diviner Polaris a332d606.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Greenfang Warden 51a511af.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Mountain 5d182037.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Stay In Your Coma f7595ea0.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/RW02Godseeker of the Pantheons 48fadca0.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Searoalite Refractor 057e1cdf.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Order of the Tribunal 9b99f5ab.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Lair Butler_VRD 2c440ca5.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Forest (FTL) f23e1c3d.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Eye of Api 45096901.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Razing of the Flatlands 4cfd1b99.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Storybook Steed 313cf6d3.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Blessed Radiance 4fb9eaec.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Subscribe + Like 58a4dcde.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/The Planar Portal f9823d39.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/Revolt of the Stilkin 70493ea1.jpg
+runs/cm/runs/val/batches/batch-0006/project/dist/mtgrr/MW01The White Lady, Pale Root 75377ed3.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Sewer Serpent a741c895.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Shroud of Disguise 1370f90f.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Mystic Invocation cbd6291f.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Miss Fortune, the Wheel ce604094.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Cremated Furnace Spirit 0f83c5a3.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/RR01 Chaos Strike abe219d6.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/N's Servine e4cfe5c1.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/UB09 Valley of the Brain Collectors 6b5e3453.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/The Merchants of Shansa 2817404c.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Indentured Artisan 64978e82.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Forest (MXT) 1722b558.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Vault Lampbearer cb268e9b.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Knighting of Sir Jack fea95a7b.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Take Back the Stage ef6d9f6e.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Moria, One Thousand Shadows e8237d99.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Ochiro's Charm 8d03c57c.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Dormant Shrieker c803ac87 - back.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/ZT07 Horror 7bc41d64.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Echo of Form + Echo of Time f3630edc.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Forest 87c81db4.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Primal Regent 1e4c61fc.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Lotus Bud ff38ec6d.jpg
+runs/cm/runs/val/batches/batch-0007/project/dist/mtgrr/Cailín na Duilliúr d6741f41.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Final Stand 25fd2b17.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Gryla Canyon_L3 39124e1b.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Mountain aad10185.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/RU04 Zernebeth 20634cf7.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Equilibrium Wave cb0b914c.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Plains (OFF) 80a745ad.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Emissary of Hatred 265944db.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Writes-Account-of-Sin fd601a61.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Tranquil Gardens 5b4cf687.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Launcher Spider cada94e6.jpg
+runs/cm/runs/val/batches/batch-0008/project/dist/mtgrr/Veiled Grotto c7e80ab1.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Crusade of the Corpses d2dcbac8.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Nip, Dastardly Crook 3b71ed9d - back.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Nip, Dastardly Crook 3b71ed9d - front.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Trail's End 7b7786de.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Choking Demise f167c4b2.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/OPC Steam Vents ee8a5187.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Castle (SMB) ba26ad01.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/The Chase Eternal 58ba68ad.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Goomba Tower d000c175 - back.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Sevrox, Ascended 3e37a6d3.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Mountain 72aaac93.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Familiar of Zuvas d3e102b7.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Molly, Worldwalker 881941ac.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Efflorescent Woods 1fd16a2d.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Dumat, the Fogs As One e3d638ed.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Flesh Mantis 97224651.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/OVERFLOW() REV 107d3694.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Hunter's Axe eff26f50 - front.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Plains ULT2WAR 1 a7026261.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Equipment 872362ae.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/F.A.R.M. Squad f4187c4b.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Lavorious, the Oppressor 60b54a3d.jpg
+runs/cm/runs/val/batches/batch-0009/project/dist/mtgrr/Drown in Knowledge 51ccaf00.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/MG02The Mind of Unn 4ab151eb - back.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/MG02The Mind of Unn 4ab151eb - front.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Silly Little Guy 3cc674f6.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/On Borrowed Time bfbebcc0.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Overgrown Tomb (HK) 1d191bd6.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/black Minion 11VRD 8f8ee789.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Sentient Sentinel 559fc44c.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Artifact Insect 1f6833e9.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Seeker, a Spark Reborn 7f6fd3a7.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/CU13 — Rapid Iteration 44037dc7.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Siobhan, Moonlit Cantor b145fdc8.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Seal of Wisdom ae9819f3.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Vapid Abscondment bf3aac45.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Voyaging Protector 97267c30.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Arcane Recurve 8192d1db.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Undead Flapper c5c6d509.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Miss Fortune, the Wheel 297b746c.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Meabhair tri Abhar bfe49733.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/UR08 Lords of Rust f04e489d.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Scorpion's Torment 8c46ff82 - back.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Scorpion's Torment 8c46ff82 - front.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Forest (BOWS) 9a2c1298.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Appeal to Purity cf161fd7.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Breedable + Submissive 7e759242.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Chill + Netflix a6c616f5.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Evil Plan VRD 5fde9121.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Red Insect Soldier 0919be96.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Treasure CAP e194457c.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Coldblood 97f99c4b.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Lord Alo Rises 6fdfdfe3.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Scalebane's Regret ae78fdaf.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Mountain 6b611c6e.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Nkosi Enters the Veil c81d3ce8.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Ocari Dara, Spirefall 665b5445.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Stocked Pantry + Busy Kitchen e4212fba.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Based + Cringe e337f1a5.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Golem eb0f652a.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/God of the New World be10a883 - front.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Emblem 895fe9f6.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Thesis 04f5569a.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Takofuusen a9c25e76 - back.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Impetuous Stormcaller 57039688 - front.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/green Detective 11MSEMAR e3c57080.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Myrkalt, Shade-Bound_REV 617308d8 - back.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Chalice Dungeon a35904d3.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Plains 7e18938e.jpg
+runs/cm/runs/val/batches/batch-0010/project/dist/mtgrr/Plains caf42f30.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Reign of the Goblin King bb82cba5.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/CR05 Erk, Solemn Mage c2964a7e.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Josh, Undercity Slacker 9e80cbcb.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/CR09 Band of Brigands 89800d51.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Veles, Order Initiate 64b3defd - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Veles, Order Initiate 64b3defd - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Spider (UNV) e077ee96.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Bile Titan 70250924 - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Hello to a World 5a9d8248.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Visions of Hubris 2729399c.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Born for Entertainment a778911e.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/CAINE 42b59828.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Learning to Learn 5494503c.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Multiplanar Surveillance d3ead34c.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Spiritbound Manuscript 950aafcf.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Scarab's Will c58c202b - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Scarab's Will c58c202b - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Nevan, Lightning Contralto 8159fe2e - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/H.R.T + H.R.T 0cc09493.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Spirit Angel a7d8bbc0.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Fanged Helm 5496c775 - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Keled, Witness of the End 0a9d5d8f.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Spirit Illusion 40dc354e.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Tarase, the Third Charm 6c477878 - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Dragonfire Cannon 98e08a2e - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Ancient Majesty 5dcc0802.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Raid the Tomb aa09bef1 - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Raid the Tomb aa09bef1 - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Looming Spooks + Looming Spires 177d0e2d.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/UU08 Palace of Fallen Stars 89ff62a9.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Visit to the Dragon Master d915f489.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/UW11 Fires of Creation edf402f3.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Api, the First Thought f8643f3d - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/red and white Warrior 11HEX 2cedd187.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Forest 0f54d89e.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/The Hero's Journey 6c19e2a3.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Ritual Staff c15dfe48 - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Take Fate 166436de.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Star, At Journey's End ef483957 - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Jellyfish ec2a5d71.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Unexpected Guests c1997f88.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/On an Adventure 08f2cb52.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/ZZZ Tech-Ruin acadd474.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Pet of Vagabond aba3232b.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Indoctrined Traditions b00f3fe3.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Rise of the Morthroi 305ce592.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Guardian G1 75971a14.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/white Human 11CAP 7e6b5466.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Mountain 0abda81a.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Offering 74fed67a.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Island 44a879ac.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/black Zombie Insect 11HEX dfe66172.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Conan, the Reprised Hero 2fa1b22a.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/All-Mother's Soul 7071badb.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Jericho Hudson 7c6013e2.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Moonspot 9b30cc50.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Compass 141a7560.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Into Despair + Into Glory cec5edae.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Charming's Noble Undertaking 5db514b9.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Root Fossil_REV 746cae53 - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/CB05 Irradiated Dead a5cb9e0a.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Eye Horror 5ebd46d8.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Fire with Fire ee53e73a.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/The Rule of Three d450d3bf.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Forest (HK) 9cd200aa.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Charge Past + Charge Over 486817d1.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Famished Trinketmaw 38a34f34.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Kojo Joins the Cause 59ad6fbc.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Island c3db45ee.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/green Horror 66MSEMAR 763c081f.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Plains (SLK) 5bdd8719.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/ARK Draft Archetypes 6c2b7614.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Warrior Cat 828d25de.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Jaka, the Notorious 9cd6a9d0 - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Jaka, the Notorious 9cd6a9d0 - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Mumuta b7efb265 - back.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Mumuta b7efb265 - front.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/CU10 Training Dummy 8f47571c.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Mountain (DF) 4a341747.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Dawnbringer Crusade 34cda6a2.jpg
+runs/cm/runs/val/batches/batch-0011/project/dist/mtgrr/Arthur Learns the Truth 0eba449d.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Liliana Emblem 3fc0cae6.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/colorless Fox Shapeshifter 11KDT f4b3e522.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Island (FAC) 09d686ec.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Portal ea20e880.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Arthur Fights the Bonemen e65dd0d0.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Promising Understudy 8a67dd83.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/S-The Hero's Bride accd9e90.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Rhapsody in Blue 9896e4a7 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Mountain (3RD) f648b10b.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Medical Field f3f0c408.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Swamp e05e717e.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/The Meeting in the Tower 08aac3e2.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Tezzeret, Bolas's Seeker d34f9f51.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/S-Go Kill a Jabberwock! 2f25d8ca - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Memory fa59aad9.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Trinket Infuser 62f379bb.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Berkus Stratagem 7e610fd8 - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Forest 5db9e1f1.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Cat Warrior 2f9a4d6f.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Savathûn, Lucent Mother 821a6cf0 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Kyukkyu-kun 79553402 - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Kyukkyu-kun 79553402 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Binding of the Elves 828e8e1e.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Kos, Mother of the Nightmare eec8986c.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Fate of a Messenger b44008c6.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Report + Block cbac7fdb.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Island_CAP 62416dcc.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Furyborn ba18c5d7.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Victims of Fate ac6e583f.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Forest 16e21ffc.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/The World Expands 9d0c6cf8.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Ael, the Second Chance eaed8967 - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Worldview Shifter 4fed2d15.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Null, Blade of the Void adb57083.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Horde's Rebellion + Horde's Rage 9ebbf316.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Craven Ambush + Brave Charge 2b9456fc.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Appeal to Tradition 880407d3.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/The Doorman, Humble Servant 51c3cd24.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Senior Archivist 00be334c.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Out in the Cold 9eaaf106.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Deathtouch Gadget VRD 5c5308bf.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Baromar, Born Beyond 45c1be56 - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Baromar, Born Beyond 45c1be56 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Burst from the Woods 53e87d3a - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Bop + Flop 82d49905.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Mountain c190ea27.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Endless Recollection 7054a96d.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Constant Growth 3c61d3bb.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Island b4772795.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Clue (WLE) e6a14c57.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Sih, the Fourth Season a8e06775 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Quiverquill Scribe 585e9f70.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Beheaded, the Nomad 9cbc1f49.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Ghonil, Vhewter Master Emblem 3d6e885f.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Island 11ddd87c.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/CB05 Voidborn Tendrils 559b190e.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/The Life Blade c08f6f6b - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Forest 02e97382.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Ajani Emblem 902eabda.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Agnus, Voice of the People a800fd78.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/white Human Soldier 21CAP 25a5d9ac.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Appeal to Probability a91475ad.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Mountain 50eb81ad.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Velir the Sunderer 6a75a10b.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Paige, the Bookworm 33469289.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Grasp of Nature d90f1287 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Phenax, Brazen Thief_REV 7c9eba09 - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Chad + Virgin 4fe16a1a.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Drown It All in Blood a93e5302.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Flying Gadget VRD a9ab76b4.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Leogun c641a368.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Beating a Dead Horse aee06b15.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Kondira's Influence 054604f2 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Conch Horn 60fda616.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/First of the First cdb10236 - back.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/First of the First cdb10236 - front.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Pikmin 1d02039c.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/FYF Draft Archetypes e8c4922c.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Private Quarters + Public Area 5d6d2bbe.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Mountain bbb629ac.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/OVR Draft Archetypes 1cc56823.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/blue Bird 11KDT 1afea1e4.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Ameret, Faith and Fury 79565260.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Stellia Emblem CAP 51093c6a.jpg
+runs/cm/runs/val/batches/batch-0012/project/dist/mtgrr/Kensuke 55d9fc3e.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Time Bubble KDT 0a3a9736.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Paint the Town Red 9810f828 - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Mountain e7998d5f.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Council of Jokzi Ozo f9496d4b - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Council of Jokzi Ozo f9496d4b - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Kesha, Turning It Up 872a44cc - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Parvin Familiar 8809dd68.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Vampire bb62b11a.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Knight of Fallen Ralixa 1704257f.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Opening Bout d90bd000.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Barten, the Seeking Scholar 6f356496.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Mountain 004055aa.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/SCP-1762, Where The Dragons Went d5c797a5.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Demon 2 (HELL) fcc02669.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Mountain 33ea68c3.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Junk (FED) 575778df.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Kindra, the Last Legend bc13b50a.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Swamp 4a544890.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/UG10 The Choking Tower 0e4581ab.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Forest e4453ca8.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Seccom Masada-sensei 2adab329 - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Seccom Masada-sensei 2adab329 - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Rachel Foley 6153e611 - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Rember + Forgor 83e6ec3d.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Fiadhan of Oak and Moss dbe20c7f.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Walking Silverbeast f2eb3afd - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Ludolf, Packless 7b56475c.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Plains d32b8dca.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/green Plant Elemental 22CAP 8c1aca90.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Aduru Discovers Ndengo a833840f.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/The Puzzlebox REV 886478ed.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Swamp f1fd96bf.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Plains (DLK) 07290bd3.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/The Wind Blade 5930af8b - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Responses to Trauma 0db2b5f3.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Ancient Heart 0129f3f4 - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Citizen (SM) 23b378f6.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Plains baadf34d.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/The First Talebinding 5a00260e.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/The Fire Blade a0939ab7 - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Horizon Hatchery b6ef8f75 - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Periosteulent Wyrm 642e24ab.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Vex a67bf1d3.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Red Memory Emblem 2e7c02d0.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Examine ddf1e35d.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Beast Cutter ed777c61 - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Lilith, Seafaring Scribe Emblem 0690bff8.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Forsaken Prophet ee8e8fdd - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/La Squadra's Betrayal 92467d3b - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/La Squadra's Betrayal 92467d3b - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Nomad 9a16a638.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Island 40982cec.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Warqueen, Mechanical Mind 5ef1c7d2.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Locust's Wrath 181b3c7f - back.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Locust's Wrath 181b3c7f - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Mountain (DMC) 35d8293f.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Gatekeeping a17e4c76.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Grist, the World Hunger fedebed1.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Chaytiv, Who Chose To Know 0b85ff82.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Rooftop Slink_REV bbd5f940 - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Island (ARC) 08067014.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/black Nightmare 11VRD 32cda1bc.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Underdog Story 58eafa6f.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Jericho Emblem 73888ee3.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Koios, Reckoner 6ef4da78.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Logic + Facts 55a864c3.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Green Insect Peasant 31882ad6.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Human Wizard 126c7fb5.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Mountain (SLK) ebd4aa3a.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Forest (VOTV) d37d6f62.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Floralshell Yearling e88f1a7f - front.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Arvis, Who Dives the Eternities 90162422.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Silkfur Hunter a9061fe6.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/March of the Sentinels c08a985b.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Words Carved by Swords a6920cb5.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Sora, Ruler on High 8ac8743c.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Veldoris, Death's Speaker 4ba45c06.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Taken Eye 1943fe55.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Swamp 34b711e6.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Final Triumph c1a2f93b.jpg
+runs/cm/runs/val/batches/batch-0013/project/dist/mtgrr/Attack of the Dragons 4c2af62d.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Total Efflorescence 9ec477e5.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Try and Try Again be9c46f3.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Illuminate Harvester 3560ad99 - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Splicing Station 6973dac4 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Voidwalker 5c9f6a03 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Caroline, Faithful Assistant f074ae6e - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/C.B.T + C.B.T 3280e1e6.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Bowser, Koopa King eeb3aa54.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Mountain 6d41ed38.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Guardian W3 4eee9238.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Fading Voice Emblem 8c94accb.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Masked Huntsman 9bb37d14 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Burial Blade 63761110 - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Auroric Span_REV d9cc128b - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Endgame VRD 07fa426e.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Garruk, Mythos Hunter d4bc7875.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/ZT18 Ooze 35cd07da.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Audience with Zythila 5641b634.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Lyon, Mage of the Wastes 4a083c9c.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Thopter 11CAP d17c6294.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/red Elemental 11CAP 453b0daa.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Ghonil, Essence Thief d3fc2bd4 - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Island 99597373.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Suppressor of the Deep 742b4e00.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/green Horror c2042752.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/S-Moving In b572191d.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Monoko 84a8a18a - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Seethe + Cope 82d72610.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Grim Unburial a8584569.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Rot f39527ad.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Brooding Pact f5da4ffb.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Steamwork Elemental 0ea71712 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Forest (RIM) e3bc4a6f.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/MW02aThe Radiance, Absolute d95da403 - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/MW02aThe Radiance, Absolute d95da403 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Auryx Betrays Akka ae44710a.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Alamazzar, Bane of Titans 4f14cf26.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/S-A Day at the Beach 6d6b5029.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Cooked + Cooking d48fb4ce.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Mincent, Fierce Loyalist f660a377 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Guardian W1 05ad445a.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Base Assault a14432fb.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Turn the Soil + Excise the Mind 14071810.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Island 31933260.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Gertred, the Quelling Storm a91247f1.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Saba's Trophy 7ab5149b.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Mountain (HLD) bd90cdf8.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Swamp (MFD) 285258d7.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/MB03The Shade Lord 46de24a9 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Sonic Switchboard a123b81e - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Dredged Rotbone 3088e5f9 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Ivy, Savior of Harlem 25fa60e4.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/On an Adventure KDT 7e5e1564.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Ajani, in a Strange Land ba8704a1.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Satellite 19ed689e.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Liliana, Femme Fatale 69b198d6.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/The Cursed Marksman d2867ea6.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Haubay, Vault of Knowledge 4ff99730.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/The Project 889bf729 - back.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/God's Green Earth 07883790 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/black and green Insect 11HEX 249be7b6.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Unwinding Paths f6404571.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Greet + Meet 58d68404.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Clue (RE) 9e0b45e2.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Look Back + Push Forward 5aa94ff1.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Reign of the Storm King 829905e2.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Rezyl Azzir fb9c51fd - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/UM01Revek, the Spiritblade 56acce40.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Mountain 179bbed9.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Swamp b901cc5b.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Graduate + Debut 3065cbde.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/RG01Cloth's Morbid Deathwish dc61b34e.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Tormented Trobbio 7fe169dc.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Hunting in the Forest c65c3739.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/World Within + Enemy Without dab8c6e2.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Plains_CAP 9822ce3f.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Lizard (UNV) 6ef147a7.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Plains 025db177.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/CG02 Natasha, Fleeing Healer 0e2b0be6.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Fish ULT2 1 25187701.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Forest 05db1588.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Treading Past the Kapre 5d77d7fb.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/MR02aThe Nightmare Heart 605b8850 - front.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Implant Memories f4e16dd0.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Plains 8a8081a0.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Bar Counter + Bar Room 8d4f8b65.jpg
+runs/cm/runs/val/batches/batch-0014/project/dist/mtgrr/Onion a518acb0 - back.jpg
+runs/cm/runs/val-classic/batches/batch-0000/project/dist/mtgrr/Kindra, the Last Legend cfa0b042.jpg
+runs/cm/runs/val-classic/batches/batch-0000/project/dist/mtgrr/Etherium Cell fe5cc805.jpg
+runs/cm/runs/val-classic/batches/batch-0000/project/dist/mtgrr/UM19The Dung Defender 35f374a8.jpg
+runs/cm/runs/val-classic/batches/batch-0000/project/dist/mtgrr/Chain Chomp d28b3ac0.jpg
+runs/cm/runs/val-classic/batches/batch-0000/project/dist/mtgrr/Pagesucker Vampire ab29f7f6.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Inspiring Revolutionary 1e3c991a.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Lilypond Challenger 7d9db7e8.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/CU01Lumafly in a Jar 4b304f93.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/The Doorman, Humble Servant 8af159db.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Huntsman Chaingunner c60df521.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Thundering Smite 64b0f99c.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Frostwight 19cd7561.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Chaytiv, Who Chose To Know 17dcc1c6.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Slide and Macha, City Explorers 2fa0f3d2.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Horde's Rebellion + Horde's Rage 3fcd09e6.jpg
+runs/cm/runs/val-classic/batches/batch-0001/project/dist/mtgrr/Gertred, the Quelling Storm 2bd7825a.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Breedable + Submissive 685d5b5a.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Swamp 3348ce37.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Null, Blade of the Void fef6df94.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Praise the Shifting Flame 2427aaf2.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Steamcore Smuggler 3fdf4c5e.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Challenger Golem eea421d0.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Follower of Ja'Madt bfab2164.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Bop + Flop 8e9cf369.jpg
+runs/cm/runs/val-classic/batches/batch-0002/project/dist/mtgrr/Willing Offerings e9824064.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Conflicting Minds 29852a6e.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Desert Packmaster 9292f553.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Longhouse Alpha 80c1c1f4.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/The Masked Beast 9112d4ba.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Hold the City 3ed1642f.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Agent 107_VRD 0ead49a2.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Forced Back 693cd158.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Frostcutter 76cc6eda.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/CW07 Collector Robot a9ef0fa6.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Mountain 6ad6cbf5.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Raging Mad Plants 38edb872.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/World Domination_VRD 3a2d141a.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Moorlani Overgrown 755369a2.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Pandora 7dc3e301.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Kell's Edict 0928d133.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Sword Logic 1ef8e08d.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Unraveling Edge 2f25be8b.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Deadly Vortex c9145781.jpg
+runs/cm/runs/val-m15/batches/batch-0000/project/dist/mtgrr/Codename Cold Blood_VRD 1ee3d47f.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/World Fracture c855483d.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Great One's Wisdom 24ce8e20.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Shifty Alleyway 2750a665.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Commander of the Marshes 0a26ca1b.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Fire Kraken 5968ea03.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Idol Meeting 4831bdf0.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Ornith Highwayman e78caedf.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Spreading Art 35479789.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Field Crawler b44071fb.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Doctor Hogback fc3ca81c.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Scrapper Drake fec0e97e.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Munitions Antenna a20c419e.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Unexpected Reunion 90aaaada.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Super Rush Headlong 2225a656.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Abyssal Blade 297a85c6.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/Henry, Loyal Prefect 49b6bb85.jpg
+runs/cm/runs/val-m15/batches/batch-0001/project/dist/mtgrr/The Bart Ender d89aab30.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Service Tinkerer 8836782a.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Dragon, Revolutionary 164c69ed.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Shootout Stunt_VRD 86a6b399.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Hooded Beast Patient ffa2588a.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Closing-Act Abomination 966bfa91.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Gearheart Baron_VRD e40b6628.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/White Vanguard 9fdae6fe.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Spotlight Seraph d9ce1b04.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Ascendant Soulcaller a7d3c47f.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Berkus Centaur 92762df6.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Clockwise Metamorphosis a4474650.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Knife Effect a575acce.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Catch the Show 672f0e1f.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/CG08Loodle Herd 922a8084.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Priestess of Metal 17031ff5.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Hidden Archer a3e5e41a.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Jutou, Coil of Longevity 8c5747ee.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Symmetry Sage 69304d60.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Toiling Chemist 8f10c1e8.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Pale Hunt 8cc0c3ee.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Myr Servant 2e5b098c.jpg
+runs/cm/runs/val-m15/batches/batch-0002/project/dist/mtgrr/Realigned Formation bfddcb3a.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Eaten Alive c34777db.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Evangel of Corvash ff2b82bc.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Transmat Firing! 33dd6206.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Corpse of the Chosen d141595c.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Gleamhorn Gargantuan 1cd996cc.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/F.A.R.M. Squad 41d42297.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Intelligence Agent de0b28f6.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Day of Ire 9dc2fc4c.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/RB06 Chthonian Nightmare f4a84bf3.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Moss Sifter d3e0a59c.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Fishman Mage 07c90809.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Mnemonics Harvester b3a546d7.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Horizon of Growth 819f7c59.jpg
+runs/cm/runs/val-m15/batches/batch-0003/project/dist/mtgrr/Windleap 67349b12.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Elvish Witness_PRO_VRD a8a4f083.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Go Separate Ways fe97a3d5.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/CU04 Cherche and Minerva 99ff48cc.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/In This Together 1f1ee4bb.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Desperate Mending 6b20d5f9.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Ornith Stampede 7535f2b4.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Ram Ranch f3897763.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Confront an Endless Fear fc14c96e.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Onslaught of Shadows 566c650f.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Fires of Progress fe24fe2c.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Gambler's Hex e26f831c.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Iterator's Chamber 1956fb1e.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Theo's Admirers 3a1b8118.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Church Executioner 46aa1698.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Nimbasa City c531b185.jpg
+runs/cm/runs/val-m15/batches/batch-0004/project/dist/mtgrr/Cu-Model Gunner 69bec580.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Crypt Watcher 034791d3.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Aether Pull 1983329c.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Funerary Daoshi 3bbc2104.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Breach the Outerverse 3539dd6f.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Plains b8b67996.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Auroral Moth f5adfda4.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/The Unknown Sun c25a4526.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/CU08 — Skulking Aethervore cea444ab.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Scaled Talecaller 0ba193fd.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Briarbulb 6e35ff3d.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Forgotten Deity e8408f59.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Plains 9d891679.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/OPC Marsh Flats 36ef1f73.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Scrapheap Roc 75a359ba.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/Essence Parasite 9283b825.jpg
+runs/cm/runs/val-m15/batches/batch-0005/project/dist/mtgrr/The Junklords Gambit 559ce0b6.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Evil's End cd727527.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/History's Custodian e0221f54.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Plans Within Plans c479febe.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/FetchStack Phantom S-0 c2a29614.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Ascendant's Crown 7b484335.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Itinerant Cultist bded86ae.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Equine Raider 92199fa9.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Corruptive Symbiote ce1a5478.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Rabota Bystander_SRC d6516341.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/CB06 Chain Devil b17a9caf.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Crocheted Buddy 4ee35797.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Pool of Light_L3 9f45f63e.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Koby the Hero cb2d7fee.jpg
+runs/cm/runs/val-m15/batches/batch-0006/project/dist/mtgrr/Luminous Spark ddd69ae3.jpg
+runs/cm/runs/val-m15/batches/batch-0007/project/dist/mtgrr/CG01Fool Eater 6a4ddcd9.jpg
+runs/cm/runs/val-m15/batches/batch-0007/project/dist/mtgrr/Graveyard Medic 56305343.jpg
+runs/cm/runs/val-m15/batches/batch-0007/project/dist/mtgrr/Evincar's Guard dc959795.jpg
+runs/cm/runs/val-m15/batches/batch-0007/project/dist/mtgrr/Triumph of the Mighty c76c2cd1.jpg
+runs/cm/runs/val-m15/batches/batch-0007/project/dist/mtgrr/The Rack_VRD 13980448.jpg
+runs/cm/runs/val-m15/batches/batch-0007/project/dist/mtgrr/Shiny Stash d55ff974.jpg
+runs/cm/runs/val-phyrexian/batches/batch-0000/project/dist/mtgrr/Charming Bayou e1a5706e.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/UR03Hornet, Princess Protector f8753e2e.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Impending DOOM 9063b894.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Plains fc9766ea.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Mountain 785f4484.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Forest f2a36058.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Plains 993f070c.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/EXPENDABLES 68cb06a7.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Island (ARC) f924912f.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Forest (RIM) f8a19655.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Mountain fe8a11ad.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Forest (FTL) c3ebc46c.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Forest 79259b05.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Swamp 552cee41.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Island (SLK) 0b3541cb.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/Plains_CAP cb0c45e9.jpg
+runs/cm/runs/val-textless/batches/batch-0000/project/dist/mtgrr/LIVING METAL 226cfc08.jpg
+runs/mse-val-700-x2/batches/batch-0000/images/Slothful Mauler 2ea32ff0.png
+runs/mse-val-700-x2/batches/batch-0000/images/Seiso Idol 540749eb.png
+runs/mse-val-700-x2/batches/batch-0000/images/Telltale Stain d6d4ef13.png
+runs/mse-val-700-x2/batches/batch-0000/images/Mark for Rebirth ad9b2224.png
+runs/mse-val-700-x2/batches/batch-0000/images/Arthur Learns the Truth 88c7ba03.png
+runs/mse-val-700-x2/batches/batch-0000/images/Razing of the Flatlands 4cfd1b99.png
+runs/mse-val-700-x2/batches/batch-0000/images/Thundering Wrath cf47abc1.png
+runs/mse-val-700-x2/batches/batch-0000/images/PeNgU1N oF d00m 310f962e.png
+runs/mse-val-700-x2/batches/batch-0000/images/Kui Mu Lang Warden Below e57f1ef5.png
+runs/mse-val-700-x2/batches/batch-0000/images/Rune of Strength e605bad7.png
+runs/mse-val-700-x2/batches/batch-0000/images/Everywhere at End of Time 6b9238b1.png
+runs/mse-val-700-x2/batches/batch-0000/images/S-A Day at the Beach 6d6b5029.png
+runs/mse-val-700-x2/batches/batch-0000/images/Satanas God-Eater c7a96049.png
+runs/mse-val-700-x2/batches/batch-0000/images/Bart Boon Town Creator 72024f46.png
+runs/mse-val-700-x2/batches/batch-0001/images/Sasuke Uchiha 4af8f7af.png
+runs/mse-val-700-x2/batches/batch-0001/images/Yassify 896e076c.png
+runs/mse-val-700-x2/batches/batch-0001/images/International Manipulation_VRD 4c809f6f.png
+runs/mse-val-700-x2/batches/batch-0001/images/To Outwit the Sage Immortal a6186e79.png
+runs/mse-val-700-x2/batches/batch-0001/images/Metal Face Mask 8992505b.png
+runs/mse-val-700-x2/batches/batch-0001/images/Afterthought a1ffd93d.png
+runs/mse-val-700-x2/batches/batch-0001/images/Lorre Blackmailer_SRC ad9a773a.png
+runs/mse-val-700-x2/batches/batch-0001/images/Magyk Reservoir c8901acf.png
+runs/mse-val-700-x2/batches/batch-0001/images/Tracy Murder Matriarch d43a46f0.png
+runs/mse-val-700-x2/batches/batch-0001/images/Momoiro Kamabakka Queendom 64c694fa.png
+runs/mse-val-700-x2/batches/batch-0001/images/Stolen Apocrypha 76dc3a94.png
+runs/mse-val-700-x2/batches/batch-0001/images/Rex Two-Time Champion 74bc5d0e.png
+runs/mse-val-700-x2/batches/batch-0001/images/Perfect Crime_SRC 064cec24.png
+runs/mse-val-700-x2/batches/batch-0001/images/Wish-Keeper 70ebc71b.png
+runs/mse-val-700-x2/batches/batch-0001/images/Boin Archipelago Stomach Baron a30cb677.png
+runs/mse-val-700-x2/batches/batch-0001/images/Treading Past the Kapre 5d77d7fb.png
+runs/mse-val-700-x2/batches/batch-0001/images/Kalmatar the Hungering Maw 252b669d.png
+runs/mse-val-700-x2/batches/batch-0001/images/Smokemirror Sage a4c478ab.png
+runs/mse-val-700-x2/batches/batch-0001/images/Moorlani Skywaker 7983fb3d.png
+runs/mse-val-700-x2/batches/batch-0001/images/Janus Enforcer dd790e43.png
+runs/mse-val-700-x2/batches/batch-0001/images/Skytouched Silo 9f55413f.png
+runs/mse-val-700-x2/batches/batch-0001/images/Around the Plane in Three Days 6d93ed68.png
+runs/mse-val-700-x2/batches/batch-0002/images/Schemer of Ancient Ways_VRD ac92a33c.png
+runs/mse-val-700-x2/batches/batch-0002/images/Savathn the Witch Queen 42e2af2d.png
+runs/mse-val-700-x2/batches/batch-0002/images/Moai Interceptor Cannons fef85b30.png
+runs/mse-val-700-x2/batches/batch-0002/images/The Elder Dragon Aspect of the Primeval baa5a148.png
+runs/mse-val-700-x2/batches/batch-0002/images/Rune of Solidarity 197a123f.png
+runs/mse-val-700-x2/batches/batch-0002/images/Hex-Event Broadcaster 01915b59.png
+runs/mse-val-700-x2/batches/batch-0002/images/SIVA Swarm d45b1267.png
+runs/mse-val-700-x2/batches/batch-0002/images/Thuuls Acolyte 9ef6a1bd.png
+runs/mse-val-700-x2/batches/batch-0002/images/Catharsis Chronicler 1beab74d.png
+runs/mse-val-700-x2/batches/batch-0002/images/City Smith f03c5e7b.png
+runs/mse-val-700-x2/batches/batch-0002/images/CR06 Ogma Ruthless Bodyguard a0560ccd.png
+runs/mse-val-700-x2/batches/batch-0002/images/Gereishin the Stormlord_PRO_KDT 10cf7005.png
+runs/mse-val-700-x2/batches/batch-0003/images/Knighting of Sir Jack fea95a7b.png
+runs/mse-val-700-x2/batches/batch-0003/images/Drown It All in Blood 95fd75db.png
+runs/mse-val-700-x2/batches/batch-0003/images/Pina the Returned f51b0cf3.png
+runs/mse-val-700-x2/batches/batch-0003/images/S-Moving In b572191d.png
+runs/mse-val-700-x2/batches/batch-0003/images/Salva Tore 1135fbc9.png
+runs/mse-val-700-x2/batches/batch-0003/images/Lord Alo Rises 6fdfdfe3.png
+runs/mse-val-700-x2/batches/batch-0003/images/Ameret Faith and Fury 79565260.png
+runs/mse-val-700-x2/batches/batch-0003/images/Lavorious the Oppressor f0197c22.png
+runs/mse-val-700-x2/batches/batch-0003/images/Everlost Memory 28e78307.png
+runs/mse-val-700-x2/batches/batch-0003/images/Keled Witness of the End 0a9d5d8f.png
+runs/mse-val-700-x2/batches/batch-0003/images/Ritual at Usi Wamane b2e680bf.png
+runs/mse-val-700-x2/batches/batch-0003/images/Barten the Seeking Scholar 052c8fac.png
+runs/mse-val-700-x2/batches/batch-0003/images/Seeker a Spark Reborn 0039c05a.png
+runs/mse-val-700-x2/batches/batch-0003/images/Hello to a World 8bde5100.png
+runs/mse-val-700-x2/batches/batch-0003/images/The Merchants of Shansa 2817404c.png
+runs/mse-val-700-x2/batches/batch-0003/images/Garruk Mythos Hunter d4bc7875.png
+runs/mse-val-700-x2/batches/batch-0003/images/The Morphblade 006e25db.png
+runs/mse-val-700-x2/batches/batch-0003/images/Unexpected Guests 37b5ff4a.png
+runs/mse-val-700-x2/batches/batch-0003/images/S-The Heros Bride ba1d39f1.png
+runs/mse-val-700-x2/batches/batch-0003/images/Aunty Ruina 696b36b0.png
+runs/mse-val-700-x2/batches/batch-0003/images/Agnus Voice of the People a800fd78.png
+runs/mse-val-700-x2/batches/batch-0003/images/Velir the Sunderer 6a75a10b.png
+runs/mse-val-700-x2/batches/batch-0003/images/Endless Recollection c40c99cd.png
+runs/mse-val-700-x2/batches/batch-0003/images/Miss Fortune the Wheel 297b746c.png
+runs/mse-val-700-x2/batches/batch-0003/images/Mai Running Free 145be9cc.png
+runs/mse-val-700-x2/batches/batch-0003/images/Liliana Femme Fatale 69b198d6.png
+runs/mse-val-700-x2/batches/batch-0003/images/UR08 Lords of Rust f04e489d.png
+runs/mse-val-700-x2/batches/batch-0003/images/Binding of the Dead 3fcfc237.png
+runs/mse-val-700-x2/batches/batch-0003/images/Akelo Forges Moyoku 2a009e3f.png
+runs/mse-val-700-x2/batches/batch-0003/images/Visions of Hubris 2729399c.png
+runs/mse-val-700-x2/batches/batch-0003/images/Sevrox Ascended cabdd40f.png
+runs/mse-val-700-x2/batches/batch-0003/images/The Poro Parade 7ea8e07d.png
+runs/mse-val-700-x2/batches/batch-0003/images/Charmings Noble Undertaking e8d5c0c7.png
+runs/mse-val-700-x2/batches/batch-0003/images/Audience with Zythila d7d0ae51.png
+runs/mse-val-700-x2/batches/batch-0003/images/Ludolf Packless 25a40271.png
+runs/mse-val-700-x2/batches/batch-0003/images/Kindra the Last Legend bc13b50a.png
+runs/mse-val-700-x2/batches/batch-0003/images/S-A Day at the Beach 8a3e8b5e.png
+runs/mse-val-700-x2/batches/batch-0003/images/S-The Heros Bride 01b69ec5.png
+runs/mse-val-700-x2/batches/batch-0003/images/RG01Cloths Morbid Deathwish dc61b34e.png
+runs/mse-val-700-x2/batches/batch-0003/images/Satanas God-Eater fa5f8cc8.png
+runs/mse-val-700-x2/batches/batch-0003/images/Gertred the Quelling Storm a91247f1.png
+runs/mse-val-700-x2/batches/batch-0003/images/Aduru Discovers Ndengo ae2cb7d5.png
+runs/mse-val-700-x2/batches/batch-0003/images/Arvis Who Dives the Eternities 90162422.png
+runs/mse-val-700-x2/batches/batch-0003/images/Veldoris Deaths Speaker 4ba45c06.png
+runs/mse-val-700-x2/batches/batch-0003/images/Total Efflorescence 126fa078.png
+runs/mse-val-700-x2/batches/batch-0003/images/Ardy Youthful Geomancer ab99dbe7.png
+runs/mse-val-700-x2/batches/batch-0003/images/Pet of Vagabond 93b252da.png
+runs/mse-val-700-x2/batches/batch-0003/images/UG10 The Choking Tower 0e4581ab.png
+runs/mse-val-700-x2/batches/batch-0003/images/Prince Adrians Recruitment 6d06dfb5.png
+runs/mse-val-700-x2/batches/batch-0003/images/Madotsuki Dream Walker 87ee37d8.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Horizon of Growth 819f7c59.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/CR10Dance of Flames 05db8e4a.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Silken Cradle b4c9aece.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Bloomblessed Warhammer 8ee99344.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Token Collector 73ad2d65.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Faceless Stalker 778aa2e1.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Mad Labyrinth Hunter 810a6e4c.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Ravenous Tarwurm edb7801d.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Bastion Defender 8c1a414f.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Shirahoshi Mermaid Princess cc8f0fd9.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/The Fountain in the Sky 5384e74d.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Ming Fleet Privateer 58e00f75.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Spectral Nishoba dba80f6e.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Winged Interceptor 7f8fc261.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Cyclical Tombstone 9c29acf9.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Returned Criminal 7336a244.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Sower of Virulent Thoughts 5f6f4f67.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Venturing Viscerid 3c42a82d.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Clandestine Snitch_SRC 7011b126.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Efflorescing Mystic 1d2d27b1.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Mourning Lady Faye 7a892def.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Harmonic Scholar 07190cf2.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Naya Shardseeker 70f7793d.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Sustainable Investments_REV 6fcd1927.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Devillish Diva 72d80520.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/The Elder Dragon Aspect of the Primeval baa5a148.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Flick the Fixer 6606debf.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/UR09 Abrade 87553341.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Celestial Battlemage e02acf03.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Koth Hatred Unbound 1e70a66a.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Akathax Sage Immortal 6d0a9f91.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Obsess Over Secrets 526fde36.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Onele Cheats Death 7a014439.png
+runs/mse-val-300-x1-up/batches/batch-0000/images/Sora Ruler on High d4818d8e.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Prince Adrians Recruitment 6d06dfb5.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Conan the Reprised Hero 2fa1b22a.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/The Meeting in the Tower c6de0e7f.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Ocari Dara Spirefall a8a21f3d.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Null Blade of the Void adb57083.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Jericho Hudson 4fe9f7a5.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Koios Reckoner 5a710d2f.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Miss Fortune the Wheel 297b746c.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/The Morphblade 006e25db.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Exl Faerie Eater b3ad308a.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Hunting in the Forest d261c854.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Akelo Forges Moyoku 2a009e3f.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Haubay Vault of Knowledge 61686dda.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Arthur Learns the Truth 88c7ba03.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Grist the World Hunger 75b4e856.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Everlost Memory 28e78307.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Total Efflorescence 126fa078.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Dawnbringer Crusade eb2bc67a.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Miss Fortune the Wheel 4d6014fe.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Keled Witness of the End 0a9d5d8f.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/RG01Cloths Morbid Deathwish dc61b34e.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Tezzeret Bolass Seeker 82252f03.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Aduru Discovers Ndengo ae2cb7d5.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Stellia Beacon of Hope 4ec048a2.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Ardy Youthful Geomancer ab99dbe7.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Treading Past the Kapre 5d77d7fb.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/S-A Day at the Beach 8a3e8b5e.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/UG10 The Choking Tower 0e4581ab.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Knighting of Sir Jack fea95a7b.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Reign of the Goblin King 615b6db5.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Barten the Seeking Scholar 052c8fac.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/The Rule of Three d450d3bf.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Binding of the Dead 3fcfc237.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Visions of Hubris 2729399c.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Mai Running Free 145be9cc.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Velir the Sunderer 6a75a10b.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/The First Chapter Begins a1e8c71b.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Gertred the Quelling Storm a91247f1.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Salva Tore 1135fbc9.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Satanas God-Eater c7a96049.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Song of the Dragons a52f3f14.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Aunty Ruina 696b36b0.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/The Poro Parade 7ea8e07d.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Lord Alo Rises 6fdfdfe3.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Pina the Returned f51b0cf3.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/UU08 Palace of Fallen Stars 4d2ae632.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Crusade of the Corpses 4d18e751.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Charmings Noble Undertaking e8d5c0c7.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/S-The Heros Bride 01b69ec5.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Pet of Vagabond 93b252da.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Taysir the Infinite 2d084d08.png
+runs/mse-val-300-x1-up/batches/batch-0001/images/Rise of the Morthroi 305ce592.png
+runs/cc-val-800/images/Ivory-Tower Watcher 312e7aab.png
+runs/cc-val-800/images/Sail into Despair 684a3201.png
+runs/cc-val-800/images/Sasuke Uchiha 4af8f7af.png
+runs/cc-val-800/images/Secluded Spiritseer 8b1a2f7e.png
+runs/cc-val-800/images/Hook-Style Trainee 61d410eb.png
+runs/cc-val-800/images/Oculus Collector 42ef7f65.png
+runs/cc-val-800/images/Vile Patron 8ae1afd1.png
+runs/cc-val-800/images/Stolen Apocrypha 76dc3a94.png
+runs/cc-val-800/images/Idyllic Oasis 3a3f75ea.png
+runs/cc-val-800/images/Motley Assemblage 7af80f94.png
+runs/cc-val-800/images/Perfect Crime_SRC 064cec24.png
+runs/cc-val-800/images/Agonizing Syphon bb6bb2ac.png
+runs/cc-val-800/images/Lost Couriers edd12b9f.png
+runs/cc-val-800/images/Savathûn, the Witch Queen 42e2af2d.png
+runs/cc-val-800/images/Moai Interceptor Cannons fef85b30.png
+runs/cc-val-800/images/Kos Parasite 2b5d4e79.png
+runs/cc-val-800/images/Hex-Event Broadcaster 01915b59.png
+runs/cc-val-800/images/Family Man_SRC 6860ab20.png
+runs/cc-val-800/images/Thuul's Acolyte 9ef6a1bd.png
+runs/cc-val-800/images/Dragontamer Apprentice 0c364abd.png
+runs/cc-val-800/images/Invasion of Flames 604ba5bd.png
+runs/cc-val-800/images/UB06 Pale Slinger fd5e3b90.png
+runs/cc-val-800/images/Engineers of Bodily Form 6955152f.png
+runs/cc-val-800/images/Molly, Worldwalker 29ededdd.png
+runs/cc-val-800/images/Mirrordrake Rider a7029e56.png
+runs/cc-val-800/images/Azenghul's Blood 79957e9c.png
+runs/cc-val-800/images/Starsteel Sword 469f59a7.png
+runs/cc-val-800/images/Xakuron, Patron of Plagues 368d13e0.png
+runs/cc-val-800/images/Upload the Self fe6dfcf3.png
+runs/cc-val-800/images/Paul, Rock Bottom 68d60063.png
+runs/cc-val-800/images/Midnight Soulthief c354b6c8.png
+runs/cc-val-800/images/Tundralight Renewal ad5281a1.png
+runs/cc-val-100-cpu/images/Provisioned Rations 87f0d9ab.png
+runs/cc-val-100-cpu/images/Hexrena 42232c59.png
+runs/cc-val-100-cpu/images/Embassy Row Cycle 7d939fc6.png
+runs/cc-val-100-cpu/images/Torch Singer 19d96862.png
+runs/cc-val-100-cpu/images/Thundering Boots e655f4f8.png
+runs/cc-val-100-cpu/images/Remnant of Past Realities c0807b32.png
+runs/cc-val-100-cpu/images/Law, Surgeon of Death e45ea8c1.png
+runs/cc-val-100-cpu/images/Stalwart Strider ea98815b.png
+runs/cc-val-100-cpu/images/Eat Hot Chip and Lie d6a739d5.png
+runs/cc-val-100-cpu/images/Heart of Nedrule 2e027803.png
+runs/cc-val-100-cpu/images/Aarie, Worldwalker b30b3d99.png
+runs/cc-val-100-cpu/images/Paternal Pride 387158c5.png
+runs/cc-val-100-cpu/images/Equilibrium Wave cb0b914c.png
+runs/cc-val-100-cpu/images/Percy's Proclaimer 73b2e9ae.png
+runs/cc-val-100-cpu/images/Messenger of the Heavens 71fcd790.png
+runs/cc-val-100-cpu/images/Collapse Into Darkness 42b377e9.png
+runs/cc-val-100-cpu/images/Vaulthall Recruiter e598b74d.png
+runs/cc-val-100-cpu/images/Dearg Due 4902cb4b.png
+runs/cc-val-100-cpu/images/Move Like the Wind 98de1577.png
+runs/cc-val-100-cpu/images/Hand of the Azoren fc524b11.png
+runs/cc-val-100-cpu/images/Dauntless Reinforcements 2abef2aa.png
+runs/cc-val-100-cpu/images/Beastial Hunter 61b121d8.png
+runs/cc-val-100-cpu/images/Enlightened Orator 9137ee96.png
+runs/cc-val-100-cpu/images/Apophenia 61d86289.png
+runs/cc-val-100-cpu/images/Tyrant's Prize ed942920.png
+runs/cc-val-100-cpu/images/Friend of the Bodach dbffd4b3.png
+runs/cc-val-100-cpu/images/Elma, Reclaimer 36fd3983.png
+runs/cc-val-100-native/images/Scrapyard Mongrel e3eb8e2f.png
+runs/cc-val-100-native/images/Dynamic Tidepools 44b7e35b.png
+runs/cc-val-100-native/images/Unexplained Behemoth_SRC 4db0c0ed.png
+runs/cc-val-100-native/images/Strength Training 9beb8a18.png
+runs/cc-val-100-native/images/Arthur's Sketchbook ac763e12.png
+runs/cc-val-100-native/images/Brain Backup_VRD aef2b296.png
+runs/cc-val-100-native/images/Ambition's Promise e24c4590.png
+runs/cc-val-100-native/images/Plague Priest 2b5d9d86.png
+runs/cc-val-100-native/images/Terror of the Tides fc38fa57.png
+runs/cc-val-100-native/images/Illuso, Mirror Man dbeca777.png
+runs/cc-val-100-native/images/Barrier Statue of the Heavens 002946af.png
+runs/cc-val-100-native/images/CG07 Steel Smasher 61892c2f.png
+runs/cc-val-100-native/images/Whimshifter 1f79675e.png
+runs/cc-val-100-native/images/The Going Luffy-Senpai 9f3fea38.png
+runs/cc-val-100-native/images/Skeletal Repurposing 84138329.png
+runs/cc-val-100-native/images/Dragonflame Blade 52ddda37.png
+runs/cc-val-100-native/images/Dread Eulogy 4e870ee5.png
+runs/cc-val-100-native/images/Reshape the Multiverse ad58fe87.png
+runs/cc-val-100-native/images/Morgan's Order 954c842e.png
+runs/cc-val-100-native/images/Ratpack Kingpin cde342a6.png
+runs/cc-val-100-native/images/Stoke the Flames 8c0c385c.png
+runs/cc-val-100-native/images/Imposing Threat 807e5c7e.png
+runs/cc-val-100-native/images/Restoration Training 1a7ff076.png
+runs/cc-val-100-native/images/Throughline Navigator e2887af7.png
+runs/cc-val-100-native/images/Determiner of Histories 17c6f075.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Overdue Revival 67046d1b.png
+runs/mse-v4-val-x2/batches/batch-0000/images/The Birdcage 75501941.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Paradox Abduction dff2de5d.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Triumph of Justice 5139a5ee.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Stay In Your Coma fdbeec01.png
+runs/mse-v4-val-x2/batches/batch-0000/images/RU04Eyeless Weaper 4f1bb1da.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Forest MXT 58f531df.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Strength of Resolve b6b6c0bf.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Thorn Weapon of Sorrow c767b741.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Awoken Arbiter_VRD 781b1d97.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Dark Room of Nightmare 6e538d94.png
+runs/mse-v4-val-x2/batches/batch-0000/images/RG02Bardoon Ageless Witness 0cd15261.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Clear the Shot 63138c7e.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Brood Terror b4322763.png
+runs/mse-v4-val-x2/batches/batch-0000/images/white Human 11CAP 7060b20c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/We Are 8fadf673.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Crime Spree_SRC 1819a812.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Resume Testing 719d77ee.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Refulgent Rupture a5ae2bac.png
+runs/mse-v4-val-x2/batches/batch-0000/images/CW14 Prison Term e0752d00.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Songstress of the River 8393bb0b.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Bodyguard Bruisers_VRD c5dcf977.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Bestower of Blessings 0c897516.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Daring Orator 91bd95b5.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Vioradell Sihs Haven 05ec7ddf.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Abrupt Possession_SRC 7117428a.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Daire Linekeeper 8a0c2dd3.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Hotwiring Hogs 0e1d9fe0.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Thiir Ma Historys Augur 40dbdebe.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Nrom the Chthonic 036518a5.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Guardian of the Gods c6d4347c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Sha Wujing Depth of Desire 71e61f3f.png
+runs/mse-v4-val-x2/batches/batch-0000/images/UR04Divine Charm Eater 7ac94ca2.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Snakebite Gift 880130f6.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Zoro Pirate Hunter f4f76ca4.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Flitting Pendragor 963033dc.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Pageant Mile Waypost c7ee3ae5.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Ocular Fog 8f50937c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Proscribed Seer 8d3443b5.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Stolen Find 5e8bf42c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Unkillable Henchman_VRD c588963c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Giselle Formidable Lola 399dec09.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Church Cleanser 21edf0bc.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Caretaker of the Frightful 15476b8d.png
+runs/mse-v4-val-x2/batches/batch-0000/images/CB05 Ghost Touch fa6cc606.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Intellectual Critic 582b9312.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Quick-Witted Detective_SRC c93e9059.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Carte Blanche 0cb5f155.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Aels Experiment 317bc0f7.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Forest Solvent 0fbcece9.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Aarie Worldwalker b2520939.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Ogham Bulwark 1f040871.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Insight 21394c76.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Indomitable Anchorite c262358d.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Sunrise Seraph b17ccf28.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Mr. 3 Intelligent Criminal 35fad9be.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Miniature Railroad 773706cb.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Azoren Redactor 188b1162.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Patient Yeradactyl cb51160c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Genetic Bloom 647b55a5.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Molten Overgrowth 0316ce0c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Shimmering Glimmergiver 4c657630.png
+runs/mse-v4-val-x2/batches/batch-0000/images/RG02 Peluda aab7e31b.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Enhance Understanding aec93008.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Oryx Osmium King e325a0a1.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Ambush Prowler b3808b20.png
+runs/mse-v4-val-x2/batches/batch-0000/images/UW04 Whiskifiss 12d01cb2.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Consult the Records 4e30b74f.png
+runs/mse-v4-val-x2/batches/batch-0000/images/UC09 ac127ffe.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Desolate Grove d3459027.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Oblivious Handyman 45970d9f.png
+runs/mse-v4-val-x2/batches/batch-0000/images/World Within  Enemy Without b54c8145.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Dr Kel Lone Astronomer 72182506.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Sail into Despair 684a3201.png
+runs/mse-v4-val-x2/batches/batch-0000/images/NLA Invasion Xern 3fda4124.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Berkus Outcast 37816a4c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Armada Paratrooper d775ca60.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Reach the Top 9fcc68ce.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Swamp_ACT 6514bc15.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Spell Unravel 95d38d86.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Arcane Anomaly 6763ac26.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Fish Kin f9813702.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Island e75c8440.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Reven Wandering Bard f195dfc6.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Robot a55700e3.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Salva Tore 1135fbc9.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Vitality Designer 312c0c9c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Swamp MFD d993e8cc.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Jamesson Stet VRD d6d19ff9.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Magnus the Soul Stealer d5e818ec.png
+runs/mse-v4-val-x2/batches/batch-0000/images/ZT11 Spirit 3938a6a9.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Conch Horn 0b48f8d1.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Pursuit of Perfection f6f6b6c7.png
+runs/mse-v4-val-x2/batches/batch-0000/images/S-A Day at the Beach 8a3e8b5e.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Return from the Fallen 2db8a7bf.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Angrath Interplanar Raider 54afa14e.png
+runs/mse-v4-val-x2/batches/batch-0000/images/CW09Moth of the Dreamshrine b6665600.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Knife Effect ee524413.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Spider Kin 5d1c1e37.png
+runs/mse-v4-val-x2/batches/batch-0000/images/colorless Insect Construct 11 e6ef340a.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Island 334c5615.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Madotsuki Dream Walker 87ee37d8.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Menace Gadget VRD 42b984fc.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Vault Scrollreader da313ed0.png
+runs/mse-v4-val-x2/batches/batch-0000/images/CU06 Hinoka Sibling Seeker 06121736.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Melee Gadget VRD baaae9fc.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Jax 09c8323a.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Pomni f331b9aa.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Ardy Youthful Geomancer ab99dbe7.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Meitohu Sludge 310b3fa3.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Undercover SRC 9bee6f8a.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Everlost Memory 28e78307.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Onele Cheats Death 7a014439.png
+runs/mse-v4-val-x2/batches/batch-0000/images/The Rathi Overlay b6247afa.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Artificer ef3f8b9c.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Mountain 5dfb1896.png
+runs/mse-v4-val-x2/batches/batch-0000/images/Equipment 04a55763.png
+runs/mse-v4-val-x2/batches/batch-0001/images/blue and red Dice 33HEX 1a1f0683.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Stellia Emblem CAP 3e7e6a9e.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Look Back  Push Forward 2dc58dfb.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Unexpected Guests 37b5ff4a.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Plains 28f4c9e5.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Order of the Tribunal 9b99f5ab.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Sora Ruler on High d4818d8e.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Razing of the Flatlands 4cfd1b99.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Subscribe  Like 58a4dcde.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Guardian W3 6c861b47.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Louie a351386f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Baseball f76935cb.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain DMC ad6bedb9.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Indentured Artisan 64978e82.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Akelo Forges Moyoku 2a009e3f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Knighting of Sir Jack fea95a7b.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Insect Bard HK dbacb7ae.png
+runs/mse-v4-val-x2/batches/batch-0001/images/The Great Herald f3069c0e.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Elemental 35722a02.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Robot 99555485.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest f946509a.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Swamp c44dca66.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest 2475f576.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Echo of Form  Echo of Time f3630edc.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain 3e3f1d53.png
+runs/mse-v4-val-x2/batches/batch-0001/images/First Strike Gadget VRD c63eb546.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Cat Warrior d64d36ae.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest 08407db9.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Reign of the Goblin King 615b6db5.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest 6978f500.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Arbiter of Agency bf443064.png
+runs/mse-v4-val-x2/batches/batch-0001/images/green Nightmare Sliver 11VRD 484a11a8.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest ad6fedd6.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Swamp 8d539650.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain 29a7b312.png
+runs/mse-v4-val-x2/batches/batch-0001/images/ZT15 Ogre af7d7f75.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Ancient Majesty efb8e9ff.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Aduru Discovers Ndengo ae2cb7d5.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Reflection d1bded89.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mother Grizzly 0cd52980.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain_CAP fea3a944.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Plains 3830423f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Appeal to Purity cf161fd7.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Breedable  Submissive 7e759242.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest UNV 245ef26c.png
+runs/mse-v4-val-x2/batches/batch-0001/images/black and green Insect 11HEX ee7b45af.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Arthur Learns the Truth 88c7ba03.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Promised Youth a8292f35.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Swamp 75fd095a.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Warrior 22HEX 77b9bbf1.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain bde8bbca.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Based  Cringe e337f1a5.png
+runs/mse-v4-val-x2/batches/batch-0001/images/white Soldier 11VRD adb07b23.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Sword 96eee8a5.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Assembler 68755364.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Dauntless Rage fe1ecfd3.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Call f3ce75bd.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Moonspot f7a70986.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Emblem 895fe9f6.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Spirit SMB 8a634a9f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Second Sentinel 6b583d7a.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Prowess Gadget VRD cd68b0b0.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Guardian W1 09e53cce.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest FTL cdffdd0d.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Kos Mother of the Nightmare 3b2d3b4f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Island d941b2c6.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Clue SRC 3 73a10108.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Playful Apprentice 8ba2de13.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Plains dae35674.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain 663621fb.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Josh Undercity Slacker 9e80cbcb.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mokey Mokey 1b56dd18.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Katamari 8350468f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Ritual at Usi Wamane b2e680bf.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Clue SM 14e9b3b6.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Plains e770d951.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Soul DLK 204d4382.png
+runs/mse-v4-val-x2/batches/batch-0001/images/DOOMbot MFD cd9f5fca.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Gold 47b5affe.png
+runs/mse-v4-val-x2/batches/batch-0001/images/black Demon 44CAP 7d082f18.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Clue WLE 190db71f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Born for Entertainment a778911e.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest VOTV ecd1533f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Prince Adrians Recruitment 6d06dfb5.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Learning to Learn 5494503c.png
+runs/mse-v4-val-x2/batches/batch-0001/images/White Insect 2 5778b3be.png
+runs/mse-v4-val-x2/batches/batch-0001/images/The Drdek 78d64e98.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Fiadhan of Oak and Moss f9de0d5d.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Coldshard a7bbf145.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Golem 4a2fc23d.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Homunculus Beast 8b6fca05.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Pirate Token D 778c8197.png
+runs/mse-v4-val-x2/batches/batch-0001/images/H.R.T  H.R.T 0cc09493.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Island FAC e0155116.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain 6c47ba13.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Force of Savagery 2ef85df7.png
+runs/mse-v4-val-x2/batches/batch-0001/images/ZT14 Lobotomite d648e82a.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Mountain e9ff7e4f.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Soldier 25083e79.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Bat Construct 56f1f3fb.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Black Insect Horror 656cf2f0.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Elf Ranger ff3a4f4d.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Devoted Excruciator 56af7306.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Forest 9f0aaa88.png
+runs/mse-v4-val-x2/batches/batch-0001/images/Hello to a World 8bde5100.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Mountain ceaad540.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Visit to the Dragon Master d915f489.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Census Keeper 5e9f8dd7.png
+runs/mse-v4-val-x2/batches/batch-0002/images/UW11 Fires of Creation edf402f3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Looming Spooks  Looming Spires 4fbc97de.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp a9a3241a.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Treasure SRC 46530353.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Fish ULT2 5 ccc09cc2.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Clue OFF c5e30506.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Take Fate 166436de.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Spirit DLK 2 a73611d3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Primordial Might 8b6b3295.png
+runs/mse-v4-val-x2/batches/batch-0002/images/black Demon 66CAP ac5b30dd.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Jericho Emblem 8dbe4cf1.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Human 346c886c.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp 1a1eb3f3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Nomad 73f46c2e.png
+runs/mse-v4-val-x2/batches/batch-0002/images/RedRebel ce7452d5.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Ten Thousand Years 1ac86725.png
+runs/mse-v4-val-x2/batches/batch-0002/images/CW13 Alois Right-Hand Man 8654e267.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Plains d33223e1.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Ragatha d6c930fe.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Exl Faerie Eater b3ad308a.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Plains CHS 4a4f9af8.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Stellia Beacon of Hope 4ec048a2.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp 099b133e.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Into Despair  Into Glory cec5edae.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Mountain 86fe9d49.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Plains 9cfd1238.png
+runs/mse-v4-val-x2/batches/batch-0002/images/ZT12 The Iron God bb3e4dc1.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Famished Trinketmaw 38a34f34.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Kojo Joins the Cause 59ad6fbc.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Crusade of the Corpses 4d18e751.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Plains a0d8f813.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island_CAP 0ab5d705.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Favored Scholar 4e2a7613.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Seethe  Cope 33f35cd2.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Forest MXT a8778b7d.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Plains_CAP 70e94628.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Roll  Rick d940de45.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Liliana Emblem 3fc0cae6.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Torment Nexus 37d2b5c2.png
+runs/mse-v4-val-x2/batches/batch-0002/images/CR04 Scrapwall Smiler 732fc464.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Darkworld Nuisance 64b39305.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island DLK eac1735a.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Arthur Fights the Bonemen e65dd0d0.png
+runs/mse-v4-val-x2/batches/batch-0002/images/The Cursed Marksman 1237fb58.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp d82a4766.png
+runs/mse-v4-val-x2/batches/batch-0002/images/The Morphblade 006e25db.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Medical Field f3f0c408.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Song of the Dragons a52f3f14.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island END 2 b0f467a5.png
+runs/mse-v4-val-x2/batches/batch-0002/images/S-The Heros Bride 01b69ec5.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp 3RD fedbb38f.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Furyborn ba18c5d7.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Victims of Fate ac6e583f.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Mountain dbaa2e19.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Fading Voice Emblem 5eb13d33.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Hordes Rebellion  Hordes Rage 9ebbf316.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Craven Ambush  Brave Charge 2b9456fc.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Appeal to Tradition 880407d3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Out in the Cold 9eaaf106.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Rember  Forgor 296e00c2.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Bop  Flop 82d49905.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Siobhan the Golden Knuckle 097d930d.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Pina the Returned f51b0cf3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Arbiter of Perfection 92d75603.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Quiverquill Scribe 585e9f70.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island f4cd5b27.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Beheaded the Nomad 9cbc1f49.png
+runs/mse-v4-val-x2/batches/batch-0002/images/CB05 Voidborn Tendrils 559b190e.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Ajani Emblem 902eabda.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Agnus Voice of the People a800fd78.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Mountain 3RD 1afd14c5.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Ghonil Vhewter Master Emblem 40896dfb.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Where to Go from Here e924efbb.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Nkosi Enters the Veil 770e335b.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Pet of Vagabond 93b252da.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Forest eb89a1c2.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Velir the Sunderer 6a75a10b.png
+runs/mse-v4-val-x2/batches/batch-0002/images/The Poro Parade 6350b558.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Chad  Virgin 4fe16a1a.png
+runs/mse-v4-val-x2/batches/batch-0002/images/A Moment to Strike 447b3896.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Beating a Dead Horse aee06b15.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp 3deaf022.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Charge Past  Charge Over edca3bd1.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Forest_CAP 188b79d3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Mountain HLD 24250ef7.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Artifice Shell 50b975aa.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Forest RAIN 7e8d6f91.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Cooked  Cooking 99317887.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Opening Bout d90bd000.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Plains e380ac6f.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island 0e743c25.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island 8531fe88.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Swamp MFD bb514ed8.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Lyon Mage of the Wastes f82652b5.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Forest e50c3376.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Responses to Trauma 0db2b5f3.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Withdraw into Thought 8d3d8a4e.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Ludolf Packless 25a40271.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Island 48df8bdd.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Mountain TRA 0063806a.png
+runs/mse-v4-val-x2/batches/batch-0002/images/Sovereign of Nowhere 3ad797e4.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Gatekeeping a17e4c76.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Catch the Myth  Catch the Mist c1306c15.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Swamp 290f6349.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Chaytiv Who Chose To Know 0b85ff82.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Plains ac8e4b1f.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Underdog Story 58eafa6f.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Forest HK c5f287f8.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Graduate  Debut e0d00faa.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Forest e6561df3.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Dawnbringer Crusade eb2bc67a.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Logic  Facts 55a864c3.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Swamp CHS 22020e25.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Island END 1 98ecd6a6.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Appeal to Emotion 89dccdc5.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Steward of the Vivarium a9d7171e.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Island 5bf8c0af.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Arvis Who Dives the Eternities 90162422.png
+runs/mse-v4-val-x2/batches/batch-0003/images/CG04 Deformed Android 677ac538.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Report  Block ed8489bc.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Mountain c2deb39e.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Veldoris Deaths Speaker 4ba45c06.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Attack of the Dragons 4c2af62d.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Forest aa5a0397.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Drown It All in Blood 95fd75db.png
+runs/mse-v4-val-x2/batches/batch-0003/images/C.B.T  C.B.T 3280e1e6.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Garruk Mythos Hunter d4bc7875.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Plains b631087a.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Angela Aspiring Storyteller 7ef0ff7b.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Island 3eba58e4.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Mountain d0c18f95.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Grim Unburial a8584569.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Brooding Pact f5da4ffb.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Uplifted Legate 6d81ac13.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Alamazzar Bane of Titans 4f14cf26.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Base Assault a14432fb.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Tezzeret Bolass Seeker 82252f03.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Total Efflorescence 126fa078.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Gertred the Quelling Storm a91247f1.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Appeal to Wealth dba53f8b.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Turn the Soil  Excise the Mind 60693149.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Red Memory Emblem 1a840264.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Shifting Goalposts 4767b524.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Liliana Femme Fatale 69b198d6.png
+runs/mse-v4-val-x2/batches/batch-0003/images/Greet  Meet 58d68404.png
+runs/mse-v4-val-x2/batches/batch-0003/images/UM01Revek the Spiritblade 56acce40.png
+runs/mse-v4-val-x2/batches/batch-0003/images/RG01Cloths Morbid Deathwish dc61b34e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Theos Elixir b857d2a8.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Avalian Drifter 33842854.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Reika Tixel c14bdcde.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Splendid Scenery_ACT 3c66328a.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Thorn Weapon of Sorrow c767b741.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Akizets Corrucyst 3d4d980e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Clue 4 cb6b95af.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/RU03 Saucer-Head Shark 07f5ac3c.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Realmpoint Arisen Temple 9a9e048f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Instrusive Insight 01745da2.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Calm the Elite 373c6524.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Roar of Strength 5bd9028d.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Sower of Kernels 15902493.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Vanari Starshard Ballista a16ae17b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Insect Construct efdd8d89.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Partners in Crime_VRD 1e2a5a82.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Evincars Scorn 0ae0decb.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Epharas Judgement cfd1d481.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Skilled Manipulation 7b29e620.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Plains_KDT da3f2246.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Font of Fecundity 7bcc9971.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Inciting Charmer 689e01dd.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Encroaching Mist 0f710641.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Cinema a16d4969.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Shackled Gargoyle 977f077d.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp 23966a48.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Paradisacal Gate d3ec4496.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Extermination Patrol d73d68cb.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Remote Controlled Mechsuit 7622190f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Bustling Prophecyscpe 7b263f2d.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Parking Lot Brawler 73ecd409.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Divinity through Fire 14db9b24.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Wild Entourage b27336f0.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Intel Commando fc6e02a5.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Burnished Ram cf674f2b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swordsaint 4af6b07b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/The Pristine Overseer 22fd19af.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Find Your Fate 4924664d.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Draw Steel 97d5d299.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Tomorrow is Today 5e361055.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Sister of the Void 2a7d5e5f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/green Plant Elemental 22CAP 772825b7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain 0ee00bf3.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Into Despair  Into Glory cec5edae.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 48df8bdd.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Arcane Anomaly 6763ac26.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Conch Horn 0b48f8d1.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/CR05 Erk Solemn Mage c2964a7e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Alien 2537f6e2.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Horror fe93d798.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Skyline Giant cb54d1e4.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Sovereign of Nowhere 3ad797e4.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island fb401439.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/white Soldier 11VRD adb07b23.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Robot a55700e3.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Gallant Gearknight 3c9164ba.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain HLD 24250ef7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Appeal to Tradition 880407d3.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Spirit 11CAP 3943e5e4.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Elemental 35722a02.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Demon 1 HELL adc66b90.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Clue HOUSE c22dc797.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/S-A Day at the Beach 8a3e8b5e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Victims of Fate ac6e583f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Josh Undercity Slacker 9e80cbcb.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Black Armory Frame 51aec1ec.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Kos Mother of the Nightmare 3b2d3b4f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Flora the Moon Presence 19d0606f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Robot 99555485.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/ZT10 Servo 2be5658f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island CORU eeb932c3.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Force of Savagery 2ef85df7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp MFD c13ec562.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 5bf8c0af.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Grist the World Hunger 75b4e856.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Gangle 8b0105c5.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forge-Raised Knight df1ed40c.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Robot TF2 10d79746.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/SIVA Swarm dd6ab6ef.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Demon Token CORU 37815c3a.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Soldier HLD 2617eedd.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Flame Viper 84cbadb5.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/white Cleric 11VRD 697223e7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Fall b870bf5d.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Elemental d36b6427.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Osiris Scholar of the Cosmos 4130fbe6.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Human Soldier 3RD 8eae61d7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/colorless Spirit 11HEX 98402361.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Oryx the Taken King d5ae6630.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Burning Algae 051d6c90.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/SHIELD 60bc7bc8.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/white Human 11CAP 7060b20c.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Fish ULT2 1 45b5b699.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Tormented Trobbio 7fe169dc.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Clue 2 ee3659f8.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/The Morphblade 006e25db.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Fungus Warrior SMB 12acb3a4.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Verdant Expanse 3aa09f77.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island e4bb8a5f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp HK 8b369db8.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island END 3 dc9add32.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Return from the Fallen 2db8a7bf.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/C.B.T  C.B.T 3280e1e6.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 8981ee2f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/ZT12 The Iron God bb3e4dc1.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island f4cd5b27.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain 3e3f1d53.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 0e743c25.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forest 9b4d5a81.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Jericho Emblem 8dbe4cf1.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/CAINE 30c0e65c.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Plains 975c077b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain d4adf958.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Emblem 895fe9f6.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp 8d539650.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Echo of Form  Echo of Time f3630edc.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain 663621fb.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp MFD d993e8cc.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Earths Reclaimer 736c1913.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Pomni f331b9aa.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island SLK bf46967c.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Meabhair tri Abhar bfe49733.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/The Heros Journey 6c19e2a3.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Look Back  Push Forward 2dc58dfb.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/CW10 Wrys Valiant Curate c2b65f7b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Plains b12af8a8.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Clan Territory 0d21bda3.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 045f5073.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/The Imaginary Tavern 2647339b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island e75c8440.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Purple Pikmin aff8513e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forest bb38c362.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp c44dca66.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/CB05 Voidborn Tendrils 559b190e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Final Triumph c1a2f93b.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Cooked  Cooking 99317887.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Furyborn ba18c5d7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain SLK cf3c1a73.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Thanes Herald 1f2c0c9d.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Liliana Emblem 3fc0cae6.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Arthur Learns the Truth 88c7ba03.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Looming Spooks  Looming Spires 4fbc97de.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain efb00510.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Plains b631087a.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 334c5615.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forest 6978f500.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forest 2475f576.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Uplifted Legate 6d81ac13.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Let It Commence 3a29c4e2.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Swamp d82a4766.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Multiplanar Surveillance d3ead34c.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/UG01 Val Baine 0056ff87.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Ballador Last Conductor e87712b1.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Island 5d0cb926.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Parvin Familiar 8809dd68.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Mountain dbaa2e19.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Famished Trinketmaw 38a34f34.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Beating a Dead Horse aee06b15.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Plains SM 516e8954.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Akelo Forges Moyoku 2a009e3f.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Trobbio Dazzling Dancer a44bef75.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Pursuit of Perfection f6f6b6c7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forest HK c5f287f8.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Gather Allies e75f53d6.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Bop  Flop 82d49905.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Scalebanes Regret ae78fdaf.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Forest c2cfe5a0.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Stellia Emblem CAP 3e7e6a9e.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/Appeal to Purity cf161fd7.png
+runs/mse-v4-val-x1-up/batches/batch-0000/images/CW09Moth of the Dreamshrine b6665600.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Craven Ambush  Brave Charge 2b9456fc.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/UG10 The Choking Tower 0e4581ab.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Chad  Virgin 4fe16a1a.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Roll  Rick d940de45.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/H.R.T  H.R.T 0cc09493.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Where to Go from Here e924efbb.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Brooding Pact f5da4ffb.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Underdog Story 58eafa6f.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Audience with Zythila d7d0ae51.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Gatekeeping a17e4c76.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Super Mario The Plumber 31c8b3e0.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Lyon Mage of the Wastes f82652b5.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Logic  Facts 55a864c3.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Medical Field f3f0c408.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Angrath Interplanar Raider 54afa14e.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/World Within  Enemy Without b54c8145.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Null Blade of the Void adb57083.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Breedable  Submissive 7e759242.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Keled Witness of the End 0a9d5d8f.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Magnus the Soul Stealer d5e818ec.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/The Merchants of Shansa 2817404c.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Greet  Meet 58d68404.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Red Memory Emblem 1a840264.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Prince Adrians Recruitment 6d06dfb5.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Hello to a World 8bde5100.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Seeker a Spark Reborn 0039c05a.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Rise of the Morthroi 305ce592.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Ghonil Vhewter Master Emblem 40896dfb.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Pet of Vagabond 93b252da.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Reign of the Storm King 02f09228.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/UR08 Lords of Rust f04e489d.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Appeal to Emotion 89dccdc5.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Appeal to Probability a91475ad.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/S-The Heros Bride ba1d39f1.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Shifting Goalposts 4767b524.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Responses to Trauma 0db2b5f3.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Liliana Femme Fatale 69b198d6.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Haubay Vault of Knowledge 61686dda.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Attack of the Dragons 4c2af62d.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/RG01Cloths Morbid Deathwish dc61b34e.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Tezzeret Bolass Seeker 82252f03.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Catch the Myth  Catch the Mist c1306c15.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Reign of the Goblin King 615b6db5.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Taysir the Infinite 2d084d08.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Turn the Soil  Excise the Mind 60693149.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Velir the Sunderer 6a75a10b.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/The Meeting in the Tower c6de0e7f.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Charge Past  Charge Over edca3bd1.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Ludolf Packless 25a40271.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Onele Cheats Death 7a014439.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Niko Defier of Fate 06e2607e.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Aduru Discovers Ndengo ae2cb7d5.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/The Cursed Marksman 1237fb58.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Unexpected Guests 37b5ff4a.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Hordes Rebellion  Hordes Rage 9ebbf316.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/A Moment to Strike 447b3896.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Motives of the Fae 7d651ef3.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Based  Cringe e337f1a5.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Everlost Memory 28e78307.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Binding of the Dead 3fcfc237.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Fading Voice Emblem 5eb13d33.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Barten the Seeking Scholar 052c8fac.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Veldoris Deaths Speaker 4ba45c06.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/S-Moving In b572191d.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/The Poro Parade 6350b558.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Learning to Learn 5494503c.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Sora Ruler on High d4818d8e.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Rember  Forgor 296e00c2.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Pina the Returned f51b0cf3.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Satanas God-Eater fa5f8cc8.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Take Fate 166436de.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Appeal to Wealth dba53f8b.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Seethe  Cope 33f35cd2.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Subscribe  Like 58a4dcde.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Born for Entertainment a778911e.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Graduate  Debut e0d00faa.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Ajani Emblem 902eabda.png
+runs/mse-v4-val-x1-up/batches/batch-0001/images/Report  Block ed8489bc.png
+runs/cc-v4-val/images/Call the Watchers d850c4d5.png
+runs/cc-v4-val/images/Gear Two 8d916080.png
+runs/cc-v4-val/images/Vengeful Artificer de51851d.png
+runs/cc-v4-val/images/Stalwart Strider ea98815b.png
+runs/cc-v4-val/images/Disciple of Madt 30b11e01.png
+runs/cc-v4-val/images/Sha Wujing, Depth of Desire 71e61f3f.png
+runs/cc-v4-val/images/Kinsang Shrine 75d60440.png
+runs/cc-v4-val/images/Unkillable Henchman_VRD c588963c.png
+runs/cc-v4-val/images/CB05 Ghost Touch fa6cc606.png
+runs/cc-v4-val/images/Priest of Urabrask a3d740dc.png
+runs/cc-v4-val/images/UW04 Whiskifiss 12d01cb2.png
+runs/cc-v4-val/images/Citypulse Tracker_VRD f575f619.png
+runs/cc-v4-val/images/Island e75c8440.png
+runs/cc-v4-val/images/Dissenter's Blow 9d4b1329.png
+runs/cc-v4-val/images/Chūnibyō Weeb 25680b30.png
+runs/cc-v4-val/images/Defiant Recruit 917ca386.png
+runs/cc-v4-val/images/Simp fef77c1e.png
+runs/cc-v4-val/images/Rousing Rubble_L3 de6fd60b.png
+runs/cc-v4-val/images/Aokiji, Lazy Admiral 97076301.png
+runs/cc-v4-val/images/Mountain (SLK) cf3c1a73.png
+runs/cc-v4-val/images/Green Tag 41443fdd.png
+runs/cc-v4-val/images/Cold-Blooded Assassin_VRD 01c91217.png
+runs/cc-v4-val/images/Ripping Genesis c2d1bfe0.png
+runs/cc-v4-val/images/Magmatic Torrent_L3 333e1920.png
+runs/cc-v4-val/images/Twisting Fissure 67c44fe8.png
+runs/cc-v4-val/images/Thuul's Acolyte 9ef6a1bd.png
+runs/cc-v4-val/images/Taste of Longevity cad9ccac.png
+runs/cc-v4-val/images/Knee Deep in the Dead 5a092d51.png
+runs/cc-v4-val/images/Secluded Spiritseer 8b1a2f7e.png
+runs/cc-v4-val/images/Swamp (MFD) d993e8cc.png
+runs/cc-v4-val/images/Sea Spirit's Wrath f965e70c.png
+runs/cc-v4-val/images/Ephara's Judgement cfd1d481.png
+runs/cc-v4-val/images/Voyage Onward 8ce991bc.png
+runs/cc-v4-val/images/Poison Knife 70d1db20.png
+runs/cc-v4-val/images/Island (END) 3 dc9add32.png
+runs/cc-v4-val/images/Obsidian Fiend 6fcc3fd5.png
+runs/cc-v4-val/images/Crawfather, Lord and Justice 59e0089e.png
+runs/cc-v4-val/images/The Heap Rises febcddcb.png
+runs/cc-v4-val/images/Da'Vhen, Rites of Ancestry 667795a3.png
+runs/cc-v4-val/images/Secret Ghoul 6c9b073b.png
+runs/cc-v4-val/images/Deserter's Holy Grounds ee29d64e.png
+runs/cc-v4-val/images/Through the Smoke 186eed95.png
+runs/cc-v4-val/images/Citadel Angel 45844d6c.png
+runs/cc-v4-val/images/Relic Slash 31c03c1b.png
+runs/cc-v4-val/images/Examine the Goods a6724355.png
+runs/cc-v4-val/images/Zhizhu Jing, Duality of Fates f1a0269a.png
+runs/cc-v4-val/images/Island 334c5615.png
+runs/cc-v4-val/images/Maengkanto Whisperer a06c5090.png
+runs/cc-v4-val/images/Muka Muka 1dddd702.png
+runs/cc-v4-val/images/Plains 975c077b.png
+runs/cc-v4-val/images/Swamp (DN) 53ee0ee2.png
+runs/cc-v4-val-native/images/Plains_ACA 7c9111ed.png
+runs/cc-v4-val-native/images/Temple of Cycles da91097c.png
+runs/cc-v4-val-native/images/Grand Hexetic e224a692.png
+runs/cc-v4-val-native/images/Devoted Mindblade 5da50698.png
+runs/cc-v4-val-native/images/Reidane, Wings of Justice 48abb69b.png
+runs/cc-v4-val-native/images/Imposing Precedent a1cf2325.png
+runs/cc-v4-val-native/images/Siege of the Heavens 0b41d76b.png
+runs/cc-v4-val-native/images/Unrelenting Corpse 21726fec.png
+runs/cc-v4-val-native/images/Shimmerstorm 727a0073.png
+runs/cc-v4-val-native/images/The All-Seeing White Tiger 2cb45585.png
+runs/cc-v4-val-native/images/Charm of the Wild f948e5be.png
+runs/cc-v4-val-native/images/The Danse Macabre c9f71316.png
+runs/cc-v4-val-native/images/Forbidden Woods Gatekeeper ed3a0905.png
+runs/cc-v4-val-native/images/RB08 9edfc341.png
+runs/cc-v4-val-native/images/Coax Soul_REV e1bf7d3a.png
+runs/cc-v4-val-native/images/Bumbling Titan 34694690.png
+runs/cc-v4-val-native/images/UG06 Poisonous Mushroom 0f3a1f74.png
+runs/cc-v4-val-native/images/Clarity Sage b76f724f.png
+runs/cc-v4-val-native/images/The Promise of Tomorrow dfcb926b.png
+runs/cc-v4-val-native/images/Seroalite Analyst 24e7724b.png
+runs/cc-v4-val-native/images/RW02 Sovereign Liaison b5d9e278.png
+runs/cc-v4-val-native/images/Charging Station f3131269.png
+runs/cc-v4-val-native/images/OPC Marsh Flats 36ef1f73.png
+runs/cc-v4-val-native/images/Draugr Frostmage 5ea6c483.png
+runs/cc-v4-val-native/images/Terun, the Land Anew 6d040962.png
+runs/cc-v4-val-native/images/Benthic Bunker_VRD 30aa05e6.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Charming Bayou e1a5706e.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Hiruzen The Professor 31ef9562.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Behemoth the King of All Animals e866ce66.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Treacherous Oasis 258fe1b1.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Sevrox Ascended cabdd40f.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Based  Cringe e337f1a5.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Koios Reckoner 5a710d2f.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/CR04 Mae Bundle of Energy 33772685.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Out of the Dark  Into the Dark d8913ffa.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Mystic Polymorph 984d4889.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Menrylia Sylvan Heir f104732d.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Shakra Wielding Rings 0aee92f2.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Ballador Last Conductor e87712b1.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Craven Ambush  Brave Charge 2b9456fc.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Haubay Vault of Knowledge 61686dda.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Drop  Drag ac2dd586.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Paste  Copy fd6c6fce.png
+runs/mse-v5-phx-val-x2/batches/batch-0000/images/Reign of the Storm King 02f09228.png
+runs/cc-v5-phx-val/images/Charming Bayou e1a5706e.png
+runs/cc-v5-phx-val/images/Hiruzen, The Professor 31ef9562.png
+runs/cc-v5-phx-val/images/Axetus, The Rebel Mage 5b4043a8.png
+runs/cc-v5-phx-val/images/Treacherous Oasis 258fe1b1.png
+runs/cc-v5-phx-val/images/Collector of Curiosities 7aa612a4.png
+runs/cc-v5-phx-val/images/Cherry Blossoms in Winter 394e874c.png
+runs/cc-v5-phx-val/images/Clockturning 9dc94234.png
+runs/cc-v5-phx-val/images/Destroying Angel 0577910c.png
+runs/cc-v5-phx-val/images/Temple of Observation 6d8fe573.png
+runs/cc-v5-phx-val/images/Extradimensional Clearing 305df9ea.png
+runs/cc-v5-phx-val/images/Therese Grimblood_VRD 9f7b4bdd.png
+runs/cc-v5-phx-val/images/New York e47db43b.png
+runs/cc-v5-phx-val/images/Ray of Hope 4d917ab6.png
+runs/cc-v5-phx-val/images/UW13 Rise Above bb509e94.png
+runs/cc-v5-phx-val/images/Green Phantom King 02fa5c97.png
+runs/cc-v5-phx-val/images/Eternal Battlefield c21e1b8f.png

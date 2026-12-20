@@ -8,6 +8,9 @@
 // hold abilities ("Read ahead"); the reminder CM writes itself when a card
 // sets none (answer-key autoText) is not scored, so reading it as anything
 // else is a preText error.
+//
+// The first release reads English designs only: text with a letter outside
+// ASCII (an accent, Æ) is out of scope, counted but not scored.
 
 export const PRIMARY_FIELDS = [
     'layout', 'template', 'name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText',
@@ -19,6 +22,7 @@ const TEXT_FIELDS = new Set([
     'name', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'fuseText', 'roomText', 'illustrator'
 ]);
 const CREDIT_LABEL = /^Illus\.\s*/;
+const OUT_OF_SCOPE = /(?![A-Za-z])\p{L}/u;
 
 const TYPOGRAPHY = [
     [/[“”„‟″]/g, '"'],
@@ -106,8 +110,13 @@ export function meldStyle(key) {
     return key?.options?.meldStyle ?? null;
 }
 
+// Card Magician's MechanicEmblem template draws its emblem and reminder
+// layouts alike.
+const ALIKE_LAYOUTS = { 'magic/M20/MechanicEmblem': { emblem: 'reminder' } };
+
 function shownLayout(key, layout) {
-    return MELD_HIDDEN_LAYOUTS[meldStyle(key)]?.includes(layout) ? 'main' : layout;
+    if (MELD_HIDDEN_LAYOUTS[meldStyle(key)]?.includes(layout)) return 'main';
+    return ALIKE_LAYOUTS[key?.template]?.[layout] ?? layout;
 }
 
 function shown(key, field) {
@@ -130,13 +139,19 @@ export function compareImage(key, prediction) {
     const expected = flatten(key);
     expected.layout = shownLayout(key, expected.layout);
     const predicted = flatten(prediction);
+    predicted.layout = ALIKE_LAYOUTS[key?.template]?.[predicted.layout] ?? predicted.layout;
     const fields = new Set([...Object.keys(expected), ...Object.keys(predicted)]);
     const results = [];
     for (const field of [...fields].filter(name => shown(key, name))) {
         const want = normalizeField(field, expected[field]);
         const got = normalizeField(field, predicted[field]);
+        const isText = TEXT_FIELDS.has(baseField(field));
+        if (isText && OUT_OF_SCOPE.test(want)) {
+            results.push({ field, primary: isPrimary(field), correct: true, outOfScope: true });
+            continue;
+        }
         const result = { field, primary: isPrimary(field), correct: want === got };
-        if (TEXT_FIELDS.has(baseField(field))) {
+        if (isText) {
             result.characters = [...want].length;
             result.edits = result.correct ? 0 : editDistance(want, got);
         }
@@ -158,6 +173,7 @@ function textBox(record) {
 export function compareReading(key, prediction) {
     if (meldStyle(key) === 'top') return { characters: 0, edits: 0 };
     const want = textBox(key);
+    if (OUT_OF_SCOPE.test(want)) return { characters: 0, edits: 0, outOfScope: true };
     const got = textBox(prediction);
     return { characters: [...want].length, edits: want === got ? 0 : editDistance(want, got) };
 }
@@ -172,7 +188,7 @@ function tally(table, key) {
  */
 export function score(indexRows, predictions) {
     const report = {
-        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0, meldHalves: 0,
+        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0, meldHalves: 0, outOfScope: 0,
         reading: { errors: 0, characters: 0, edits: 0 },
         fields: {}, layouts: {}, failures: []
     };
@@ -183,7 +199,8 @@ export function score(indexRows, predictions) {
         if (!prediction) report.missing++;
         const results = compareImage(row.key, prediction);
         const wrong = results.filter(result => result.primary && !result.correct);
-        for (const result of results) {
+        report.outOfScope += results.filter(result => result.outOfScope).length;
+        for (const result of results.filter(result => !result.outOfScope)) {
             const field = report.fields[baseField(result.field)] ??= { scored: 0, errors: 0, characters: 0, edits: 0 };
             field.scored++;
             if (!result.correct) field.errors++;
