@@ -1,10 +1,11 @@
 import { framedTemplate } from './rules.js';
 import { assemble, assembleParts, halves, rarity } from './assemble.js';
+import { illustrator } from './credit.js';
 
 const FIELDS = [
     'name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText',
     'flavorText', 'power', 'toughness', 'loyalty', 'defense', 'colorIndicator',
-    'rarity', 'watermark'
+    'rarity', 'watermark', 'illustrator'
 ];
 const HALVED = new Set(['split', 'room']);
 
@@ -46,11 +47,13 @@ export function assembleRecord(card, views) {
     const { typeLine } = assembled.fields;
     const { rarityConfidence, layout } = card;
     const found = rarity(lines, card.rarity, rarityConfidence, layout, typeLine);
+    const credits = card.views.map(turn => illustrator(views[turn], result.template));
     const merged = {
         ...assembled.fields,
         colorIndicator: card.colorIndicator,
         rarity: found.rarity,
-        watermark: card.watermark
+        watermark: card.watermark,
+        illustrator: credits.find(Boolean)
     };
     const fields = FIELDS.map(field => [field, merged[field] ?? null]);
     result.fields = Object.fromEntries(fields);

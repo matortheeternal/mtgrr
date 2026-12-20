@@ -11,11 +11,14 @@
 
 export const PRIMARY_FIELDS = [
     'layout', 'template', 'name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText',
-    'power', 'toughness', 'loyalty', 'defense', 'colorIndicator', 'rarity', 'watermark'
+    'power', 'toughness', 'loyalty', 'defense', 'colorIndicator', 'rarity', 'watermark', 'illustrator'
 ];
 const PART_FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'power', 'toughness', 'loyalty', 'defense'];
 const SHARED_FIELDS = ['fuseText', 'roomText'];
-const TEXT_FIELDS = new Set(['name', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'fuseText', 'roomText']);
+const TEXT_FIELDS = new Set([
+    'name', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'fuseText', 'roomText', 'illustrator'
+]);
+const CREDIT_LABEL = /^Illus\.\s*/;
 
 const TYPOGRAPHY = [
     [/[“”„‟″]/g, '"'],
@@ -59,6 +62,17 @@ export function editDistance(a, b) {
     return previous[right.length];
 }
 
+// The artist an answer key's footer credits. Keys hold it only as drawn:
+// each half of a split card prints it, and Card Magician's Classic templates
+// print "Illus." before it.
+function creditedIllustrator(key) {
+    const drawn = key?.footer?.illustrator;
+    if (!drawn) return null;
+    const half = drawn.slice(0, drawn.length / 2);
+    const once = half + half === drawn ? half : drawn;
+    return key.template?.startsWith('magic/Classic/') ? once.replace(CREDIT_LABEL, '') : once;
+}
+
 // Every scored field of a key or prediction, flattened: "rulesText",
 // "adventure.name", "shared.roomText", "flavorText".
 function flatten(record) {
@@ -67,6 +81,7 @@ function flatten(record) {
     for (const field of PRIMARY_FIELDS) {
         flat[field] = field === 'layout' || field === 'template' ? record?.[field] : fields[field];
     }
+    flat.illustrator ??= creditedIllustrator(record);
     flat.meldStyle = record?.options?.meldStyle ?? record?.meldStyle;
     flat.flavorText = fields.flavorText;
     for (const [part, partFields] of Object.entries(record?.parts ?? {})) {

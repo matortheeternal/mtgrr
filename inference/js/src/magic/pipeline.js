@@ -5,7 +5,7 @@ import { windowInputs } from '../engine/visual.js';
 import { artBoxes } from './art.js';
 import { halfLine } from './assemble.js';
 import { assembleRecord } from './record.js';
-import { cardFacts, facts } from './rules.js';
+import { cardFacts, facts, framedTemplate } from './rules.js';
 import {
     HALVES, SIDEWAYS, WINDOW_FACTS, cardText, footerLines, hasNameOrType, hasTextTurns,
     textViews
@@ -114,10 +114,16 @@ class MagicCardRead {
         Object.assign(this.card, { rarity, rarityConfidence });
     }
 
+    maskRows() {
+        const { sourceTemplate, frame } = this.card;
+        const framed = this.engine.maskRows(framedTemplate(sourceTemplate, frame));
+        return framed ?? this.engine.maskRows(sourceTemplate);
+    }
+
     keptLines() {
         const first = this.turn
             ? this.found[0]
-            : keepByMask(this.found[0], this.engine.maskRows(this.card.sourceTemplate));
+            : keepByMask(this.found[0], this.maskRows());
         const kept = [[0, first]];
         for (const turn of this.card.views.slice(1)) {
             const found = this.found[turn];

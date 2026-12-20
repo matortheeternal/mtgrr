@@ -5,7 +5,7 @@ export const WINDOW_FACTS = new Set([
     'rarity', 'rarityConfidence', 'indicator', 'face', 'watermark'
 ]);
 const FOOTER_TURN = 1;
-const RARITY_REGIONS = new Set(['rarity', 'number']);
+const FOOTER_REGIONS = new Set(['rarity', 'number', 'illustrator']);
 const CARD_TEXT_REGIONS = new Set(['name', 'type', 'rules', 'flavor']);
 
 export function hasNameOrType(lines) {
@@ -28,5 +28,5 @@ export function textViews(card, image, turn) {
 }
 
 export function footerLines(lines) {
-    return lines.filter(line => RARITY_REGIONS.has(line.region));
+    return lines.filter(line => FOOTER_REGIONS.has(line.region));
 }

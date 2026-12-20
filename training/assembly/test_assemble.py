@@ -1,7 +1,7 @@
 """Unit tests for assemble.py:  .venv/bin/python -m unittest discover -s training/assembly -t ."""
 import unittest
 
-from training.assembly.assemble import assemble, assemble_parts, glue, halves, paragraphs, rarity
+from training.assembly.assemble import assemble, assemble_parts, glue, halves, illustrator, paragraphs, rarity
 
 EM = 30
 
@@ -353,6 +353,29 @@ class Rarity(unittest.TestCase):
     def test_misread_footer_letter_is_skipped(self):
         found = rarity([footer('rarity', 'Ü'), footer('number', '5/9 R')], 'common', 0.99)
         self.assertEqual((found['rarity'], found['from']), ('rare', 'number'))
+
+
+class Illustrator(unittest.TestCase):
+    def test_credit_line(self):
+        self.assertEqual(illustrator([footer('illustrator', 'Ota Pic'), footer('number', '0028')], 'magic/M15/Main'),
+                         'Ota Pic')
+        self.assertIsNone(illustrator([footer('number', '0028')], 'magic/M15/Main'))
+
+    def test_classic_label_is_dropped(self):
+        self.assertEqual(illustrator([footer('illustrator', 'Illus. Zao Li')], 'magic/Classic/Main'), 'Zao Li')
+        self.assertEqual(illustrator([footer('illustrator', 'Illus. Steve Kane')], 'mse/m15-mainframe-tokens'),
+                         'Illus. Steve Kane')
+
+    def test_pieces_on_one_row_and_the_first_row(self):
+        pieces = [{**footer('illustrator', 'Kev'), 'right': 70}, {**footer('illustrator', 'Walker'), 'left': 80},
+                  footer('illustrator', 'Illus. Other', 1100)]
+        self.assertEqual(illustrator(pieces, 'magic/Classic/Split'), 'Kev Walker')
+
+    def test_one_half_of_a_split_card(self):
+        halves = [footer('illustrator', 'Illus. Zao Li'), {**footer('illustrator', 'Illus. Zao Li'), 'left': 500, 'right': 580}]
+        self.assertEqual(illustrator(halves, 'magic/Classic/Split'), 'Zao Li')
+        self.assertEqual(illustrator([footer('illustrator', 'Illus. Illus. rk post')], 'magic/Classic/Token'),
+                         'Illus. rk post')
 
 
 if __name__ == '__main__':

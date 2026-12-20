@@ -123,6 +123,10 @@ RARITY_LETTERS = {'C': 'common', 'U': 'uncommon', 'R': 'rare', 'M': 'mythic', 'S
 NUMBER_RARITY = re.compile(r'^([CURMSLT])(?=[ \d★])|(?<=[\d★ ])([CURMSLT])$')
 SYMBOL_SURE = 0.9
 BASIC = re.compile(r'\bbasic\b', re.I)
+# Card Magician's Classic templates print "Illus." before the artist's name.
+CREDIT_LABEL = re.compile(r'^Illus\.\s*')
+CREDIT_LABEL_TEMPLATES = 'magic/Classic/'
+CREDIT_GAP_EM = 3  # a wider gap on a credit's row starts the other half's credit
 FLAVOR_ROOM = 1.5  # mixed-v3 val, labelled lines: 1.0 breaks 25 right lines, 1.5 to 2 none
 TYPE_DASH_EM = 3  # type pieces this far apart on one row are supertypes and subtypes
 HALF_MARGIN_EM = 0.5  # the right half starts this far left of its name
@@ -505,6 +509,27 @@ def printed_rarity(lines):
         if match:
             return RARITY_LETTERS[match.group(1) or match.group(2)], 'number'
     return None, None
+
+
+def illustrator(lines, template):
+    """The artist's name from the footer's first credit, without the label a
+    template prints before it; None when no credit was found. A split card's
+    halves each print the credit, side by side on one row."""
+    credits = by_position(line for line in lines if line['region'] == 'illustrator')
+    if not credits:
+        return None
+    top = credits[0]
+    row = sorted((line for line in credits if abs(line['baseline'] - top['baseline']) < SAME_ROW_EM * min(line['em'], top['em'])),
+                 key=lambda line: line['left'])
+    credit = row[:1]
+    for line in row[1:]:
+        if line['left'] - credit[-1]['right'] > CREDIT_GAP_EM * min(line['em'], credit[-1]['em']):
+            break
+        credit.append(line)
+    text = row_text(credit)
+    if template.startswith(CREDIT_LABEL_TEMPLATES):
+        text = CREDIT_LABEL.sub('', text)
+    return text.strip() or None
 
 
 def rarity(lines, symbol=None, confidence=None, layout=None, type_line=None):

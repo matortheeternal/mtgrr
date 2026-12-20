@@ -22,7 +22,8 @@ Per card:
 5. Assembly turns the read lines into fields (assembly/assemble.py). The
    rarity is the footer's printed letter, or else the set symbol's
    ("rarityFrom": footer, number or symbol; "rarityUncertain": true when the
-   visual model is less than 90% sure of the symbol).
+   visual model is less than 90% sure of the symbol). "illustrator" is the
+   footer's artist credit, without the "Illus." Classic templates print.
 6. The art's place follows from the template (layout/art.py): "art" lists
    each art slot's box, [left, top, width, height] in the image's pixels.
    With --art DIR, each is also cut out and saved as a PNG named after the
@@ -77,14 +78,14 @@ NOT_A_CARD = 'not a card: no name or type line found'
 TEXT_TURNS = {'split': (3,), 'room': (3,), 'aftermath': (0, 1), 'battle': (3,)}
 FOOTER_TURN = 1
 HALVES = ('split', 'room')
-RARITY_REGIONS = ('rarity', 'number')
+FOOTER_REGIONS = ('rarity', 'number', 'illustrator')
 # What the visual model's windows say (visual/extract.py WINDOWS), and the
 # line a window hangs from.
 WINDOW_FACTS = ('rarity', 'rarityConfidence', 'indicator', 'face', 'watermark')
 # A meld card's halves are drawn sideways, their text a quarter turn from upright.
 SIDEWAYS = (1,)
 FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'power', 'toughness',
-          'loyalty', 'defense', 'colorIndicator', 'rarity', 'watermark']
+          'loyalty', 'defense', 'colorIndicator', 'rarity', 'watermark', 'illustrator']
 
 
 class OnnxNet:
@@ -239,8 +240,9 @@ class Pipeline:
         lines = [line for k in sorted(views) for line in views[k]]
         rarity = assembly.rarity(lines, card['rarity'], card.get('rarityConfidence'), card['layout'],
                                  assembled['fields'].get('typeLine'))
+        credit = next(filter(None, (assembly.illustrator(views[k], result['template']) for k in sorted(views))), None)
         fields = {**assembled['fields'], 'colorIndicator': card['colorIndicator'], 'rarity': rarity['rarity'],
-                  'watermark': card['watermark']}
+                  'watermark': card['watermark'], 'illustrator': credit}
         result['fields'] = {field: fields.get(field) for field in FIELDS}
         result['rarityFrom'] = rarity['from']
         if rarity['uncertain']:
@@ -312,19 +314,27 @@ def sideways_inputs(card_image, k, found):
     return {kind: pixels for kind, pixels in VisualModel.inputs(thumb, shown).items() if kind != 'thumb'}
 
 
+def mask_for(card, masks):
+    """The text mask of the card's template in the frame style seen (a
+    Classic saga's footer sits apart from an M15 saga's), or else of the
+    template it is read as."""
+    framed = masks.get(framed_template(card['sourceTemplate'], card.get('frame')))
+    return framed if framed is not None else masks.get(card['sourceTemplate'])
+
+
 def view_lines(entry, masks):
     """{turns: lines to read} of a card: the lines found as given that its
     template's text mask keeps, all the lines of its text's turned views and
     of a sideways card (the masks are of upright portrait text), and the
-    rarity letter and collector number of a footer's view."""
+    rarity letter, collector number and artist credit of a footer's view."""
     card = entry['card']
     if card.get('error'):
         return {}
     found = entry['found'][0]
-    kept = {0: found if card['turn'] else text_masks.keep(found, masks.get(card['sourceTemplate']))}
+    kept = {0: found if card['turn'] else text_masks.keep(found, mask_for(card, masks))}
     for k in card['views'][1:]:
         kept[k] = entry['found'][k] if k in card['textTurns'] else \
-            [line for line in entry['found'][k] if line['region'] in RARITY_REGIONS]
+            [line for line in entry['found'][k] if line['region'] in FOOTER_REGIONS]
     return kept
 
 

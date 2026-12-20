@@ -49,6 +49,21 @@ describe('compareImage', () => {
         const wrong = compareImage(key, prediction).filter(result => !result.correct).map(result => result.field);
         assert.deepEqual(wrong.sort(), ['adventure.rulesText', 'template']);
     });
+
+    test('takes the artist from the footer, without the label Classic templates print', () => {
+        const wrong = (key, illustrator) => compareImage(key, { ...key, fields: { ...key.fields, illustrator } })
+            .filter(result => !result.correct).map(result => result.field);
+        const m15 = { ...KEY, footer: { illustrator: 'Ota Pic', number: '0028' } };
+        assert.deepEqual(wrong(m15, 'Ota Pic'), []);
+        assert.deepEqual(wrong(m15, 'Ota Plc'), ['illustrator']);
+        const split = { ...KEY, template: 'magic/Classic/Split', footer: { illustrator: 'Illus. Zao LiIllus. Zao Li' } };
+        assert.deepEqual(wrong(split, 'Zao Li'), []);
+        assert.deepEqual(wrong({ ...KEY, footer: { number: '1' } }, null), []);
+        const m15Split = { ...KEY, template: 'magic/M15/Split', footer: { illustrator: 'Kev WalkerKev Walker' } };
+        assert.deepEqual(wrong(m15Split, 'Kev Walker'), []);
+        const labelled = { ...KEY, template: 'magic/Classic/Token', footer: { illustrator: 'Illus. Illus. rk post' } };
+        assert.deepEqual(wrong(labelled, 'Illus. rk post'), []);
+    });
 });
 
 describe('score', () => {

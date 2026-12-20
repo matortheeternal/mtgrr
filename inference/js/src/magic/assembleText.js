@@ -39,7 +39,7 @@ export function minOf(values, fallback) {
     return values.length ? Math.min(...values) : fallback;
 }
 
-function rowText(row) {
+export function rowText(row) {
     let text = '';
     let last = null;
     for (const line of [...row].sort((a, b) => a.left - b.left)) {

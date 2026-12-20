@@ -48,7 +48,8 @@ with RGB bytes in `data`. It returns a record like this one:
     "rulesText": "This creature enters tapped.\n…",
     "preText": null, "postText": null, "flavorText": null,
     "power": "2", "toughness": "1", "loyalty": null, "defense": null,
-    "colorIndicator": null, "rarity": "uncommon", "watermark": null
+    "colorIndicator": null, "rarity": "uncommon", "watermark": null,
+    "illustrator": "krusier weasley"
   },
   "rarityFrom": "footer"
 }

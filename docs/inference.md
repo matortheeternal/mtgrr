@@ -238,8 +238,8 @@ text is read in) and `views` (every view whose lines are read), by
   masked as usual.
 - **Rotated layouts exported landscape** (MSE's split cards and battles):
   the text is upright (`textTurns` is `(0,)`), and the footer runs up the
-  card, so view 1 (`FOOTER_TURN`) is read too, keeping only its `rarity`
-  and `number` lines.
+  card, so view 1 (`FOOTER_TURN`) is read too, keeping only its `rarity`,
+  `number` and `illustrator` lines.
 - **Sideways cards** (either half of a meld card's back): when the layout
   isn't rotated and view 0 has no `name` or `type` line, the detector runs
   on each `SIDEWAYS` turn (`k = 1`) of the scaled card. The view with the
@@ -287,8 +287,10 @@ turned the same way for crops (step 8).
 
 ### 7. Text masks (`training/detector/masks.py`)
 
-- Only for the card's `sourceTemplate`, and only in view 0 of a card that
-  isn't sideways (step 5); a template without a mask keeps all its lines.
+- Only in view 0 of a card that isn't sideways (step 5). The mask is
+  `framed_template(sourceTemplate, frame)`'s if `masks.json` has one (a
+  Classic saga's footer sits apart from an M15 saga's), else
+  `sourceTemplate`'s; a template without a mask keeps all its lines.
 - `masks.json` gives each template, under `templates`, as 131 strings of
   131 `0`/`1` cells (8 px cells over a 1046×1046 square, so a landscape
   card's lines fit too).
@@ -387,7 +389,8 @@ Keys in this order, as `Pipeline.assemble` builds them:
    "frameColor"?, "meldStyle"?,
    "fields": {"name", "manaCost", "typeLine", "rulesText", "preText", "postText",
               "flavorText", "power", "toughness", "loyalty", "defense",
-              "colorIndicator", "rarity", "watermark"}, "rarityFrom", "rarityUncertain"?,
+              "colorIndicator", "rarity", "watermark", "illustrator"}, "rarityFrom",
+   "rarityUncertain"?,
    "parts"?: {"adventure" | "top" | "bottom": {...fields}}}
   ```
   - `template` is `framed_template(template, frame)`: Card Magician's
@@ -398,6 +401,12 @@ Keys in this order, as `Pipeline.assemble` builds them:
     0.9 confidence.
   - `frameColor` is there when the facts give one (step 4); `meldStyle`
     for a sideways card (step 5).
+  - `illustrator` is the artist credit: `illustrator(lines, template)` on
+    each view in turn order, the first that finds one, with the output's
+    framed `template`. It takes the top `illustrator` row, sorted by
+    `left`, up to a gap wider than 3 em (a split card's halves each print
+    the credit), joins it as rows are joined, and on a `magic/Classic/`
+    template drops one leading `Illus.` label.
   - Split, aftermath and room cards give their halves as `parts.top` and
     `parts.bottom`, with every card field but `colorIndicator`, `rarity`
     and `watermark` `null`.
@@ -469,7 +478,6 @@ Keys in this order, as `Pipeline.assemble` builds them:
 
 The port should handle these the way the Python does today:
 
-- Card footers: the artist.
 - MSE and Card Conjurer art maps: plain crops for now.
 
 ## 9. What v3 changed
@@ -504,3 +512,6 @@ From v3 to v3.1, a port needs these changes:
   (step 10).
 - Output: `frameColor`, `meldStyle`, `defense`, `parts.top` and
   `parts.bottom`; no more `unread` (section 5).
+- Later in v3.1, with the same models: the `illustrator` field, the
+  footer view keeping `illustrator` lines (step 5), and the mask of the
+  framed template (step 7).
