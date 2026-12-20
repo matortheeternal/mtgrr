@@ -1,6 +1,6 @@
 {
   "schema": "mtgrr/roadmap@1",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "destination": {
     "title": "Custom cards back to data",
     "text": "Turn images of custom Magic cards back into structured data, so designers can move their sets between card-making tools.",
@@ -375,7 +375,7 @@
           "status": "done",
           "date": "2026-12-19",
           "track": "Ship",
-          "summary": "The JavaScript port lives in MTGRR's js/ folder as an npm package, so any app can read card images. It downloads the models from a GitHub release and checks them, or uses a folder.",
+          "summary": "The JavaScript port lives in MTGRR's inference/js/ folder as an npm package, so any app can read card images. It downloads the models from a GitHub release and checks them, or uses a folder.",
           "facts": [
             "not yet published to npm",
             "models to go on a GitHub release"
@@ -388,15 +388,50 @@
       "when": "Now",
       "stops": [
         {
-          "title": "Real-world trial",
+          "title": "Artist from the footer",
           "status": "active",
-          "track": "Ship",
-          "summary": "Designers import their own exported cards into Card Magician with a new import option, to find what the training cards miss. The first set came out very usable.",
+          "track": "Pipeline",
+          "summary": "Return the artist credit. The detector already finds it and the reader reads it, but it isn't put into the card or scored yet.",
+          "facts": []
+        },
+        {
+          "title": "Final test",
+          "status": "active",
+          "track": "Measurement",
+          "summary": "Run the whole pipeline once on the held-out test cards from all three tools, rendered with today's renderers, and compare with the targets.",
           "facts": [
-            "first set: 270 cards, 8 still with an error after fixes, 5 of them basic lands' rarity",
-            "fixed: card backs are skipped, clear frames and older straight apostrophes read right",
-            "for the next training: cards with only flavor text, and more templates"
+            "goal: under 1% of cards with errors",
+            "goal: under 1 s per card"
           ]
+        },
+        {
+          "title": "Frame color",
+          "status": "active",
+          "track": "Models",
+          "summary": "The image model reads the frame's colors (each color, gold, hybrid, land, artifact), so a card can be rebuilt with the right frame when its text doesn't show the colors, as on a meld card's bottom half.",
+          "facts": [
+            "differs from the design on 156 of 4,919 held-out Card Magician cards",
+            "being reviewed: many may be colors the render doesn't show",
+            "clear frames show no frame color, and the art they show can look like one"
+          ]
+        },
+        {
+          "title": "Watermarks",
+          "status": "active",
+          "track": "Models",
+          "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol.",
+          "facts": [
+            "Card Magician offers 89",
+            "Card Magician's newer flat tints are often missed (187 of 940 held-out watermarks), so watermarks aren't scored for now",
+            "the watermark's style isn't read, and faint ones are a problem for the training cards to fix, not the model"
+          ]
+        },
+        {
+          "title": "Tests on real exports",
+          "status": "next",
+          "track": "Measurement",
+          "summary": "Card Magician tests import real exported card images from Card Magician and MSE projects, and compare them with the values stored on those cards, or with a direct import of the MSE project.",
+          "facts": []
         },
         {
           "title": "Card Magician import",
@@ -409,23 +444,6 @@
           ]
         },
         {
-          "title": "Frame color",
-          "status": "active",
-          "track": "Models",
-          "summary": "The image model reads the frame's colors (each color, gold, hybrid, land, artifact), so a card can be rebuilt with the right frame when its text doesn't show the colors, as on a meld card's bottom half.",
-          "facts": [
-            "differs from the design on 156 of 4,919 held-out Card Magician cards",
-            "being reviewed: many may be colors the render doesn't show"
-          ]
-        },
-        {
-          "title": "Artist from the footer",
-          "status": "next",
-          "track": "Pipeline",
-          "summary": "Return the artist credit, which the detector already finds.",
-          "facts": []
-        },
-        {
           "title": "Art crop",
           "status": "done",
           "track": "Pipeline",
@@ -435,36 +453,6 @@
             "Card Magician import still to pick it up"
           ],
           "date": "2026-12-16"
-        },
-        {
-          "title": "Watermarks",
-          "status": "active",
-          "track": "Models",
-          "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol.",
-          "facts": [
-            "Card Magician offers 89",
-            "Card Magician's newer flat tints are often missed (187 of 940 held-out watermarks), so watermarks aren't scored for now",
-            "needs training cards in the new tints"
-          ]
-        },
-        {
-          "title": "Line-level verifier",
-          "status": "later",
-          "track": "Pipeline",
-          "summary": "Redraws each line as read, in the card's own font, and compares it with the image to catch misreads.",
-          "facts": [
-            "aimed at the last stretch to the error target"
-          ]
-        },
-        {
-          "title": "Final test",
-          "status": "later",
-          "track": "Measurement",
-          "summary": "Run the whole pipeline once on the held-out Card Magician test cards and compare with the targets.",
-          "facts": [
-            "goal: under 1% of cards with errors",
-            "goal: under 1 s per card"
-          ]
         }
       ]
     },
@@ -472,6 +460,17 @@
       "title": "Beyond the best case",
       "when": "Later",
       "stops": [
+        {
+          "title": "Real-world trial",
+          "status": "later",
+          "track": "Ship",
+          "summary": "Designers import their own exported cards with a released Card Magician, to find what the training cards miss. It needs the reader to be distributable first. The first set came out very usable.",
+          "facts": [
+            "first set: 270 cards, 8 still with an error after fixes, 5 of them basic lands' rarity",
+            "fixed: card backs are skipped, clear frames and older straight apostrophes read right",
+            "for the next training: cards with only flavor text, and more templates"
+          ]
+        },
         {
           "title": "More tools",
           "status": "later",
