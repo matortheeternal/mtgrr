@@ -1,0 +1,163 @@
+{
+  "machines": {
+    "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super": {
+      "cpu": "AMD Ryzen 5 3600",
+      "cores": 6,
+      "threads": 12,
+      "memoryGB": 31,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 4070 SUPER",
+        "memoryGB": 12
+      }
+    }
+  },
+  "results": [
+    {
+      "date": "2026-12-20",
+      "commit": "257edd7",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "onnx-cpu",
+      "models": {
+        "onnx": "data/onnx/v3.1-int8"
+      },
+      "dataset": "mixed-v3r/val",
+      "cards": 300,
+      "batch": 8,
+      "metrics": {
+        "msPerCard": 989.9,
+        "cardsPerSecond": 1.01,
+        "loadSeconds": 0.25,
+        "warmupSeconds": 6.74
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "python": "3.12.13",
+        "torch": "2.15.0+cu132",
+        "onnxruntime": "1.32.0",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "a141d39",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "reader-cpu",
+      "models": {
+        "onnx": "data/onnx/v3.1-int8"
+      },
+      "dataset": "mixed-v3r/val",
+      "cards": 300,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 750.8,
+        "cardsPerSecond": 1.33,
+        "loadSeconds": 0.11,
+        "warmupSeconds": 6.43,
+        "peakRssMB": 1339
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "node": "24.12.0",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
+        "nvidiaDriver": "620.70.06"
+      },
+      "note": "Default threads: one per physical core, about 55% CPU. With 12 threads: 910 ms per card at full CPU; two cards at once: no faster."
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "a141d39",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "reader-webgpu",
+      "models": {
+        "onnx": "data/onnx/v3.1-int8"
+      },
+      "dataset": "mixed-v3r/val",
+      "cards": 300,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 141.5,
+        "cardsPerSecond": 7.07,
+        "loadSeconds": 0.4,
+        "warmupSeconds": 1.17,
+        "peakRssMB": 653
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "node": "24.12.0",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "257edd7",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "torch-cpu",
+      "models": {
+        "detector": "data/detector/det-5/best.pt",
+        "masks": "data/detector/det-5/masks.npz",
+        "recognizer": "data/recognizer/conv-6/best.pt",
+        "visual": "data/visual/vis-5",
+        "art_visibility": "data/layout/art-visibility.npz"
+      },
+      "dataset": "mixed-v3r/val",
+      "cards": 100,
+      "batch": 8,
+      "metrics": {
+        "msPerCard": 806.7,
+        "cardsPerSecond": 1.24,
+        "loadSeconds": 0.17,
+        "warmupSeconds": 6.34
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "python": "3.12.13",
+        "torch": "2.15.0+cu132",
+        "onnxruntime": "1.32.0",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "257edd7",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "torch-cuda",
+      "models": {
+        "detector": "data/detector/det-5/best.pt",
+        "masks": "data/detector/det-5/masks.npz",
+        "recognizer": "data/recognizer/conv-6/best.pt",
+        "visual": "data/visual/vis-5",
+        "art_visibility": "data/layout/art-visibility.npz"
+      },
+      "dataset": "mixed-v3r/val",
+      "cards": 300,
+      "batch": 8,
+      "metrics": {
+        "msPerCard": 57.4,
+        "cardsPerSecond": 17.42,
+        "loadSeconds": 0.38,
+        "warmupSeconds": 0.94,
+        "peakGpuMemoryMB": 2027
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "python": "3.12.13",
+        "torch": "2.15.0+cu132",
+        "onnxruntime": "1.32.0",
+        "nvidiaDriver": "620.70.06"
+      }
+    }
+  ]
+}
