@@ -10,7 +10,7 @@
         "label": "Cards with errors",
         "goal": "< 1%",
         "best": "0.99%",
-        "note": "48 of 4,854 held-out Card Magician cards, checked by hand (v3); final test, unchecked: 2.19% (0.88% without templates the rules don't know and one set's transforming battles)"
+        "note": "48 of 4,854 held-out Card Magician cards, checked by hand (v3); final test, unchecked: 2.19% (0.88% without templates the rules didn't know and one set's transforming battles, both handled since in v3.2)"
       },
       {
         "label": "Time per card",
@@ -298,6 +298,17 @@
           "refs": [
             "pipeline/"
           ]
+        },
+        {
+          "title": "Art crop",
+          "status": "done",
+          "track": "Pipeline",
+          "summary": "Each card's artwork is cut out of its image, the size of the template's art window, so it drops back into place on import. Parts the frame covers are left blank.",
+          "facts": [
+            "art window within 2 px on 2,130 of 2,148 held-out Card Magician cards",
+            "Card Magician import still to pick it up"
+          ],
+          "date": "2026-12-16"
         }
       ]
     },
@@ -384,7 +395,7 @@
       ]
     },
     {
-      "title": "Into the real world",
+      "title": "Ready to ship",
       "when": "Now",
       "stops": [
         {
@@ -413,62 +424,66 @@
         },
         {
           "title": "Frame color",
-          "status": "active",
+          "status": "done",
           "track": "Models",
           "summary": "The image model reads the frame's colors (each color, gold, hybrid, land, artifact), so a card can be rebuilt with the right frame when its text doesn't show the colors, as on a meld card's bottom half.",
           "facts": [
-            "differs from the design on 156 of 4,919 held-out Card Magician cards",
-            "the labels come from the design's colors, not what the frame draws: Classic gold hides both colors, Classic's Eldrazi style hides a hybrid's, nyx trim hides an artifact's",
-            "clear frames show no frame color, and the art they show can look like one"
-          ]
-        },
-        {
-          "title": "Transforming battles",
-          "status": "next",
-          "track": "Pipeline",
-          "summary": "A battle that transforms is a double-faced card: its front shows the battle symbol and its back the back triangle. Both should read as a transforming card.",
-          "facts": [
-            "all 40 faces of one test set's 20 transforming battles read wrong; validation has none"
-          ]
+            "labels follow what Card Magician's frame code draws, not the design's colors",
+            "differs on 158 of 4,919 held-out Card Magician cards (vis-6; vis-5 on the same labels: 290)",
+            "no frame color is given for clear frames, whose art can look like one"
+          ],
+          "date": "2026-12-20"
         },
         {
           "title": "Watermarks",
-          "status": "active",
-          "track": "Models",
-          "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol.",
+          "status": "next",
+          "track": "Data",
+          "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol. What's missing is training cards with Card Magician's newer flat tints; the watermark's style and faint watermarks are not read.",
           "facts": [
             "Card Magician offers 89",
-            "Card Magician's newer flat tints are often missed (187 of 940 held-out watermarks), so watermarks aren't scored for now",
-            "the watermark's style isn't read, and faint ones are a problem for the training cards to fix, not the model"
+            "newer flat tints are often missed (187 of 940 held-out watermarks), so watermarks aren't scored for now"
           ]
-        },
-        {
-          "title": "Tests on real exports",
-          "status": "next",
-          "track": "Measurement",
-          "summary": "Card Magician tests import real exported card images from Card Magician and MSE projects, and compare them with the values stored on those cards, or with a direct import of the MSE project.",
-          "facts": []
         },
         {
           "title": "Card Magician import",
           "status": "active",
           "track": "Ship",
-          "summary": "Card Magician imports a folder of card images from the File menu or the start screen, using the JavaScript package in its main process.",
+          "summary": "Card Magician imports a folder of card images from the File menu or the start screen, using the JavaScript package in its main process. Its tests import real exported cards from Card Magician and MSE projects and compare them with the cards' stored values.",
           "facts": [
             "149 ms per card with WebGPU, 0.79 s on a CPU",
             "art crops not imported yet"
           ]
         },
         {
-          "title": "Art crop",
-          "status": "done",
-          "track": "Pipeline",
-          "summary": "Each card's artwork is cut out of its image, the size of the template's art window, so it drops back into place on import. Parts the frame covers are left blank.",
+          "title": "First release",
+          "status": "next",
+          "track": "Ship",
+          "summary": "The models go up as a GitHub release, the JavaScript package on npm, and Card Magician ships the import. It reads English designs; other languages' letters wait for a later release.",
+          "facts": []
+        }
+      ]
+    },
+    {
+      "title": "Import for designers",
+      "when": "Next",
+      "stops": [
+        {
+          "title": "Import for designers: first trial",
+          "status": "later",
+          "track": "Ship",
+          "summary": "The early prototype of the import for designers: designers import their own exported cards with a released Card Magician, without review or tidying options yet, to find what the training cards miss. A first set, imported by hand, came out very usable.",
           "facts": [
-            "art window within 2 px on 2,130 of 2,148 held-out Card Magician cards",
-            "Card Magician import still to pick it up"
-          ],
-          "date": "2026-12-16"
+            "first set: 270 cards, 8 still with an error after fixes, 5 of them basic lands' rarity",
+            "fixed: card backs are skipped, clear frames and older straight apostrophes read right",
+            "for the next training: cards with only flavor text, and more templates"
+          ]
+        },
+        {
+          "title": "Import for designers",
+          "status": "later",
+          "track": "Ship",
+          "summary": "The import designers use, with a way to review cards it is unsure of and options such as tidying spacing and punctuation.",
+          "facts": []
         }
       ]
     },
@@ -476,17 +491,6 @@
       "title": "Beyond the best case",
       "when": "Later",
       "stops": [
-        {
-          "title": "Real-world trial",
-          "status": "later",
-          "track": "Ship",
-          "summary": "Designers import their own exported cards with a released Card Magician, to find what the training cards miss. It needs the reader to be distributable first. The first set came out very usable.",
-          "facts": [
-            "first set: 270 cards, 8 still with an error after fixes, 5 of them basic lands' rarity",
-            "fixed: card backs are skipped, clear frames and older straight apostrophes read right",
-            "for the next training: cards with only flavor text, and more templates"
-          ]
-        },
         {
           "title": "More tools",
           "status": "later",
@@ -504,13 +508,6 @@
             "download budget ≈10 MB",
             "CPU: 0.79 s per upright card, 1.18 s for rotated ones"
           ]
-        },
-        {
-          "title": "Import for designers",
-          "status": "later",
-          "track": "Ship",
-          "summary": "The tool designers use, with options such as tidying spacing and punctuation, and a way to review cards it is unsure of.",
-          "facts": []
         }
       ]
     }

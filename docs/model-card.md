@@ -1,4 +1,4 @@
-# MTGRR models, v3.1
+# MTGRR models, v3.2
 
 MTGRR (Magic: The Gathering Reverse Rendering) reads an image of a card made
 with a card editor and gives back the card's data: name, mana cost, type
@@ -7,8 +7,8 @@ rarity, color indicator, watermark, artist, frame color, layout and
 template. These
 are the trained models it runs, exported to ONNX.
 
-- Version: v3.1, exported 19 December 2026
-- Models: det-5 (detector), conv-6 (reader), vis-5 (visual)
+- Version: v3.2, exported 20 December 2026
+- Models: det-5 (detector), conv-6 (reader), vis-6 (visual)
 - License: MIT, the same as the code (see below)
 
 ## Files
@@ -91,14 +91,26 @@ the top half on its name, cost, layout and template, the bottom half on the
 rest. Its three errors are a misread rules line and a stray " /4" on two
 meld bottom halves, and an MSE split card's name read "H.RT" for "H.R.T".
 
-The artist, added later in v3.1 with the same models, is wrong on 56 of the
-8,815 validation cards (0.64 per 100): 23 of 4,950 from Card Magician, 29 of
-2,006 from MSE and 4 of 1,859 from Card Conjurer. Most are accented letters,
-spacing, or letters misread in long credits.
+v3.2, on the same validation cards and not checked by hand: 69 of 4,950
+Card Magician cards have an error outside the watermark (103 with v3.1),
+52 of them outside the artist too. The layout rules now know Card
+Magician's M20 Emblem, Mechanic, MechanicEmblem and Archetypes templates
+and the Spotlight map, which v3.1 got wrong on 20 of 23 validation cards;
+3 Archetypes cards are still wrong, on their rules text's line breaks.
+MSE has 97 of 2,006 cards with an error outside the artist, Card Conjurer
+16 of 1,859.
 
-The frame color, which v3.1 adds, differs from the colors of the design on
-156 of 4,919 Card Magician validation cards. Many of these may be colors the
-render doesn't show; they are still being reviewed.
+The artist is wrong on 45 of the 8,815 validation cards (0.51 per 100): 18
+from Card Magician, 25 from MSE and 2 from Card Conjurer, mostly spacing
+and letters misread in long credits.
+
+The frame color differs from what the frame draws on 158 of 4,919 Card
+Magician validation cards (vis-6; vis-5 on the same labels: 290). The
+labels follow Card Magician's frame code: Classic gold and the full
+artifact gradient cover the colors, Classic's Eldrazi style draws
+colorless, M15 nyx trim covers the artifact look, and the clear frame
+shows no color. Most errors are a missed artifact, land or second gold
+color, and M15 two-color gold and hybrid frames.
 
 Speed, per card, on an RTX 4070 SUPER and its CPU, image decoding included:
 
@@ -114,7 +126,8 @@ each turned view.
 ### Final test
 
 The held-out test set was read once, on 20 December 2026, with v3.1 as
-released: 7,005 renders (mixed-v3r test), whose Card Magician cards come from
+released (before v3.2's layout rules, which answer its first two notes
+below): 7,005 renders (mixed-v3r test), whose Card Magician cards come from
 sets in neither training nor validation. These counts weren't checked by
 hand, so they include what the validation rows above leave out. Flavor text,
 watermarks and the artist aren't counted.
@@ -143,12 +156,14 @@ Python with PyTorch on CUDA read the test set at 65 ms per card.
 - **Meld halves** have no art box, and give only the fields their half
   shows.
 - **Frame color** is given for Card Magician renders only, and not for
-  split, aftermath and room cards. An app that turns it into a color
+  split, aftermath and room cards or clear frames. An app that turns it into a color
   override may draw a color indicator the card didn't have.
 - **Watermarks** drawn in Card Magician's current flat tints are often
   missed (187 of 940 in validation); the training renders predate them.
-- **Accented letters** are known to the reader but were rare in training, so
-  names like "Chūnibyō" are sometimes misread.
+- **English only.** The first release reads English designs. Accented
+  letters are known to the reader but were rare in training, so names like
+  "Chūnibyō" are sometimes misread; text with a letter outside ASCII is
+  counted but not scored.
 - **Classic frames:** the decorative name font causes most remaining reading
   errors, and because Classic footers print no rarity letter, a white common
   set symbol can be read as uncommon.
