@@ -1,0 +1,46 @@
+# MTGRR
+
+Magic: The Gathering Reverse Rendering: reads images of custom Magic cards back
+into card data.
+
+## Layout
+
+Each top-level folder is one responsibility.
+
+| Folder | What it does | Language |
+|---|---|---|
+| `harness/` | Renders training data: drives Card Magician, Card Conjurer and Magic Set Editor, records labels, builds and splits datasets | JavaScript, some Python |
+| `training/` | Trains, evaluates and exports the models (detector, recognizer, visual, layout, assembly), and the reference reading pipeline | Python |
+| `reader/` | Reads cards with the exported models: the npm package `mtgrr` | JavaScript |
+| `eval/` | Scores a reading of a dataset split against its answer keys | JavaScript |
+| `docs/` | The pipeline plan, the inference spec, the model card and the roadmap | |
+
+`data/` (models, datasets, renders) and `.ai/` (working notes and scripts) are
+not in the repository.
+
+## Setup
+
+```sh
+npm install                        # harness and eval
+npm install --prefix reader        # the reader package
+python -m venv .venv
+.venv/bin/pip install -e '.[export]'
+```
+
+## Tests
+
+```sh
+npm test                 # harness and eval
+npm run test:reader
+npm run test:training    # training and harness/dataset (Python)
+```
+
+Training scripts run as modules from the repository root, for example
+`.venv/bin/python -m training.detector.train --dataset <dir> --out data/detector/det-6`.
+
+## Conventions
+
+- Tests sit beside the code they test: `name.test.js`, `test_name.py`.
+- Python modules use `snake_case`; JavaScript modules use `camelCase`, and
+  `PascalCase` when they export a class.
+- Code that more than one renderer's harness uses lives in `harness/lib/`.

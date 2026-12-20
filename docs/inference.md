@@ -1,6 +1,6 @@
 # Running the exported models (for ports of the reading pipeline)
 
-How `pipeline/read.py` turns a card image into card JSON when it runs the
+How `training/pipeline/read.py` turns a card image into card JSON when it runs the
 exported ONNX models, written for a port to another language (JavaScript
 first). The port runs trained models only; training stays in Python.
 
@@ -19,7 +19,7 @@ git.
 | Same models, float32 (45 MB) | `data/onnx/v3.1/` |
 | Step-by-step fixtures, 35 images | `data/onnx/v3.1-int8/fixtures/` |
 | Reference output, 525 images | `data/onnx/v3.1-int8/reference/` |
-| The JavaScript port (the npm package `mtgrr`) | `js/` |
+| The JavaScript port (the npm package `mtgrr`) | `reader/` |
 
 The v3.1 export is det-5, conv-6 and vis-5. v3 (`data/onnx/v3*`, with vis-4)
 and v1 (`data/onnx/v1*`, with a BiLSTM reader) are superseded.
@@ -39,42 +39,42 @@ An export folder holds:
 
 The int8 files store weights as int8 with `DequantizeLinear` nodes, so
 computation is float32 and any ONNX Runtime opset-17 CPU backend runs them.
-The models were exported by `export/to_onnx.py`. A new export changes only
+The models were exported by `training/export/to_onnx.py`. A new export changes only
 the files, not this contract; section 9 lists what v3 and v3.1 changed.
 
 Python files to port, in pipeline order:
 
 | Step | File |
 | --- | --- |
-| Orchestration | `pipeline/read.py` (`Pipeline.read`, `Pipeline.assemble`) |
-| Scaling, tensor | `detector/data.py` (`scaled_card`, `card_tensor`, `rescale`, `core_rows`) |
-| Lines from maps | `detector/detect.py` (`lines_from_maps`, `components`, `crop_line`) |
-| Text masks | `detector/masks.py` (`core_cells`, `keep`) |
-| Visual inputs | `visual/extract.py` (`anchors`, `cut`, `card_inputs`, `WINDOWS`, `MARGIN`) |
-| Visual readings | `visual/predict.py` (`VisualModel.inputs`, `.predict`), `visual/nets.py` (`read_thumb`) |
-| Layout facts | `layout/rules.py` (`facts`, `card_facts`, `framed_template`) |
-| Art | `layout/art.py` (all of it) |
-| Line crops | `recognizer/crops.py` (`crop_rectangle`, `cut`) |
-| Reader | `detector/evaluate.py` (`Reader.read`), `recognizer/model.py` (`greedy_decode`) |
-| Fields and rarity | `assembly/assemble.py` (all of it) |
-| Pillow's resampling | `export/pillow_reference.py` |
+| Orchestration | `training/pipeline/read.py` (`Pipeline.read`, `Pipeline.assemble`) |
+| Scaling, tensor | `training/detector/data.py` (`scaled_card`, `card_tensor`, `rescale`, `core_rows`) |
+| Lines from maps | `training/detector/detect.py` (`lines_from_maps`, `components`, `crop_line`) |
+| Text masks | `training/detector/masks.py` (`core_cells`, `keep`) |
+| Visual inputs | `training/visual/extract.py` (`anchors`, `cut`, `card_inputs`, `WINDOWS`, `MARGIN`) |
+| Visual readings | `training/visual/predict.py` (`VisualModel.inputs`, `.predict`), `training/visual/nets.py` (`read_thumb`) |
+| Layout facts | `training/layout/rules.py` (`facts`, `card_facts`, `framed_template`) |
+| Art | `training/layout/art.py` (all of it) |
+| Line crops | `training/recognizer/crops.py` (`crop_rectangle`, `cut`) |
+| Reader | `training/detector/evaluate.py` (`Reader.read`), `training/recognizer/model.py` (`greedy_decode`) |
+| Fields and rarity | `training/assembly/assemble.py` (all of it) |
+| Pillow's resampling | `training/export/pillow_reference.py` |
 
-Unit tests worth porting with them: `assembly/test_assemble.py`,
-`layout/test_rules.py` and `layout/test_art.py`.
+Unit tests worth porting with them: `training/assembly/test_assemble.py`,
+`training/layout/test_rules.py` and `training/layout/test_art.py`.
 
 ## 2. The JavaScript port
 
-`js/` is the port, published as the npm package `mtgrr` (`js/README.md`).
+`reader/` is the port, published as the npm package `mtgrr` (`reader/README.md`).
 It keeps the core apart from the runtime: it is given the ONNX Runtime
 module (`onnxruntime-node` and `onnxruntime-web` share the
 `InferenceSession` / `Tensor` API) and an image decoder, so the same code
 runs in Node tests, Electron's main process and a browser worker.
 
-- `js/src/engine/`: the models and the pixels (steps 1 to 3, 7 to 9).
-- `js/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
-- `js/src/models.js`: downloading the models from a GitHub release
-  (`js/models.json` holds their checksums), or using a folder.
-- `js/scripts/parity.js`: compares the port with the fixtures
+- `reader/src/engine/`: the models and the pixels (steps 1 to 3, 7 to 9).
+- `reader/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
+- `reader/src/models.js`: downloading the models from a GitHub release
+  (`reader/models.json` holds their checksums), or using a folder.
+- `reader/scripts/parity.js`: compares the port with the fixtures
   (`--fixtures`) or the reference (`--images`, `--expected`), and times it.
 
 It reads cards one at a time, as the fixtures and reference do (Python with
@@ -100,7 +100,7 @@ crops change text reads. Match Pillow exactly.
   - `pngjs` for PNG is exact.
   - JPEG decoders differ by a level or two from Pillow's libjpeg-turbo
     (islow IDCT, fancy upsampling). Measure against the fixtures' sources.
-- **Resampling.** `export/pillow_reference.py` reimplements, in about 100
+- **Resampling.** `training/export/pillow_reference.py` reimplements, in about 100
   lines of numpy, Pillow's `resize` (bicubic, bilinear and box) and
   `transform(AFFINE, BICUBIC)`. Its self-check matches Pillow bit for bit
   on 136 cases. Port it, not the browser's `drawImage`. Points to keep:
@@ -209,7 +209,7 @@ px" is the image as given: line crops and art cuts are taken from it.
 
 ### 4. Layout facts
 
-`card_facts(facts(found), seen)` from `layout/rules.py`. Port it line for
+`card_facts(facts(found), seen)` from `training/layout/rules.py`. Port it line for
 line. It gives `renderer`, `layout`, `template`, `frame`, `sourceTemplate`
 (the renderer's own template, which keys the masks and the assembly),
 `faceSymbol`, `rarity`, `rarityConfidence`, `colorIndicator`, `watermark`
@@ -228,7 +228,7 @@ the one used for art and output. A card with no read lines keeps the first.
 
 Text that isn't upright is read in a view of the image turned upright: `k`
 counterclockwise quarter turns, done exactly as Pillow's `transpose` does
-(`js/src/engine/transpose.js`). Each card gets `textTurns` (the views its
+(`reader/src/engine/transpose.js`). Each card gets `textTurns` (the views its
 text is read in) and `views` (every view whose lines are read), by
 `text_views`:
 
@@ -265,7 +265,7 @@ The detector runs on each extra view of the scaled card; lines found there
 are in that view's 750 px coordinates, and are scaled to the file's pixels
 turned the same way for crops (step 8).
 
-### 6. Art (`layout/art.py`)
+### 6. Art (`training/layout/art.py`)
 
 - **Boxes.** `art_boxes(card, found, clear)`, with the second pass's card
   and the found lines, gives `(slot, [left, top,
@@ -285,7 +285,7 @@ turned the same way for crops (step 8).
      back in place.
 - **No map** (MSE and Card Conjurer for now): the cut is the plain crop.
 
-### 7. Text masks (`detector/masks.py`)
+### 7. Text masks (`training/detector/masks.py`)
 
 - Only for the card's `sourceTemplate`, and only in view 0 of a card that
   isn't sideways (step 5); a template without a mask keeps all its lines.
@@ -301,7 +301,7 @@ turned the same way for crops (step 8).
   exclusive, and beyond the mask is cut off, as numpy slicing does.
 - Keep the line when that slice isn't empty and its mean is ≥ 0.5.
 
-### 8. Line crops (`crop_line`, `recognizer/crops.py`)
+### 8. Line crops (`crop_line`, `training/recognizer/crops.py`)
 
 1. Scale the kept lines to file px: `baseline`, `left`, `right` and `em`
    each divided by `scale`. A turned view's lines are cut from the file's
@@ -335,7 +335,7 @@ turned the same way for crops (step 8).
   4. Join `config.reader.tokens`, then strip `' '` (spaces only) from both
      ends.
 
-### 10. Fields (`assembly/assemble.py`)
+### 10. Fields (`training/assembly/assemble.py`)
 
 Port it line for line, with its tests. `assemble` takes the read lines
 (file px, with `text`) and the `sourceTemplate`:
@@ -405,7 +405,7 @@ Keys in this order, as `Pipeline.assemble` builds them:
 
 ## 6. Testing
 
-- **Fixtures** (`data/onnx/v3.1-int8/fixtures/`, made by `export/fixtures.py`
+- **Fixtures** (`data/onnx/v3.1-int8/fixtures/`, made by `training/export/fixtures.py`
   from `data/samples/fixtures-v3.1/images.txt`).
   - `index.json` lists 35 images:
     - Card Magician: main, saga, saga creature, class, walker, adventure,
@@ -443,12 +443,12 @@ Keys in this order, as `Pipeline.assemble` builds them:
     - 205 more from mixed-v3r val with rotated or sideways text: Card
       Magician split, room and battle cards and meld halves, and MSE split
       cards and battles.
-  - `expected.jsonl` is `pipeline/read.py --onnx data/onnx/v3.1-int8 --batch 1`
+  - `expected.jsonl` is `python -m training.pipeline.read --onnx data/onnx/v3.1-int8 --batch 1`
     on them, at about 0.8 s per card.
   - Compare a port's output with
-    `.venv/bin/python export/compare.py data/onnx/v3.1-int8/reference/expected.jsonl <port.jsonl>`,
+    `.venv/bin/python -m training.export.compare data/onnx/v3.1-int8/reference/expected.jsonl <port.jsonl>`,
     which counts identical cards and lists every difference, or run
-    `node js/scripts/parity.js`.
+    `node reader/scripts/parity.js`.
 - **Acceptance:**
   - every fixture's `result` is identical;
   - on the reference, at least 99% of cards are identical, and you have
@@ -488,7 +488,7 @@ From v1 to v3, a port needs these changes:
   `rarityUncertain` (section 5).
 - Assembly: flavor splits, levelers, type-line dashes, MSE adventures and
   reversed adventure frames, Classic planeswalkers and saga chapters
-  (`assembly/assemble.py`).
+  (`training/assembly/assemble.py`).
 
 ## 10. What v3.1 changed
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Scores a predictions file against a dataset split.
 //
-//   node eval/cli.js --dataset /mnt/elements/mtgrr/datasets/cm-m15-v1 --split val \
+//   node eval/cli.js --dataset data/datasets/cm-m15-v1 --split val \
 //       --predictions predictions.jsonl [--only-predicted] [--report report.json]
 //
 // Predictions are JSON lines {image, layout, template, fields, parts?, shared?}

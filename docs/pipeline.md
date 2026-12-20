@@ -44,7 +44,7 @@ pipeline more than anything else.
 
 ## Line detection
 
-Stage 2 is a line detector (`detector/`), not fixed regions: auto-fit and
+Stage 2 is a line detector (`training/detector/`), not fixed regions: auto-fit and
 layout move lines too much for fixed positions to be exact.
 
 - **Model.** A small U-Net (5.4M parameters) over the whole card at native
@@ -59,7 +59,7 @@ layout move lines too much for fixed positions to be exact.
   every labelled line of v2 val exactly.
 - **Text masks.** Art can contain text: map names, or a scan of another card.
   A line is dropped when its core lies outside every place where training
-  labels of the same template ever had text (`detector/masks.py`). The
+  labels of the same template ever had text (`training/detector/masks.py`). The
   template comes from the labels until the template classifier exists.
 - **Rotated text** (split, aftermath and room halves) is left to the template
   stage, which will turn those halves upright first.

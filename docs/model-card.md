@@ -35,8 +35,8 @@ on all 525, on the CPU and with WebGPU.
 The models run in a pipeline: scale the card, detect lines, read the visual
 networks, apply the layout rules, turn sideways text upright, mask, crop and
 read the lines, then assemble the fields. `docs/inference.md` describes
-every step for ports, `pipeline/read.py --onnx <folder>` runs them in
-Python, and the npm package `mtgrr` (`js/`) runs them in JavaScript.
+every step for ports, `python -m training.pipeline.read --onnx <folder>` runs them in
+Python, and the npm package `mtgrr` (`reader/`) runs them in JavaScript.
 
 ## Intended use
 

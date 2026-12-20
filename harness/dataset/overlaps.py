@@ -19,7 +19,7 @@ import os
 import sys
 from collections import Counter, defaultdict
 
-# Lines' boxes, as recognizer/extractLines.js (labels/lines.js) writes them:
+# Lines' boxes, as harness/dataset/extractLines.js (lib/lines.js) writes them:
 # from 1 em above the baseline to 0.35 em below it.
 LINE_BOTTOM = 0.35
 BODY_TOP, BODY_BOTTOM = 0.55, 0.05
