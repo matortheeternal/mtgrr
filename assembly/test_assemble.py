@@ -1,7 +1,7 @@
 """Unit tests for assemble.py:  .venv/bin/python -m unittest discover assembly"""
 import unittest
 
-from assemble import assemble, glue, paragraphs, rarity
+from assemble import assemble, assemble_parts, glue, halves, paragraphs, rarity
 
 EM = 30
 
@@ -357,3 +357,29 @@ class Rarity(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Halves(unittest.TestCase):
+    def test_lines_split_at_the_right_name(self):
+        lines = [line('Like', 100, 'name', left=40, right=120), line('Subscribe', 100, 'name', left=560, right=720),
+                 line('Instant', 200, 'type', left=40, right=160), line('Instant', 200, 'type', left=560, right=680),
+                 line('Draw a card.', 300, left=40, right=480), line('Scry 2.', 300, left=560, right=700)]
+        left, right = halves(lines)
+        self.assertEqual([row['text'] for row in left], ['Like', 'Instant', 'Draw a card.'])
+        self.assertEqual([row['text'] for row in right], ['Subscribe', 'Instant', 'Scry 2.'])
+
+    def test_parts_have_their_fields_and_the_card_none(self):
+        result = assemble_parts({'top': [line('Subscribe', 100, 'name'), line('Scry 2.', 300)],
+                                 'bottom': [line('Like', 100, 'name')]}, 'magic/M15/Split')
+        self.assertEqual((result['parts']['top']['name'], result['parts']['top']['rulesText']), ('Subscribe', 'Scry 2.'))
+        self.assertEqual(result['parts']['bottom']['name'], 'Like')
+        self.assertIsNone(result['fields']['name'])
+
+
+class Defense(unittest.TestCase):
+    def test_battle_defense_from_its_own_region_or_the_loyalty_box(self):
+        name = line('Invasion', 100, 'name')
+        own = assemble([name, line('5', 900, 'defense', left=650, right=700)], 'magic/M15/Battle')
+        self.assertEqual(own['fields']['defense'], '5')
+        boxed = assemble([name, line('6', 900, 'loyalty', left=650, right=700)], 'mse/m15-mainframe-battles')
+        self.assertEqual((boxed['fields']['defense'], boxed['fields']['loyalty']), ('6', None))

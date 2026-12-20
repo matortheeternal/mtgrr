@@ -132,7 +132,8 @@ BATTLE_TEMPLATE = 'magic/M15/Battle'
 # Magician's: text masks and assembly settings are kept by it.
 SOURCE_TEMPLATES = {
     'mse': {'walker': 'mse/m15-mainframe-planeswalker', 'saga': 'mse/m15-saga', 'sagaCreature': 'mse/m15-saga',
-            'adventure': 'mse/m15-adventure', 'token': 'mse/m15-mainframe-tokens', None: 'mse/m15-altered'},
+            'adventure': 'mse/m15-adventure', 'token': 'mse/m15-mainframe-tokens', None: 'mse/m15-altered',
+            'battle': 'mse/m15-mainframe-battles', 'split': 'mse/m15-split-fusable', 'aftermath': 'mse/m15-aftermath'},
     'card-conjurer': {None: 'cc/m15Regular'},
 }
 FACE_LAYOUTS = {'day': 'transform', 'night': 'transform', 'modal_front': 'modal', 'modal_back': 'modal'}
@@ -143,6 +144,23 @@ FRAME_TEMPLATES = {'Classic': {'Main', 'Saga', 'Split', 'Token', 'Walker'}, 'M20
 # Templates that draw a watermark (Card Magician's M15 Main only).
 WATERMARK_TEMPLATES = {'magic/M15/Main'}
 COLORS = 'WUBRG'
+# The visual model's frame colors (visual/extract.py FRAME_COLORS), as Card
+# Magician's color override: the colors shown, h for hybrid, m for a gold
+# frame that shows no two colors, l for a land's frame, a for an artifact's;
+# c for a colorless frame that is none of these.
+FRAME_FLAGS = ('h', 'm', 'l', 'a')
+
+
+def frame_color(flags):
+    """A frame's colors as Card Magician's color override, from the visual
+    model's yes/no per color, gold, hybrid, land and artifact."""
+    if flags is None:
+        return None
+    colors = ''.join(color.lower() for color, shown in zip(COLORS, flags) if shown)
+    gold, hybrid, land, artifact = flags[len(COLORS):]
+    marks = [hybrid and len(colors) == 2, gold and len(colors) != 2 and not hybrid, land, artifact]
+    return colors + ''.join(flag for flag, on in zip(FRAME_FLAGS, marks) if on) or 'c'
+
 
 
 def framed_template(template, frame):
@@ -175,12 +193,16 @@ def card_facts(line_facts, visual):
         layout = FACE_LAYOUTS.get(visual.get('face'), FAMILY_LAYOUTS[line_facts['family']])
     colors = [color for color, shown in zip(COLORS, visual.get('indicator') or []) if shown]
     renderer_templates = SOURCE_TEMPLATES.get(visual['renderer'], {})
-    source = template if layout == 'battle' else \
-        renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
+    if rotated or layout == 'battle':  # by layout: the families are of upright text
+        source = renderer_templates.get(layout, template)
+    else:
+        source = renderer_templates.get(line_facts['family'], renderer_templates.get(None, template))
     watermark = visual.get('watermark') if template in WATERMARK_TEMPLATES and not rotated else None
     return {'renderer': visual['renderer'], 'layout': layout, 'template': template, 'frame': visual.get('frame'),
-            'sourceTemplate': template if rotated else source,
+            'sourceTemplate': source,
             'faceSymbol': visual.get('face') if visual.get('face') not in (None, 'none') else None,
             'rarity': visual.get('rarity'), 'rarityConfidence': visual.get('rarityConfidence'),
             'colorIndicator': colors or None,
-            'watermark': watermark if watermark != 'none' else None}
+            'watermark': watermark if watermark != 'none' else None,
+            'frameColor': frame_color(visual.get('frameColor'))
+            if visual['renderer'] == 'card-magician' and not rotated else None}

@@ -43,6 +43,14 @@ template (from the template classifier, once it exists).
   STRAY_EM and further from the rest of its line than STRAY_GAP_EM, is frame
   or art read as a letter (a textured name bar), and is dropped. In val, no
   name or type line is ever split this way.
+- Split and room cards are read upright (pipeline/read.py turns them): two
+  halves side by side, each starting with its name. The half on the right
+  is "top" (Card Magician's top half, which turning the card clockwise puts
+  on the right; MSE names it first too), the one on the left "bottom". A
+  line across both halves (a room's reminder) is in neither. An aftermath
+  card's halves are read in two views, the top half upright and the bottom
+  half turned.
+- A battle's defense is its own region; MSE draws it in the loyalty box.
 - Card Magician drew apostrophes straight (') until it set them curly in
   December 2026, and the reader has only seen curly ones: it reads a straight
   one as ’' or as ’ with a space before it ("can ’t"). Both are mended, as
@@ -99,6 +107,7 @@ STATS = re.compile(r'^[\d*X+-]+/[\d*X+-]+$')
 
 # The part a template's second name starts.
 SUBPARTS = {'magic/M15/Adventure': 'adventure', 'mse/m15-adventure': 'adventure'}
+BATTLES = {'magic/M15/Battle', 'mse/m15-mainframe-battles'}
 SAGAS = {'magic/M15/Saga', 'magic/M15/SagaCreature', 'mse/m15-saga'}
 CLASSES = {'magic/M15/Class'}
 POST_TEXT_TEMPLATES = {'magic/M15/SagaCreature'}
@@ -116,6 +125,7 @@ SYMBOL_SURE = 0.9
 BASIC = re.compile(r'\bbasic\b', re.I)
 FLAVOR_ROOM = 1.5  # mixed-v3 val, labelled lines: 1.0 breaks 25 right lines, 1.5 to 2 none
 TYPE_DASH_EM = 3  # type pieces this far apart on one row are supertypes and subtypes
+HALF_MARGIN_EM = 0.5  # the right half starts this far left of its name
 FLAVOR_COLUMN_EM = 0.5  # text this far left of the flavor's left edge is in another column
 
 
@@ -466,8 +476,11 @@ def fields_of(lines, template, with_stats=True):
         power, _, toughness = pt.partition('/')
         fields['power'], fields['toughness'] = power.strip() or None, toughness.strip() or None
         fields['loyalty'] = ' '.join(line['text'] for line in lines if line['region'] == 'loyalty') or None
+        fields['defense'] = ' '.join(line['text'] for line in lines if line['region'] == 'defense') or None
+        if template in BATTLES and not fields['defense']:
+            fields['defense'], fields['loyalty'] = fields['loyalty'], None
     else:
-        fields.update(power=None, toughness=None, loyalty=None)
+        fields.update(power=None, toughness=None, loyalty=None, defense=None)
     return fields
 
 
@@ -591,10 +604,46 @@ def is_stray(line, lines):
     return gap > STRAY_GAP_EM * line['em']
 
 
+def cleaned(lines):
+    """Read lines with their text mended and stray specks dropped."""
+    lines = [{**line, 'text': mend(line['text'])} for line in lines if line.get('text') is not None]
+    return [line for line in lines if not is_stray(line, lines)]
+
+
+def halves(lines):
+    """(left half, right half) of a split or room card's lines, read upright.
+    The rightmost name starts the right half; a line across both is in
+    neither."""
+    middle = half_line(lines)
+    if middle is None:
+        return lines, []
+    return ([line for line in lines if line['right'] <= middle],
+            [line for line in lines if line['left'] >= middle])
+
+
+def half_line(lines):
+    """Where a split or room card's right half starts, read upright: just
+    left of its rightmost name; None with fewer than two names."""
+    names = sorted((line for line in lines if line['region'] == 'name'), key=lambda line: line['left'])
+    if len(names) < 2:
+        return None
+    return names[-1]['left'] - HALF_MARGIN_EM * names[-1]['em']
+
+
+EMPTY_FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'flavorText', 'power', 'toughness', 'loyalty',
+                'defense', 'preText', 'postText']
+
+
+def assemble_parts(parts, template):
+    """A card whose text is all in parts ({'top': lines, 'bottom': lines}:
+    split, aftermath and room cards): empty fields, and each part's."""
+    return {'fields': dict.fromkeys(EMPTY_FIELDS),
+            'parts': {name: fields_of(cleaned(lines), template) for name, lines in parts.items()}}
+
+
 def assemble(lines, template):
     """Fields and parts of one image, in answer-key form."""
-    lines = [{**line, 'text': mend(line['text'])} for line in lines if line.get('text') is not None]
-    lines = [line for line in lines if not is_stray(line, lines)]
+    lines = cleaned(lines)
     pre = [line for line in lines if line['region'] == 'pre']
     lines = [line for line in lines if line['region'] != 'pre']
     post, lines = post_text_split(lines, template)

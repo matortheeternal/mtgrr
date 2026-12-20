@@ -1,7 +1,7 @@
 """Unit tests for rules.py:  .venv/bin/python -m unittest discover layout"""
 import unittest
 
-from rules import card_facts, facts, framed_template
+from rules import card_facts, facts, frame_color, framed_template
 
 SEEN = {'renderer': 'card-magician', 'layout': 'normal', 'rarity': 'rare', 'indicator': [0] * 5, 'face': 'none'}
 
@@ -25,7 +25,30 @@ class CardFacts(unittest.TestCase):
         found = card_facts({'family': 'main', 'template': 'magic/M15/Main'},
                            {**SEEN, 'layout': 'battle', 'renderer': 'mse', 'face': 'battle'})
         self.assertEqual((found['layout'], found['template'], found['sourceTemplate']),
-                         ('battle', 'magic/M15/Battle', 'magic/M15/Battle'))
+                         ('battle', 'magic/M15/Battle', 'mse/m15-mainframe-battles'))
+
+    def test_rotated_layouts_take_the_renderers_source_template(self):
+        found = card_facts({'family': 'main', 'template': 'magic/M15/Main'},
+                           {**SEEN, 'layout': 'split', 'renderer': 'mse'})
+        self.assertEqual(found['sourceTemplate'], 'mse/m15-split-fusable')
+
+    def test_frame_color_of_card_magician_frames(self):
+        flags = [1, 0, 0, 0, 0, 0, 0, 0, 0]
+        self.assertEqual(card_facts({'family': 'main', 'template': 'magic/M15/Main'},
+                                    {**SEEN, 'frameColor': flags})['frameColor'], 'w')
+        self.assertIsNone(card_facts({'family': 'main', 'template': 'magic/M15/Main'},
+                                     {**SEEN, 'renderer': 'mse', 'frameColor': flags})['frameColor'])
+
+
+class FrameColor(unittest.TestCase):
+    def test_override_strings(self):
+        cases = {'w': [1, 0, 0, 0, 0, 0, 0, 0, 0], 'wu': [1, 1, 0, 0, 0, 1, 0, 0, 0],
+                 'wuh': [1, 1, 0, 0, 0, 0, 1, 0, 0], 'm': [0, 0, 0, 0, 0, 1, 0, 0, 0],
+                 'a': [0, 0, 0, 0, 0, 0, 0, 0, 1], 'bl': [0, 0, 1, 0, 0, 0, 0, 1, 0],
+                 'ml': [0, 0, 0, 0, 0, 1, 0, 1, 0], 'c': [0] * 9}
+        for expected, flags in cases.items():
+            self.assertEqual(frame_color(flags), expected)
+        self.assertIsNone(frame_color(None))
 
     def test_renderer_source_template(self):
         mse = {**SEEN, 'renderer': 'mse'}

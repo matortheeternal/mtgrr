@@ -5,8 +5,9 @@
 //       --predictions predictions.jsonl [--only-predicted] [--report report.json]
 //
 // Predictions are JSON lines {image, layout, template, fields, parts?, shared?}
-// in answer-key form, where image is the index's image path. Images without a
-// prediction count as errors unless --only-predicted scores just a subset.
+// in answer-key form, where image is the index's image path. Only images with
+// an answer key are scored (Card Magician's); images without a prediction
+// count as errors unless --only-predicted scores just a subset.
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -33,7 +34,8 @@ function percent(value) {
 
 async function main() {
     if (!values.dataset || !values.predictions) throw new Error('--dataset and --predictions are required');
-    const rows = await readJsonLines(path.join(values.dataset, 'index', `${values.split}.jsonl`));
+    const rows = (await readJsonLines(path.join(values.dataset, 'index', `${values.split}.jsonl`)))
+        .filter(row => row.key);
     const predictions = new Map((await readJsonLines(values.predictions)).map(line => [line.image, line]));
     const scored = values['only-predicted'] ? rows.filter(row => predictions.has(row.image)) : rows;
     const report = { dataset: values.dataset, split: values.split, predictions: values.predictions, ...score(scored, predictions) };

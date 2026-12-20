@@ -67,6 +67,7 @@ function flatten(record) {
     for (const field of PRIMARY_FIELDS) {
         flat[field] = field === 'layout' || field === 'template' ? record?.[field] : fields[field];
     }
+    flat.meldStyle = record?.options?.meldStyle ?? record?.meldStyle;
     flat.flavorText = fields.flavorText;
     for (const [part, partFields] of Object.entries(record?.parts ?? {})) {
         for (const field of PART_FIELDS) flat[`${part}.${field}`] = partFields[field];
@@ -76,6 +77,29 @@ function flatten(record) {
         if (record?.shared && field in record.shared) flat[`shared.${field}`] = record.shared[field];
     }
     return flat;
+}
+
+// A meld card's half (meldStyle top or bottom) is drawn sideways and shows
+// part of its face: the top half its name and mana cost, the bottom half the
+// rest. Only what a half shows is scored (user, 2026-12-19). The layouts a
+// half can't show are main: a transforming face's symbol is on the name bar,
+// and a land is known by its type line.
+const MELD_TOP_FIELDS = new Set(['layout', 'template', 'meldStyle', 'name', 'manaCost']);
+const MELD_HIDDEN_LAYOUTS = { top: ['land'], bottom: ['transform'] };
+
+export function meldStyle(key) {
+    return key?.options?.meldStyle ?? null;
+}
+
+function shownLayout(key, layout) {
+    return MELD_HIDDEN_LAYOUTS[meldStyle(key)]?.includes(layout) ? 'main' : layout;
+}
+
+function shown(key, field) {
+    const half = meldStyle(key);
+    if (!half) return true;
+    return (half === 'top') === MELD_TOP_FIELDS.has(field)
+        || ['layout', 'template', 'meldStyle'].includes(field);
 }
 
 function isPrimary(field) {
@@ -89,10 +113,11 @@ function baseField(field) {
 /** Compares one prediction with its key; returns the fields that differ. */
 export function compareImage(key, prediction) {
     const expected = flatten(key);
+    expected.layout = shownLayout(key, expected.layout);
     const predicted = flatten(prediction);
     const fields = new Set([...Object.keys(expected), ...Object.keys(predicted)]);
     const results = [];
-    for (const field of fields) {
+    for (const field of [...fields].filter(name => shown(key, name))) {
         const want = normalizeField(field, expected[field]);
         const got = normalizeField(field, predicted[field]);
         const result = { field, primary: isPrimary(field), correct: want === got };
@@ -116,6 +141,7 @@ function textBox(record) {
 }
 
 export function compareReading(key, prediction) {
+    if (meldStyle(key) === 'top') return { characters: 0, edits: 0 };
     const want = textBox(key);
     const got = textBox(prediction);
     return { characters: [...want].length, edits: want === got ? 0 : editDistance(want, got) };
@@ -129,25 +155,14 @@ function tally(table, key) {
  * @param {object[]} indexRows - The split's index lines ({image, key, ...}).
  * @param {Map<string, object>} predictions - Predictions by index image path.
  */
-// A meld back face's half (meldStyle top or bottom) shows only half of the
-// card it belongs to, so its key's text can't all be read from the image.
-// Such faces are counted but not scored (user, 2026-12-18): reading a meld
-// needs both halves, which a project would have to pair up.
-export function isMeldHalf(key) {
-    return Boolean(key?.options?.meldStyle);
-}
-
 export function score(indexRows, predictions) {
     const report = {
-        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0, meldHalvesSkipped: 0,
+        images: 0, imageErrors: 0, missing: 0, flavorErrors: 0, meldHalves: 0,
         reading: { errors: 0, characters: 0, edits: 0 },
         fields: {}, layouts: {}, failures: []
     };
     for (const row of indexRows) {
-        if (isMeldHalf(row.key)) {
-            report.meldHalvesSkipped++;
-            continue;
-        }
+        if (meldStyle(row.key)) report.meldHalves++;
         const prediction = predictions.get(row.image);
         report.images++;
         if (!prediction) report.missing++;

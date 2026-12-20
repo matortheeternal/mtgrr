@@ -47,7 +47,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, os.path.join(ROOT, 'visual'))
-from extract import COLORS, FACES, FRAMES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS  # noqa: E402
+from extract import (COLORS, FACES, FRAME_COLORS, FRAMES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB,  # noqa: E402
+                     WATERMARKS, WINDOWS)  # noqa: E402
 from nets import load_nets  # noqa: E402
 
 
@@ -80,7 +81,8 @@ def load_models(detector, recognizer, visual):
                    'stride': config['stride'], 'blank': 0,
                    'inputs': ['lines', 'widths'] if config.get('arch') == 'attn' else ['lines']},
         'visual': {'renderers': RENDERERS, 'layouts': LAYOUTS, 'rarities': RARITIES, 'colors': COLORS,
-                   'faces': FACES, 'watermarks': WATERMARKS, 'frames': FRAMES, 'windows': WINDOWS, 'margin': MARGIN,
+                   'faces': FACES, 'watermarks': WATERMARKS, 'frames': FRAMES, 'frameColors': FRAME_COLORS,
+                   'windows': WINDOWS, 'margin': MARGIN,
                    'thumb': {'width': THUMB[0], 'height': THUMB[1]},
                    'outputs': {task: net.head.out_features for task, net in nets.items()}},
     }
@@ -221,7 +223,7 @@ def main():
     parser.add_argument('--out', required=True)
     parser.add_argument('--detector', default=os.path.join(ROOT, 'data/detector/det-5/best.pt'))
     parser.add_argument('--recognizer', default=os.path.join(ROOT, 'data/recognizer/conv-6/best.pt'))
-    parser.add_argument('--visual', default=os.path.join(ROOT, 'data/visual/vis-4'))
+    parser.add_argument('--visual', default=os.path.join(ROOT, 'data/visual/vis-5'))
     parser.add_argument('--masks', default=os.path.join(ROOT, 'data/detector/det-5/masks.npz'))
     parser.add_argument('--art-visibility', default=os.path.join(ROOT, 'data/layout/art-visibility.npz'))
     parser.add_argument('--dataset', default=os.path.join(ROOT, 'data/datasets/mixed-v3r'),

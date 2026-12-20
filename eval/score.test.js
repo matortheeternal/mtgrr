@@ -89,12 +89,33 @@ describe('compareReading', () => {
 });
 
 describe('meld halves', () => {
-    test('are counted but not scored', () => {
-        const meld = { ...KEY, options: { meldStyle: 'top' } };
-        const rows = [{ image: 'a.jpg', key: KEY }, { image: 'b.jpg', key: meld }];
-        const report = score(rows, new Map([['a.jpg', KEY], ['b.jpg', predict({ name: 'Wrong' })]]));
-        assert.equal(report.images, 1);
-        assert.equal(report.imageErrors, 0);
-        assert.equal(report.meldHalvesSkipped, 1);
+    const top = { ...KEY, options: { meldStyle: 'top' } };
+    const bottom = { ...KEY, options: { meldStyle: 'bottom' } };
+
+    test('a top half is scored on its name and mana cost', () => {
+        const unseen = { ...predict({ typeLine: null, rulesText: null, power: null }), meldStyle: 'top' };
+        assert.equal(compareImage(top, unseen).filter(result => !result.correct).length, 0);
+        const misread = { ...predict({ name: 'Wrong' }), meldStyle: 'top' };
+        assert.deepEqual(compareImage(top, misread).filter(result => !result.correct).map(result => result.field),
+            ['name']);
+    });
+
+    test('a bottom half is scored on the rest', () => {
+        const unseen = { ...predict({ name: null, manaCost: null }), meldStyle: 'bottom' };
+        assert.equal(compareImage(bottom, unseen).filter(result => !result.correct).length, 0);
+    });
+
+    test('a layout a half does not show is main', () => {
+        const land = { ...top, layout: 'land' };
+        assert.equal(compareImage(land, { ...KEY, meldStyle: 'top' }).filter(result => !result.correct).length, 0);
+        const transform = { ...bottom, layout: 'transform' };
+        assert.equal(compareImage(transform, { ...KEY, meldStyle: 'bottom' }).filter(result => !result.correct).length, 0);
+    });
+
+    test('the half is scored', () => {
+        const report = score([{ image: 'a.jpg', key: top }], new Map([['a.jpg', { ...KEY, meldStyle: 'bottom' }]]));
+        assert.equal(report.meldHalves, 1);
+        assert.equal(report.imageErrors, 1);
+        assert.deepEqual(report.failures[0].fields.map(field => field.field), ['meldStyle']);
     });
 });

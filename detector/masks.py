@@ -4,7 +4,9 @@ A card's art can hold text of its own: a map's place names, or a scan of
 another card. No label ever covers it, so a line the detector finds where no
 training line of the same template ever was is dropped. A mask marks the
 cells of an 8 px grid that some training line's core touched, grown by two
-cells.
+cells. The grid is square, 1046 px each way, so a landscape export (MSE's
+battles and split cards, 1046 px wide at the detector's scale) fits as well
+as a portrait one.
 
     .venv/bin/python detector/masks.py --dataset <dir> --out data/detector/det-1/masks.npz
 """
@@ -39,7 +41,7 @@ def templates(dataset, split):
     return result
 
 
-def build(dataset, height=1046, width=750):
+def build(dataset, height=1046, width=1046):
     rows, cols = -(-height // CELL), -(-width // CELL)
     masks = {}
     with open(os.path.join(dataset, 'lines', 'train.jsonl')) as file:
