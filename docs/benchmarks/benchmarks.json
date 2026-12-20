@@ -66,7 +66,7 @@
         "sharp": "0.35.6",
         "nvidiaDriver": "620.70.06"
       },
-      "note": "Default threads: one per physical core, about 55% CPU. With 12 threads: 910 ms per card at full CPU; two cards at once: no faster."
+      "note": "ONNX Runtime's default: 6 threads, one per physical core, about 55% CPU. A sweep of 4 to 12 threads (100 cards each): 6 was fastest at 732 to 761 ms per card; 7 to 12 took 877 to 946 ms. Two cards at once was no faster."
     },
     {
       "date": "2026-12-20",

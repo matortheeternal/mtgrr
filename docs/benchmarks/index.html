@@ -52,6 +52,9 @@ pre{background:var(--panel);padding:14px 16px;margin:0;font-size:14px;overflow-x
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
 .status{color:var(--muted)}
+.notes{margin:16px 0 0;padding-left:1.4em;color:var(--muted);font-size:15px;max-width:80ch}
+.notes li{padding-left:4px}
+sup a{color:var(--alarm);text-decoration:none;font-weight:600;padding-left:2px}
 code{font-size:0.9em;overflow-wrap:anywhere}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
@@ -74,9 +77,10 @@ code{font-size:0.9em;overflow-wrap:anywhere}
   <div>
     <h2>Runs</h2>
     <div class="scroll"><table class="stack" id="runs">
-      <thead><tr><th>Date</th><th>Machine</th><th>Backend</th><th class="n">ms per card</th><th class="n">Cards per second</th><th class="n">Peak MB</th><th>Cards</th><th>Commit</th><th>Note</th></tr></thead>
+      <thead><tr><th>Date</th><th>Machine</th><th>Backend</th><th class="n">ms per card</th><th class="n">Cards per second</th><th class="n">Peak MB</th><th>Cards</th><th>Commit</th></tr></thead>
       <tbody></tbody>
     </table></div>
+    <ol class="notes" id="notes"></ol>
   </div>
 </section>
 
@@ -155,11 +159,14 @@ node reader/scripts/benchmark.js --dataset data/datasets/mixed-v3r --models data
 
   function renderRuns(data) {
     const runs = [...data.results].sort((a, b) => b.date.localeCompare(a.date) || a.metrics.msPerCard - b.metrics.msPerCard);
+    const notes = runs.filter(run => run.note).map(run => run.note);
+    const mark = run => run.note ? `<sup><a href="#note-${notes.indexOf(run.note) + 1}">${notes.indexOf(run.note) + 1}</a></sup>` : '';
+    document.getElementById('notes').innerHTML = notes.map((note, i) => `<li id="note-${i + 1}">${esc(note)}</li>`).join('');
     document.querySelector('#runs tbody').innerHTML = runs.map(run => `<tr>
       <td>${esc(run.date)}</td><td>${esc(machineName(run.machine, data.machines))}</td><td>${esc(backendName(run.backend))}</td>
-      <td class="n">${esc(fmt(run.metrics.msPerCard))}</td><td class="n">${esc(fmt(run.metrics.cardsPerSecond))}</td>
+      <td class="n">${esc(fmt(run.metrics.msPerCard))}${mark(run)}</td><td class="n">${esc(fmt(run.metrics.cardsPerSecond))}</td>
       <td class="n">${esc(memory(run.metrics))}</td><td>${esc(run.cards)} of ${esc(run.dataset)}</td>
-      <td><code>${esc(run.commit)}</code></td><td>${esc(run.note)}</td></tr>`).join('');
+      <td><code>${esc(run.commit)}</code></td></tr>`).join('');
     addEventListener('claude:export', e => e.detail.setRows('#runs', runs.map(run => ({
       Date: run.date, Machine: machineName(run.machine, data.machines), Backend: backendName(run.backend),
       'ms per card': run.metrics.msPerCard, 'Cards per second': run.metrics.cardsPerSecond,
