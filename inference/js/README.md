@@ -80,7 +80,7 @@ repository's GitHub release, checks each file against the SHA-256 checksum in
 To use a folder you already have, or to keep the download step out of your app:
 
 ```js
-const reader = await CardReader.load({ models: '/path/to/mtgrr-v3.1-int8' });
+const reader = await CardReader.load({ models: '/path/to/mtgrr-v3.2-int8' });
 ```
 
 ```js

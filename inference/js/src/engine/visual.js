@@ -94,10 +94,12 @@ export function extractVisualInputs(scaled, lines, visualConfig) {
     return inputs;
 }
 
-function hwcToNchwUint8(image) {
+const INPUT_ARRAYS = { uint8: Uint8Array, float32: Float32Array };
+
+function hwcToNchw(image, type) {
     const { data, width, height } = image;
     const plane = width * height;
-    const out = new Uint8Array(3 * plane);
+    const out = new INPUT_ARRAYS[type](3 * plane);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
             const s = (y * width + x) * 3;
@@ -170,10 +172,10 @@ export async function runVisualModels(sessions, inputs, visualConfig, ort) {
     for (const [task, session] of Object.entries(sessions)) {
         const img = inputs[task];
         if (!img) continue;
+        const { name: inputName, type } = session.inputMetadata[0];
         const tensor = new ort.Tensor(
-            'uint8', hwcToNchwUint8(img), [1, 3, img.height, img.width]
+            type, hwcToNchw(img, type), [1, 3, img.height, img.width]
         );
-        const inputName = session.inputNames[0];
         const output = await session.run({ [inputName]: tensor });
         const row = output[session.outputNames[0]].data;
         Object.assign(seen, decodeTask(task, row, visualConfig));

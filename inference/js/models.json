@@ -1,7 +1,7 @@
 {
-  "version": "3.1",
-  "name": "mtgrr-v3.1-int8",
-  "url": "https://github.com/matortheeternal/mtgrr/releases/download/models-v3.1/",
+  "version": "3.2",
+  "name": "mtgrr-v3.2-int8",
+  "url": "https://github.com/matortheeternal/mtgrr/releases/download/models-v3.2/",
   "files": {
     "config.json": {
       "sha256": "d19f5550cd0e4302319d6ddc9cceea33e8bfc3e3a0894797ee55574861d84b44",
@@ -20,23 +20,23 @@
       "size": 4918103
     },
     "visual-face.onnx": {
-      "sha256": "366146634a362d8e33f208723553ef2f9549ad020c9a9c26339aab3a46012841",
+      "sha256": "758b457a8da8d447ea0954f909e71ee3565b655b9e5a5ddb779b933c04091491",
       "size": 223007
     },
     "visual-indicator.onnx": {
-      "sha256": "7aaa55f732db290bd41f2820a1fa2be7f781265afbd7f255f6c9e819a711caf8",
+      "sha256": "ee5ce017fd8e5f1aa1e8878126d8560f38f2621adeca82f20373eb2a226824c6",
       "size": 225283
     },
     "visual-rarity.onnx": {
-      "sha256": "a821e1c5de989d1efeb2cf55dea4b2fb5e83dac52858c5e22633ecba328c80fc",
+      "sha256": "cecbce5afd602b626d8bbf844a880a467917bd8004bbddcefd4d51b37a3db7a6",
       "size": 225284
     },
     "visual-thumb.onnx": {
-      "sha256": "ec4ce121117745ec09778a0bab6453b1f3f1718db0ba1d81ba2fadd87142c6fa",
+      "sha256": "61a9fc4315c79366d4b15d26061054f61d7aa9971f0f19284b810d81ae7dac69",
       "size": 225822
     },
     "visual-watermark.onnx": {
-      "sha256": "1e1bd54b3cad02715dafeff82e217c2e6b6cfefe8d2265c7165bee29e95de415",
+      "sha256": "bd72ba8079add032e275f4a4ac65b8fa96a8aad8e167dc07416382bd93f299df",
       "size": 239697
     }
   }

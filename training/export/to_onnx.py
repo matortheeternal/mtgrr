@@ -25,7 +25,9 @@ docs/inference.md describes running them. Inputs:
   decoded greedily (recognizer/model.py greedy_decode). An attention reader
   (config reader.arch "attn") also takes "widths", int64 N, each crop's
   width before padding (config reader.inputs lists the inputs).
-- visual-*: uint8 N x 3 x H x W, RGB (visual/extract.py); output logits.
+- visual-*: float32 N x 3 x H x W, RGB in [0, 255] (visual/extract.py);
+  output logits. (A uint8 input feeding the first Cast gave different
+  outputs from run to run on ONNX Runtime's WebGPU provider.)
 
 With --weights int8, weights are stored as 8-bit integers with one scale
 per output (a convolution's output channel, a linear or LSTM weight row)
@@ -233,8 +235,8 @@ def main():
                                                     'logits', {0: 'batch', 3: 'width'}))
     for task, net in nets.items():
         path = os.path.join(args.out, f'visual-{task}.onnx')
-        exported[f'visual-{task}'] = (net, windows[task], export(net, windows[task], path, 'images', 'logits',
-                                                                 {0: 'batch'}))
+        window = windows[task].float()
+        exported[f'visual-{task}'] = (net, window, export(net, window, path, 'images', 'logits', {0: 'batch'}))
     report = {}
     for name, (model, example, path) in exported.items():
         if args.weights == 'int8':

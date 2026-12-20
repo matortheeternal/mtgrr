@@ -95,11 +95,13 @@ class OnnxNet:
         import onnxruntime
         self.session = onnxruntime.InferenceSession(path, providers=['CPUExecutionProvider'])
         self.input = self.session.get_inputs()[0].name
+        self.float_input = self.session.get_inputs()[0].type == 'tensor(float)'
         self.names = [spec.name for spec in self.session.get_inputs()]
         self.regions, self.stride = regions, stride
 
     def __call__(self, inputs, widths=None):
-        feeds = {self.input: np.ascontiguousarray(inputs.detach().cpu().numpy())}
+        array = inputs.detach().cpu().numpy()
+        feeds = {self.input: np.ascontiguousarray(array.astype(np.float32) if self.float_input else array)}
         if widths is not None and 'widths' in self.names:  # an attention reader
             feeds['widths'] = widths.cpu().numpy().astype(np.int64)
         return torch.from_numpy(self.session.run(None, feeds)[0]).to(inputs.device)

@@ -15,14 +15,15 @@ git.
 
 | What | Where |
 | --- | --- |
-| Models, int8 weights (11.5 MB): use these | `data/onnx/v3.1-int8/` |
-| Same models, float32 (45 MB) | `data/onnx/v3.1/` |
-| Step-by-step fixtures, 35 images | `data/onnx/v3.1-int8/fixtures/` |
-| Reference output, 525 images | `data/onnx/v3.1-int8/reference/` |
+| Models, int8 weights (11.5 MB): use these | `data/onnx/v3.2-int8/` |
+| Same models, float32 (45 MB) | `data/onnx/v3.2/` |
+| Step-by-step fixtures, 35 images | `data/onnx/v3.2-int8/fixtures/` |
+| Reference output, 525 images | `data/onnx/v3.2-int8/reference/` |
 | The JavaScript port (the npm package `mtgrr`) | `inference/js/` |
 
-The v3.1 export is det-5, conv-6 and vis-5. v3 (`data/onnx/v3*`, with vis-4)
-and v1 (`data/onnx/v1*`, with a BiLSTM reader) are superseded.
+The v3.2 export is det-5, conv-6 and vis-6. v3.1 (`data/onnx/v3.1*`, with
+vis-5), v3 (`data/onnx/v3*`, with vis-4) and v1 (`data/onnx/v1*`, with a
+BiLSTM reader) are superseded.
 
 An export folder holds:
 
@@ -40,7 +41,7 @@ An export folder holds:
 The int8 files store weights as int8 with `DequantizeLinear` nodes, so
 computation is float32 and any ONNX Runtime opset-17 CPU backend runs them.
 The models were exported by `training/export/to_onnx.py`. A new export changes only
-the files, not this contract; section 9 lists what v3 and v3.1 changed.
+the files, not this contract; sections 9 to 11 list what v3, v3.1 and v3.2 changed.
 
 Python files to port, in pipeline order:
 
@@ -193,7 +194,9 @@ px" is the image as given: line crops and art cuts are taken from it.
      `(582, round(type - 56), 738, round(type + 28))`, which hides the
      rarity symbol.
   3. Box-resize the whole card to 96×134. This ignores its aspect ratio.
-- **Inputs** are uint8, N×3×H×W, RGB. The network normalizes them itself.
+- **Inputs** are float32, N×3×H×W, RGB in [0, 255]. The network normalizes
+  them itself. (Models before v3.2 take uint8; feed the type the session's
+  input declares.)
 - **Readings from logits:**
   - thumb (21 outputs): `renderer` = argmax of the first 3; `layout` =
     argmax of the next 5; `clear = logit[8] > 0`; `frame` = argmax of the
@@ -216,7 +219,20 @@ line. It gives `renderer`, `layout`, `template`, `frame`, `sourceTemplate`
 and `frameColor`. `frameColor` is the frame's colors as a Card Magician
 color override (`frame_color`: the colors, then `h` for a hybrid pair, `m`
 for gold, `l` land, `a` artifact, or `c`), given for Card Magician cards
-whose layout isn't split, aftermath or room.
+whose layout isn't split, aftermath or room and whose frame isn't clear.
+
+Card Magician's M20 helper templates and the Spotlight map look like
+other families to the line rules, so `card_magician_family` decides them
+first, from the first name line's baseline: a card with a face symbol and
+a centred name above `MAP_NAME_BASELINE` is a map; on the M20 frame, a
+typed card is an emblem when its type line starts with "Emblem", and an
+untyped one is Archetypes, Mechanic or MechanicEmblem by its name's
+baseline.
+
+A battle read turned (step 5) whose name starts right of
+`BATTLE_FACE_NAME_LEFT` shows the transforming-battle symbol: its
+`faceSymbol` is `battle`, and its output `layout` is `transform`
+(`FACE_LAYOUTS`), as is a back triangle's.
 
 The facts run twice. The first pass, on the found lines without text,
 picks the mask and decides whether the card is read. Some rules need the
@@ -414,7 +430,7 @@ Keys in this order, as `Pipeline.assemble` builds them:
 
 ## 6. Testing
 
-- **Fixtures** (`data/onnx/v3.1-int8/fixtures/`, made by `training/export/fixtures.py`
+- **Fixtures** (`data/onnx/v3.2-int8/fixtures/`, made by `training/export/fixtures.py`
   from `data/samples/fixtures-v3.1/images.txt`).
   - `index.json` lists 35 images:
     - Card Magician: main, saga, saga creature, class, walker, adventure,
@@ -444,7 +460,7 @@ Keys in this order, as `Pipeline.assemble` builds them:
     - pixels exactly (`card.png`, inputs, crops) for PNG sources;
     - lines and logits within about 1e-3;
     - facts, kept lines and text exactly.
-- **Reference** (`data/onnx/v3.1-int8/reference/`).
+- **Reference** (`data/onnx/v3.2-int8/reference/`).
   - `images.txt` lists 525 images (absolute paths):
     - 200 Card Magician from mixed-v3r val (131 M15, 65 Classic, 4 M20);
     - 70 MSE, 10 of them rendered at 375 px;
@@ -452,10 +468,10 @@ Keys in this order, as `Pipeline.assemble` builds them:
     - 205 more from mixed-v3r val with rotated or sideways text: Card
       Magician split, room and battle cards and meld halves, and MSE split
       cards and battles.
-  - `expected.jsonl` is `python -m training.pipeline.read --onnx data/onnx/v3.1-int8 --batch 1`
+  - `expected.jsonl` is `python -m training.pipeline.read --onnx data/onnx/v3.2-int8 --batch 1`
     on them, at about 0.8 s per card.
   - Compare a port's output with
-    `.venv/bin/python -m training.export.compare data/onnx/v3.1-int8/reference/expected.jsonl <port.jsonl>`,
+    `.venv/bin/python -m training.export.compare data/onnx/v3.2-int8/reference/expected.jsonl <port.jsonl>`,
     which counts identical cards and lists every difference, or run
     `node inference/js/scripts/parity.js`.
 - **Acceptance:**
@@ -515,3 +531,19 @@ From v3 to v3.1, a port needs these changes:
 - Later in v3.1, with the same models: the `illustrator` field, the
   footer view keeping `illustrator` lines (step 5), and the mask of the
   framed template (step 7).
+
+## 11. What v3.2 changed
+
+From v3.1 to v3.2, a port needs these changes:
+
+- Models: vis-6, trained on frame colors that follow what Card Magician's
+  frame code draws. The visual models take float32 input (step 3): with
+  uint8, ONNX Runtime's WebGPU provider gave different outputs from run to
+  run.
+- Facts (step 4): Card Magician's M20 Emblem, Mechanic, MechanicEmblem and
+  Archetypes templates and the Spotlight map are told apart by where the
+  name sits (`card_magician_family`); a battle read turned whose name
+  starts right of the transforming-battle symbol has the face symbol
+  `battle` and the layout `transform`, as does a back triangle; no
+  `frameColor` on a clear frame.
+- Art (step 6): the new templates' art boxes.
