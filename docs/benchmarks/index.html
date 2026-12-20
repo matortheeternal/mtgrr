@@ -34,6 +34,7 @@ p{margin:0}
 .track{height:14px;background:var(--bg)}
 .fill{height:100%;background:var(--bar)}
 .fill.best{background:var(--alarm)}
+.fill.other{background:var(--line)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
@@ -61,7 +62,7 @@ code{font-size:0.9em;overflow-wrap:anywhere}
 <section class="band top">
   <div>
     <h1 id="finding">Reading pipeline speed by machine</h1>
-    <p class="lede">Milliseconds to read one card with the reading pipeline, image decoding included, after a warm-up batch. Each machine and backend shows its latest run.</p>
+    <p class="lede">Milliseconds to read one card, image decoding included, after a warm-up. The JS reader (the npm package Card Magician runs) is the target; the Python pipeline's runs are there for comparison. Each machine and backend shows its latest run.</p>
     <div class="grid">
       <div class="readout" id="readout"><p class="status" id="status">Loading benchmarks.json…</p></div>
       <div class="strips" id="strips"></div>
@@ -73,7 +74,7 @@ code{font-size:0.9em;overflow-wrap:anywhere}
   <div>
     <h2>Runs</h2>
     <div class="scroll"><table class="stack" id="runs">
-      <thead><tr><th>Date</th><th>Machine</th><th>Backend</th><th class="n">ms per card</th><th class="n">Cards per second</th><th class="n">Peak GPU MB</th><th>Cards</th><th>Commit</th><th>Note</th></tr></thead>
+      <thead><tr><th>Date</th><th>Machine</th><th>Backend</th><th class="n">ms per card</th><th class="n">Cards per second</th><th class="n">Peak MB</th><th>Cards</th><th>Commit</th><th>Note</th></tr></thead>
       <tbody></tbody>
     </table></div>
   </div>
@@ -91,7 +92,9 @@ code{font-size:0.9em;overflow-wrap:anywhere}
     <h2>Add a run</h2>
     <p>From the repository root on the machine to measure. The script names the machine from its CPU and GPU, records its hardware, and appends the run to <code>docs/benchmarks/benchmarks.json</code>. Commit that file to share the run.</p>
     <div class="row"><span class="status" id="copied"></span><button id="copy" type="button">Copy commands</button></div>
-<pre id="commands">.venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val
+<pre id="commands">node reader/scripts/benchmark.js --dataset data/datasets/mixed-v3r --models data/onnx/v3.1-int8 --provider webgpu
+node reader/scripts/benchmark.js --dataset data/datasets/mixed-v3r --models data/onnx/v3.1-int8 --provider cpu
+.venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val
 .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val --device cpu --cards 100
 .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val --onnx data/onnx/v3.1-int8</pre>
   </div>
@@ -100,7 +103,12 @@ code{font-size:0.9em;overflow-wrap:anywhere}
 <script>
 {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const backends = { 'torch-cuda': 'PyTorch, GPU', 'torch-cpu': 'PyTorch, CPU', 'onnx-cpu': 'ONNX Runtime, CPU' };
+  const backends = {
+    'reader-webgpu': 'JS reader, WebGPU', 'reader-cpu': 'JS reader, CPU',
+    'torch-cuda': 'Python, PyTorch on GPU', 'torch-cpu': 'Python, PyTorch on CPU', 'onnx-cpu': 'Python, ONNX Runtime on CPU'
+  };
+  const isReader = run => run.backend.startsWith('reader-');
+  const memory = m => m.peakRssMB != null ? `${fmt(m.peakRssMB, 0)} RAM` : m.peakGpuMemoryMB != null ? `${fmt(m.peakGpuMemoryMB, 0)} GPU` : '';
   const backendName = key => backends[key] ?? key;
   const fmt = (value, digits = 1) => value == null ? '' : Number(value).toLocaleString(undefined, { maximumFractionDigits: digits });
 
@@ -127,20 +135,21 @@ code{font-size:0.9em;overflow-wrap:anywhere}
       status.textContent = 'No runs recorded yet.';
       return;
     }
-    const best = rows[0];
+    const best = rows.find(isReader) ?? rows[0];
     const machine = data.machines[best.machine];
-    const device = best.backend.endsWith('cuda') ? machine?.gpu?.name : machine?.cpu;
+    const device = best.backend.endsWith('cpu') ? machine?.cpu : machine?.gpu?.name;
+    const who = isReader(best) ? 'The JS reader' : backendName(best.backend);
     document.getElementById('finding').textContent =
-      `${device ?? best.machine} reads a card in ${fmt(best.metrics.msPerCard, 0)} ms`;
+      `${who} reads a card in ${fmt(best.metrics.msPerCard, 0)} ms on ${device ?? best.machine}`;
     document.getElementById('readout').innerHTML = `
       <div><span class="num">${esc(fmt(best.metrics.msPerCard, 0))}</span> <span class="unit">ms per card</span></div>
       <p>${esc(backendName(best.backend))} · ${esc(machineName(best.machine, data.machines))}<br>
       ${esc(fmt(best.metrics.cardsPerSecond))} cards per second over ${esc(best.cards)} cards of ${esc(best.dataset)}, ${esc(best.date)}</p>`;
     const slowest = Math.max(...rows.map(r => r.metrics.msPerCard));
-    document.getElementById('strips').innerHTML = rows.map((run, i) => `
+    document.getElementById('strips').innerHTML = rows.map(run => `
       <div class="strip">
-        <div class="label"><b>${esc(backendName(run.backend))}</b><span>${esc(fmt(run.metrics.msPerCard, 0))} ms · ${esc(machineName(run.machine, data.machines))}</span></div>
-        <div class="track"><div class="fill${i === 0 ? ' best' : ''}" style="width:${Math.max(1, 100 * run.metrics.msPerCard / slowest)}%"></div></div>
+        <div class="label"><b>${esc(backendName(run.backend))}${isReader(run) ? '' : ' <span>(comparison)</span>'}</b><span>${esc(fmt(run.metrics.msPerCard, 0))} ms · ${esc(machineName(run.machine, data.machines))}</span></div>
+        <div class="track"><div class="fill${run === best ? ' best' : isReader(run) ? '' : ' other'}" style="width:${Math.max(1, 100 * run.metrics.msPerCard / slowest)}%"></div></div>
       </div>`).join('');
   }
 
@@ -149,12 +158,12 @@ code{font-size:0.9em;overflow-wrap:anywhere}
     document.querySelector('#runs tbody').innerHTML = runs.map(run => `<tr>
       <td>${esc(run.date)}</td><td>${esc(machineName(run.machine, data.machines))}</td><td>${esc(backendName(run.backend))}</td>
       <td class="n">${esc(fmt(run.metrics.msPerCard))}</td><td class="n">${esc(fmt(run.metrics.cardsPerSecond))}</td>
-      <td class="n">${esc(fmt(run.metrics.peakGpuMemoryMB, 0))}</td><td>${esc(run.cards)} of ${esc(run.dataset)}</td>
+      <td class="n">${esc(memory(run.metrics))}</td><td>${esc(run.cards)} of ${esc(run.dataset)}</td>
       <td><code>${esc(run.commit)}</code></td><td>${esc(run.note)}</td></tr>`).join('');
     addEventListener('claude:export', e => e.detail.setRows('#runs', runs.map(run => ({
       Date: run.date, Machine: machineName(run.machine, data.machines), Backend: backendName(run.backend),
       'ms per card': run.metrics.msPerCard, 'Cards per second': run.metrics.cardsPerSecond,
-      'Peak GPU MB': run.metrics.peakGpuMemoryMB ?? '', Cards: `${run.cards} of ${run.dataset}`, Commit: run.commit, Note: run.note ?? ''
+      'Peak MB': memory(run.metrics), Cards: `${run.cards} of ${run.dataset}`, Commit: run.commit, Note: run.note ?? ''
     }))));
   }
 
@@ -168,7 +177,7 @@ code{font-size:0.9em;overflow-wrap:anywhere}
         ['GPU', m.gpu ? `${m.gpu.name}, ${m.gpu.memoryGB} GB` : 'none'],
         ['OS', [sw.os, sw.kernel].filter(Boolean).join(', ')],
         ['Driver', sw.nvidiaDriver ?? ''],
-        ['Software', [sw.python && `Python ${sw.python}`, sw.torch && `PyTorch ${sw.torch}`, sw.onnxruntime && `ONNX Runtime ${sw.onnxruntime}`].filter(Boolean).join(', ')]
+        ['Software', [sw.node && `Node ${sw.node}`, sw.onnxruntimeNode && `onnxruntime-node ${sw.onnxruntimeNode}`, sw.python && `Python ${sw.python}`, sw.torch && `PyTorch ${sw.torch}`, sw.onnxruntime && `ONNX Runtime ${sw.onnxruntime}`].filter(Boolean).join(', ')]
       ].filter(([, value]) => value);
       return `<article class="machine"><h3>${esc(id)}</h3><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></article>`;
     }).join('');

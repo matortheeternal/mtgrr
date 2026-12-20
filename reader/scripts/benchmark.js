@@ -1,0 +1,159 @@
+// Times the reader on a dataset split, one card at a time as an app reads them,
+// and records the run with the machine it ran on in
+// docs/benchmarks/benchmarks.json.
+//
+//   node reader/scripts/benchmark.js --dataset data/datasets/mixed-v3r \
+//       --models data/onnx/v3.1-int8
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { CardReader } from '../src/index.js';
+import { hardware, machineId, software } from './machine.js';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const RESULTS = path.join(ROOT, 'docs/benchmarks/benchmarks.json');
+const SAME_RUN = ['commit', 'machine', 'benchmark', 'backend', 'models', 'dataset'];
+const PROVIDERS = { cpu: ['cpu'], webgpu: ['webgpu'] };
+
+const { values } = parseArgs({
+    options: {
+        dataset: { type: 'string' },
+        split: { type: 'string', default: 'val' },
+        cards: { type: 'string', default: '300' },
+        warmup: { type: 'string', default: '8' },
+        models: { type: 'string' },
+        provider: { type: 'string', default: 'cpu' },
+        machine: { type: 'string' },
+        note: { type: 'string' },
+        keep: { type: 'boolean', default: false },
+        out: { type: 'string', default: RESULTS },
+        'dry-run': { type: 'boolean', default: false }
+    }
+});
+
+function git(args) {
+    return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+}
+
+function commit() {
+    const results = ':!docs/benchmarks/benchmarks.json';
+    const status = ['status', '--porcelain', '--untracked-files=no', '--', '.', results];
+    const dirty = git(status);
+    return git(['rev-parse', '--short', 'HEAD']) + (dirty ? '-dirty' : '');
+}
+
+function today() {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function relative(file) {
+    const absolute = path.resolve(file);
+    const inside = absolute.startsWith(ROOT + path.sep);
+    return inside ? path.relative(ROOT, absolute) : absolute;
+}
+
+function packageVersion(name) {
+    const file = path.join(import.meta.dirname, '../node_modules', name, 'package.json');
+    try {
+        return JSON.parse(fs.readFileSync(file, 'utf8')).version;
+    } catch {
+        return null;
+    }
+}
+
+function modelsUsed() {
+    if (values.models) return { onnx: relative(values.models) };
+    const manifest = JSON.parse(fs.readFileSync(
+        path.join(import.meta.dirname, '../models.json'), 'utf8'));
+    return { release: manifest.name };
+}
+
+function datasetImages(count) {
+    const index = path.join(values.dataset, 'index', `${values.split}.jsonl`);
+    const rows = fs.readFileSync(index, 'utf8').split('\n').filter(Boolean);
+    const image = row => path.join(values.dataset, JSON.parse(row).image);
+    return rows.slice(0, count).map(image);
+}
+
+async function timedReads(reader, images) {
+    const start = performance.now();
+    for (const image of images) await reader.read(image);
+    return (performance.now() - start) / 1000;
+}
+
+async function measure() {
+    const executionProviders = PROVIDERS[values.provider];
+    if (!executionProviders) throw new Error(`unknown provider ${values.provider}`);
+    const warmup = Number(values.warmup);
+    const images = datasetImages(warmup + Number(values.cards));
+    const start = performance.now();
+    const reader = await CardReader.load({ models: values.models, executionProviders });
+    const loadSeconds = (performance.now() - start) / 1000;
+    const warmupSeconds = await timedReads(reader, images.slice(0, warmup));
+    const measured = images.slice(warmup);
+    const seconds = await timedReads(reader, measured);
+    await reader.dispose();
+    const round = (value, digits) => Number(value.toFixed(digits));
+    return {
+        cards: measured.length,
+        metrics: {
+            msPerCard: round(1000 * seconds / measured.length, 1),
+            cardsPerSecond: round(measured.length / seconds, 2),
+            loadSeconds: round(loadSeconds, 2),
+            warmupSeconds: round(warmupSeconds, 2),
+            peakRssMB: Math.round(process.resourceUsage().maxRSS / 1024)
+        }
+    };
+}
+
+function sameRun(a, b) {
+    return SAME_RUN.every(key => JSON.stringify(a[key]) === JSON.stringify(b[key]));
+}
+
+function compareRuns(a, b) {
+    return a.date.localeCompare(b.date) || a.machine.localeCompare(b.machine)
+        || a.backend.localeCompare(b.backend);
+}
+
+function record(result, machine) {
+    const empty = { machines: {}, results: [] };
+    const data = fs.existsSync(values.out)
+        ? JSON.parse(fs.readFileSync(values.out, 'utf8')) : empty;
+    data.machines[result.machine] = machine;
+    if (!values.keep) data.results = data.results.filter(old => !sameRun(old, result));
+    data.results.push(result);
+    data.results.sort(compareRuns);
+    fs.mkdirSync(path.dirname(values.out), { recursive: true });
+    fs.writeFileSync(values.out, JSON.stringify(data, null, 2) + '\n');
+}
+
+if (!values.dataset)
+    throw new Error('Usage: node reader/scripts/benchmark.js --dataset <dir>');
+const machine = hardware();
+const { cards, metrics } = await measure();
+const versions = {
+    onnxruntimeNode: packageVersion('onnxruntime-node'),
+    sharp: packageVersion('sharp')
+};
+const result = {
+    date: today(),
+    commit: commit(),
+    machine: values.machine ?? machineId(machine),
+    benchmark: 'pipeline',
+    backend: `reader-${values.provider}`,
+    models: modelsUsed(),
+    dataset: `${path.basename(path.resolve(values.dataset))}/${values.split}`,
+    cards,
+    batch: 1,
+    metrics,
+    software: software(versions),
+    ...values.note ? { note: values.note } : {}
+};
+console.log(JSON.stringify(result, null, 2));
+if (!values['dry-run']) {
+    record(result, machine);
+    console.log(`recorded in ${relative(values.out)}`);
+}

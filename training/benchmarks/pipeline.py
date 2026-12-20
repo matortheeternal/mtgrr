@@ -28,8 +28,8 @@ RESULTS = os.path.join(ROOT, 'docs/benchmarks/benchmarks.json')
 
 def commit():
     head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True, text=True)
-    dirty = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT,
-                           capture_output=True, text=True)
+    dirty = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no', '--', '.',
+                            ':!docs/benchmarks/benchmarks.json'], cwd=ROOT, capture_output=True, text=True)
     return head.stdout.strip() + ('-dirty' if dirty.stdout.strip() else '')
 
 
