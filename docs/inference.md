@@ -15,13 +15,14 @@ git.
 
 | What | Where |
 | --- | --- |
-| Models, int8 weights (11.5 MB): use these | `data/onnx/v3-int8/` |
-| Same models, float32 (45 MB) | `data/onnx/v3/` |
-| Step-by-step fixtures, 27 images | `data/onnx/v3-int8/fixtures/` |
-| Reference output, 320 images | `data/onnx/v3-int8/reference/` |
+| Models, int8 weights (11.5 MB): use these | `data/onnx/v3.1-int8/` |
+| Same models, float32 (45 MB) | `data/onnx/v3.1/` |
+| Step-by-step fixtures, 35 images | `data/onnx/v3.1-int8/fixtures/` |
+| Reference output, 525 images | `data/onnx/v3.1-int8/reference/` |
+| The JavaScript port (the npm package `mtgrr`) | `js/` |
 
-The v3 export is det-5, conv-6 and vis-4. The v1 export (`data/onnx/v1*`, with
-a BiLSTM reader) is superseded.
+The v3.1 export is det-5, conv-6 and vis-5. v3 (`data/onnx/v3*`, with vis-4)
+and v1 (`data/onnx/v1*`, with a BiLSTM reader) are superseded.
 
 An export folder holds:
 
@@ -39,7 +40,7 @@ An export folder holds:
 The int8 files store weights as int8 with `DequantizeLinear` nodes, so
 computation is float32 and any ONNX Runtime opset-17 CPU backend runs them.
 The models were exported by `export/to_onnx.py`. A new export changes only
-the files, not this contract; section 9 lists what v3 changed.
+the files, not this contract; section 9 lists what v3 and v3.1 changed.
 
 Python files to port, in pipeline order:
 
@@ -61,25 +62,25 @@ Python files to port, in pipeline order:
 Unit tests worth porting with them: `assembly/test_assemble.py`,
 `layout/test_rules.py` and `layout/test_art.py`.
 
-## 2. Recommended shape (the user may decide otherwise)
+## 2. The JavaScript port
 
-- **Separate the core from the runtime.** Keep a pure-JS core: pixels in,
-  card JSON out, with no Card Magician imports. Give it the ONNX Runtime
-  module (`onnxruntime-node` and `onnxruntime-web` share the
-  `InferenceSession` / `Tensor` API) and an image decoder. The same code
-  then runs in Node tests, the Electron main process and a browser worker.
-- **Start in Electron with `onnxruntime-node`.** Run it where the Python
-  process is spawned now (`electron/runMtgrr.js`). Card Magician's port
-  of v3 takes about 0.14 s per card with WebGPU on this machine's RTX 4070
-  SUPER, and 0.76 s on its CPU. The web build can follow with `onnxruntime-web`
-  (WASM) in a worker, which will be slower.
-- **Model folder.** Until models ship with the app, read them from
-  `<MTGRR folder>/data/onnx/v3-int8`, using the existing MTGRR folder
-  setting.
-- **Same output.** The output is the same JSON records `pipeline/read.py`
-  writes (section 5), so the existing `mapMtgrrRecords.js` keeps working.
-- **One card at a time.** Read cards one at a time (Python with
-  `--batch 1`), which is what the fixtures and reference use (step 9).
+`js/` is the port, published as the npm package `mtgrr` (`js/README.md`).
+It keeps the core apart from the runtime: it is given the ONNX Runtime
+module (`onnxruntime-node` and `onnxruntime-web` share the
+`InferenceSession` / `Tensor` API) and an image decoder, so the same code
+runs in Node tests, Electron's main process and a browser worker.
+
+- `js/src/engine/`: the models and the pixels (steps 1 to 3, 7 to 9).
+- `js/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
+- `js/src/models.js`: downloading the models from a GitHub release
+  (`js/models.json` holds their checksums), or using a folder.
+- `js/scripts/parity.js`: compares the port with the fixtures
+  (`--fixtures`) or the reference (`--images`, `--expected`), and times it.
+
+It reads cards one at a time, as the fixtures and reference do (Python with
+`--batch 1`; step 9). Card Magician runs it in Electron's main process. On
+this machine it takes 149 ms per upright card with WebGPU (RTX 4070 SUPER)
+and 0.79 s on the CPU; rotated and sideways cards take 243 ms and 1.18 s.
 
 ## 3. Pixels: match Pillow
 
@@ -194,9 +195,11 @@ px" is the image as given: line crops and art cuts are taken from it.
   3. Box-resize the whole card to 96×134. This ignores its aspect ratio.
 - **Inputs** are uint8, N×3×H×W, RGB. The network normalizes them itself.
 - **Readings from logits:**
-  - thumb (12 outputs): `renderer` = argmax of the first 3; `layout` =
+  - thumb (21 outputs): `renderer` = argmax of the first 3; `layout` =
     argmax of the next 5; `clear = logit[8] > 0`; `frame` = argmax of the
-    last 3 over `config.visual.frames` (M15, Classic, M20).
+    next 3 over `config.visual.frames` (M15, Classic, M20); `frameColor` =
+    one yes/no per `config.visual.frameColors` (W, U, B, R, G, gold,
+    hybrid, land, artifact), `logit > 0`, for the last 9.
   - rarity: argmax, and `rarityConfidence` = the softmax's largest value,
     rounded to 4 places.
   - indicator: one yes/no per WUBRG, `logit > 0`.
@@ -209,8 +212,11 @@ px" is the image as given: line crops and art cuts are taken from it.
 `card_facts(facts(found), seen)` from `layout/rules.py`. Port it line for
 line. It gives `renderer`, `layout`, `template`, `frame`, `sourceTemplate`
 (the renderer's own template, which keys the masks and the assembly),
-`faceSymbol`, `rarity`, `rarityConfidence`, `colorIndicator` and
-`watermark`.
+`faceSymbol`, `rarity`, `rarityConfidence`, `colorIndicator`, `watermark`
+and `frameColor`. `frameColor` is the frame's colors as a Card Magician
+color override (`frame_color`: the colors, then `h` for a hybrid pair, `m`
+for gold, `l` land, `a` artifact, or `c`), given for Card Magician cards
+whose layout isn't split, aftermath or room.
 
 The facts run twice. The first pass, on the found lines without text,
 picks the mask and decides whether the card is read. Some rules need the
@@ -218,14 +224,46 @@ text (a land's type line, a leveler's "Level up"), so after reading, the
 facts run again on the read lines (750 px, with `text`), and that card is
 the one used for art and output. A card with no read lines keeps the first.
 
-### 5. Rotated cards and non-cards
+### 5. Views: rotated and sideways text, and non-cards
 
-- **Rotated.** If the layout is `split`, `aftermath` or `room`, or it is
-  `battle` and the image is portrait (Card Magician's; MSE's are
-  landscape), the text is rotated and isn't read: no lines go on.
-- **Not a card.** Otherwise, with no `name` or `type` line, the card is
-  `{"error": "not a card: no name or type line found"}`, for example a card
-  back or a blank image.
+Text that isn't upright is read in a view of the image turned upright: `k`
+counterclockwise quarter turns, done exactly as Pillow's `transpose` does
+(`js/src/engine/transpose.js`). Each card gets `textTurns` (the views its
+text is read in) and `views` (every view whose lines are read), by
+`text_views`:
+
+- **Rotated layouts exported portrait** (Card Magician): `TEXT_TURNS` gives
+  `split`, `room` and `battle` text at `k = 3`, and `aftermath` at 0 (its
+  top half) and 1 (its bottom half). `views` adds view 0, whose lines are
+  masked as usual.
+- **Rotated layouts exported landscape** (MSE's split cards and battles):
+  the text is upright (`textTurns` is `(0,)`), and the footer runs up the
+  card, so view 1 (`FOOTER_TURN`) is read too, keeping only its `rarity`
+  and `number` lines.
+- **Sideways cards** (either half of a meld card's back): when the layout
+  isn't rotated and view 0 has no `name` or `type` line, the detector runs
+  on each `SIDEWAYS` turn (`k = 1`) of the scaled card. The view with the
+  most card text (`name`, `type`, `rules` and `flavor` lines) wins if it
+  has any. Its lines become the card's lines, the facts run on them, and
+  `meldStyle` is `top` when it has a name line, else `bottom`. The window
+  networks (rarity, indicator, face, watermark) run again on that view,
+  scaled to 750 px wide (`sideways_inputs`), cutting only the windows whose
+  anchor region was found; the thumb's readings stay those of the image as
+  given. A sideways card isn't masked and has no art.
+- **Half rarity.** A Classic split card's footer prints no rarity letter.
+  For a split or room card read turned, the top half (the lines right of
+  `half_line`, the rightmost name's left minus half an em) gives its rarity
+  window: the text view is cropped from that line, scaled to 750 px wide,
+  and the rarity network's reading replaces `rarity` and
+  `rarityConfidence` (`half_inputs`, `Pipeline.half_rarity`), when that
+  half has a type line.
+- **Not a card.** A card read in view 0 only, with no `name` or `type`
+  line, is `{"error": "not a card: no name or type line found"}`, for
+  example a card back or a blank image.
+
+The detector runs on each extra view of the scaled card; lines found there
+are in that view's 750 px coordinates, and are scaled to the file's pixels
+turned the same way for crops (step 8).
 
 ### 6. Art (`layout/art.py`)
 
@@ -249,10 +287,11 @@ the one used for art and output. A card with no read lines keeps the first.
 
 ### 7. Text masks (`detector/masks.py`)
 
-- Only for the card's `sourceTemplate`; a template without a mask keeps all
-  its lines.
+- Only for the card's `sourceTemplate`, and only in view 0 of a card that
+  isn't sideways (step 5); a template without a mask keeps all its lines.
 - `masks.json` gives each template, under `templates`, as 131 strings of
-  94 `0`/`1` cells (8 px cells over 750×1046).
+  131 `0`/`1` cells (8 px cells over a 1046×1046 square, so a landscape
+  card's lines fit too).
 - A line's cells, using `core_rows`:
   - text lines: core = `baseline - 0.45 em` to `baseline - 0.05 em`;
   - symbol lines: `baseline - 0.75 em` to `baseline - 0.25 em`.
@@ -265,7 +304,8 @@ the one used for art and output. A card with no read lines keeps the first.
 ### 8. Line crops (`crop_line`, `recognizer/crops.py`)
 
 1. Scale the kept lines to file px: `baseline`, `left`, `right` and `em`
-   each divided by `scale`.
+   each divided by `scale`. A turned view's lines are cut from the file's
+   image turned the same way.
 2. Box:
    - Text lines: `[left, baseline - 1.0 em, right, baseline + 0.35 em]`,
      padded by `0.25 em` left and right.
@@ -298,7 +338,17 @@ the one used for art and output. A card with no read lines keeps the first.
 ### 10. Fields (`assembly/assemble.py`)
 
 Port it line for line, with its tests. `assemble` takes the read lines
-(file px, with `text`) and the `sourceTemplate`.
+(file px, with `text`) and the `sourceTemplate`:
+
+- split and room cards: `halves(lines of the last text view)` splits them
+  at `half_line` into bottom (left) and top (right), and `assemble_parts`
+  gives `parts.top` and `parts.bottom`, with empty card fields;
+- aftermath cards read in two views: view `textTurns[0]` is the top part
+  and `textTurns[1]` the bottom;
+- everything else: `assemble(lines of textTurns[0])`. Battles give
+  `defense`.
+
+The rarity rule below takes the lines of every view.
 
 Then `rarity(lines, card.rarity, card.rarityConfidence, card.layout,
 fields.typeLine)` settles the rarity:
@@ -334,10 +384,11 @@ Keys in this order, as `Pipeline.assemble` builds them:
 - **A read card:**
   ```
   {"image", "renderer", "layout", "template", "faceSymbol", "art": [{"slot", "box"}],
+   "frameColor"?, "meldStyle"?,
    "fields": {"name", "manaCost", "typeLine", "rulesText", "preText", "postText",
-              "flavorText", "power", "toughness", "loyalty", "colorIndicator",
-              "rarity", "watermark"}, "rarityFrom", "rarityUncertain"?,
-   "parts"?: {"adventure": {...fields}}}
+              "flavorText", "power", "toughness", "loyalty", "defense",
+              "colorIndicator", "rarity", "watermark"}, "rarityFrom", "rarityUncertain"?,
+   "parts"?: {"adventure" | "top" | "bottom": {...fields}}}
   ```
   - `template` is `framed_template(template, frame)`: Card Magician's
     template in the frame style seen, such as `magic/Classic/Main` or
@@ -345,48 +396,62 @@ Keys in this order, as `Pipeline.assemble` builds them:
   - `rarityFrom` is `footer`, `number`, `layout`, `symbol` or `null`.
   - `rarityUncertain` is `true` only when the symbol's rarity was below
     0.9 confidence.
-- **A rotated card:** the same, with every field `null` and
-  `"unread": "rotated text"`.
+  - `frameColor` is there when the facts give one (step 4); `meldStyle`
+    for a sideways card (step 5).
+  - Split, aftermath and room cards give their halves as `parts.top` and
+    `parts.bottom`, with every card field but `colorIndicator`, `rarity`
+    and `watermark` `null`.
 - **Not a card, or an unreadable file:** `{"image", "error"}`.
 
 ## 6. Testing
 
-- **Fixtures** (`data/onnx/v3-int8/fixtures/`, made by `export/fixtures.py`
-  from `data/samples/fixtures-v3/images.txt`).
-  - `index.json` lists 27 images:
+- **Fixtures** (`data/onnx/v3.1-int8/fixtures/`, made by `export/fixtures.py`
+  from `data/samples/fixtures-v3.1/images.txt`).
+  - `index.json` lists 35 images:
     - Card Magician: main, saga, saga creature, class, walker, adventure,
-      leveler, token, transform and modal faces, and split and room cards
-      (rotated, not read);
-    - Card Magician's Classic frame (main, walker, token, saga), an M20
-      token and a portrait battle (rotated, not read);
-    - MSE: main and walker, one at 375 px;
+      leveler, token, transform and modal faces, and M15 split and room
+      cards;
+    - Card Magician's Classic frame (main, walker, token, saga, split), an
+      M20 token and portrait battles;
+    - both halves of a meld card (sideways);
+    - MSE: main and walker, one at 375 px, and landscape split cards and
+      battles;
     - Card Conjurer: 750 px and 2010 px;
     - a blank image (not a card).
   - Each folder holds:
     - `source.*`: the image;
     - `card.png`: the scaled card;
-    - `visual-<network>.png`: the exact model inputs;
+    - `visual-<network>.png`: the exact model inputs; `sideways-<network>.png`
+      a sideways card's windows, and `half-rarity.png` a split or room
+      card's half rarity window;
     - `crops/<i>.png`: the exact line crops;
     - `art-<i>.png`: the cuts;
     - `steps.json`: every step's result, down to `result`, the output
-      record. `lineFacts` is the first facts pass, `textFacts` the second.
+      record. `lineFacts` is the first facts pass, `textFacts` the second;
+      `sideways` the views tried and the windows' logits, `half` the half
+      rarity window's logits and reading, and `views` each view read (its
+      turn, the lines found and the lines kept, with their text).
   - Test each step on its own:
     - pixels exactly (`card.png`, inputs, crops) for PNG sources;
     - lines and logits within about 1e-3;
     - facts, kept lines and text exactly.
-- **Reference** (`data/onnx/v3-int8/reference/`).
-  - `images.txt` lists 320 images (absolute paths):
+- **Reference** (`data/onnx/v3.1-int8/reference/`).
+  - `images.txt` lists 525 images (absolute paths):
     - 200 Card Magician from mixed-v3r val (131 M15, 65 Classic, 4 M20);
     - 70 MSE, 10 of them rendered at 375 px;
-    - 50 Card Conjurer, 10 of them at 2010 px.
-  - `expected.jsonl` is `pipeline/read.py --onnx data/onnx/v3-int8 --batch 1`
+    - 50 Card Conjurer, 10 of them at 2010 px;
+    - 205 more from mixed-v3r val with rotated or sideways text: Card
+      Magician split, room and battle cards and meld halves, and MSE split
+      cards and battles.
+  - `expected.jsonl` is `pipeline/read.py --onnx data/onnx/v3.1-int8 --batch 1`
     on them, at about 0.8 s per card.
   - Compare a port's output with
-    `.venv/bin/python export/compare.py data/onnx/v3-int8/reference/expected.jsonl <port.jsonl>`,
-    which counts identical cards and lists every difference.
+    `.venv/bin/python export/compare.py data/onnx/v3.1-int8/reference/expected.jsonl <port.jsonl>`,
+    which counts identical cards and lists every difference, or run
+    `node js/scripts/parity.js`.
 - **Acceptance:**
   - every fixture's `result` is identical;
-  - on the reference, at least 317 of 320 cards are identical, and you have
+  - on the reference, at least 99% of cards are identical, and you have
     looked at every difference. Two things can cause one: a JPEG decoder a
     level off from Pillow's, or ONNX Runtime builds differing in the last
     float bits, which can flip a near-tied argmax.
@@ -404,8 +469,6 @@ Keys in this order, as `Pipeline.assemble` builds them:
 
 The port should handle these the way the Python does today:
 
-- Rotated text: split, aftermath and room cards, and portrait battles,
-  aren't read.
 - Card footers: the artist.
 - MSE and Card Conjurer art maps: plain crops for now.
 
@@ -426,3 +489,18 @@ From v1 to v3, a port needs these changes:
 - Assembly: flavor splits, levelers, type-line dashes, MSE adventures and
   reversed adventure frames, Classic planeswalkers and saga chapters
   (`assembly/assemble.py`).
+
+## 10. What v3.1 changed
+
+From v3 to v3.1, a port needs these changes:
+
+- Models: vis-5, whose thumb has 21 outputs, adding `frameColor`
+  (`config.visual.frameColors`; step 3).
+- `masks.json` masks are 131×131 cells (step 7).
+- Views (step 5): rotated text read turned, a landscape card's footer view,
+  sideways meld halves with their own windows, and the half rarity window.
+- Facts give `frameColor` (step 4).
+- Assembly: split and room halves, aftermath parts and battle `defense`
+  (step 10).
+- Output: `frameColor`, `meldStyle`, `defense`, `parts.top` and
+  `parts.bottom`; no more `unread` (section 5).

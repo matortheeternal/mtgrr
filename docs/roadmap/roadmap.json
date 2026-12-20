@@ -1,6 +1,6 @@
 {
   "schema": "mtgrr/roadmap@1",
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "destination": {
     "title": "Custom cards back to data",
     "text": "Turn images of custom Magic cards back into structured data, so designers can move their sets between card-making tools.",
@@ -9,20 +9,20 @@
       {
         "label": "Cards with errors",
         "goal": "< 1%",
-        "best": "2.5%",
-        "note": "2,119 held-out Card Magician cards, whole pipeline with nothing given; 0.85% apart from rarity"
+        "best": "0.99%",
+        "note": "48 of 4,854 held-out Card Magician cards, whole pipeline with nothing given (v3, checked by hand); MSE and Card Conjurer 1.57%"
       },
       {
         "label": "Time per card",
         "goal": "< 1 s",
-        "best": "57 ms",
-        "note": "whole pipeline on a GPU, image loading included; 1.2 s on a CPU"
+        "best": "67 ms",
+        "note": "Python on a GPU; the JavaScript package takes 149 ms with WebGPU and 0.79 s on a CPU"
       },
       {
         "label": "Download size",
         "goal": "≈10 MB",
-        "best": "12.4 MB",
-        "note": "all models, with 8-bit weights and no accuracy lost"
+        "best": "11.5 MB",
+        "note": "all models with 8-bit weights, 10.3 MB compressed"
       }
     ]
   },
@@ -302,6 +302,88 @@
       ]
     },
     {
+      "title": "Version 3 and a release",
+      "when": "Dec 17–19",
+      "stops": [
+        {
+          "title": "Rarity from the footer",
+          "status": "done",
+          "date": "2026-12-18",
+          "track": "Pipeline",
+          "summary": "Rarity now comes from the footer's printed letter, then a letter in the collector number, then the layout (tokens, basic lands), and only then from the set symbol's color.",
+          "facts": [
+            "no rarity errors left on 4,854 held-out Card Magician cards (3 in v3)",
+            "the set symbol's guess is flagged when the model is unsure",
+            "the artist is found but not yet returned"
+          ]
+        },
+        {
+          "title": "Version 3 models",
+          "status": "done",
+          "date": "2026-12-19",
+          "track": "Models",
+          "summary": "Retrained the detector, reader and image model on all three tools' cards. The image model also reads the frame style (M15, Classic, M20), so the output names the exact template.",
+          "facts": [
+            "det-5, conv-6, vis-4",
+            "48 of 4,854 held-out Card Magician cards with an error, 59 of 3,748 from MSE and Card Conjurer"
+          ]
+        },
+        {
+          "title": "Models anyone can run",
+          "status": "done",
+          "date": "2026-12-19",
+          "track": "Ship",
+          "summary": "The models are exported to ONNX with 8-bit weights, with a written spec, step-by-step test cards and a reference set, so other programs can run them without Python.",
+          "facts": [
+            "11.5 MB",
+            "the JavaScript package matches Python on all 525 reference cards, on a CPU and with WebGPU"
+          ]
+        },
+        {
+          "title": "Model card and license",
+          "status": "done",
+          "date": "2026-12-19",
+          "track": "Ship",
+          "summary": "A model card says what the models read, how they were trained and how accurate they are. Code and weights are MIT licensed; no training data is published.",
+          "facts": [
+            "docs/model-card.md"
+          ]
+        },
+        {
+          "title": "Split, aftermath, room and battle cards",
+          "status": "done",
+          "date": "2026-12-19",
+          "track": "Pipeline",
+          "summary": "Text that runs sideways is read in a copy of the card turned upright. Split and room cards give both halves; battles give their defense. Classic split cards, whose footers print no rarity letter, take it from the top half's set symbol.",
+          "facts": [
+            "Card Magician: 0 errors on 63 held-out split, room and battle cards",
+            "MSE: 1 error on 117 held-out split cards and battles"
+          ]
+        },
+        {
+          "title": "Meld cards",
+          "status": "done",
+          "date": "2026-12-19",
+          "track": "Pipeline",
+          "summary": "Each half of a meld card's back is drawn sideways and shows only part of the card: the top half its name and cost, the bottom half the rest. Each half is read turned and scored only on what it shows.",
+          "facts": [
+            "2 errors on 33 held-out meld halves, both misread rules text"
+          ]
+        },
+        {
+          "title": "JavaScript package",
+          "status": "done",
+          "date": "2026-12-19",
+          "track": "Ship",
+          "summary": "The JavaScript port lives in MTGRR's js/ folder as an npm package, so any app can read card images. It downloads the models from a GitHub release and checks them, or uses a folder.",
+          "facts": [
+            "not yet published to npm",
+            "models to go on a GitHub release"
+          ]
+        }
+      ]
+    },
+    {
       "title": "Into the real world",
       "when": "Now",
       "stops": [
@@ -317,22 +399,31 @@
           ]
         },
         {
-          "title": "Split, aftermath and room cards",
-          "status": "next",
-          "track": "Pipeline",
-          "summary": "These cards are recognized but not yet read: their halves have to be turned upright first.",
+          "title": "Card Magician import",
+          "status": "active",
+          "track": "Ship",
+          "summary": "Card Magician imports a folder of card images from the File menu or the start screen, using the JavaScript package in its main process.",
           "facts": [
-            "1.4% of held-out cards"
+            "149 ms per card with WebGPU, 0.79 s on a CPU",
+            "art crops not imported yet"
           ]
         },
         {
-          "title": "Rarity and artist from the footer",
-          "status": "next",
+          "title": "Frame color",
+          "status": "active",
           "track": "Models",
-          "summary": "Read the collector line at the bottom of the card. It names the rarity, including token and other rarities the set symbol can't show, and credits the artist.",
+          "summary": "The image model reads the frame's colors (each color, gold, hybrid, land, artifact), so a card can be rebuilt with the right frame when its text doesn't show the colors, as on a meld card's bottom half.",
           "facts": [
-            "comes with the next retraining of the text models"
+            "differs from the design on 156 of 4,919 held-out Card Magician cards",
+            "being reviewed: many may be colors the render doesn't show"
           ]
+        },
+        {
+          "title": "Artist from the footer",
+          "status": "next",
+          "track": "Pipeline",
+          "summary": "Return the artist credit, which the detector already finds.",
+          "facts": []
         },
         {
           "title": "Art crop",
@@ -352,8 +443,8 @@
           "summary": "Recognize the watermark behind the rules text, such as the mana symbol on basic lands or a guild symbol.",
           "facts": [
             "Card Magician offers 89",
-            "full-color mana watermarks only on cards without text, as designers use them",
-            "an addition to the image model"
+            "Card Magician's newer flat tints are often missed (187 of 940 held-out watermarks), so watermarks aren't scored for now",
+            "needs training cards in the new tints"
           ]
         },
         {
@@ -392,11 +483,11 @@
           "title": "Smaller and faster",
           "status": "later",
           "track": "Ship",
-          "summary": "Models are now stored with 8-bit weights at no cost in accuracy, close to the download budget. GPU imports are well under 0.1 s per card; CPU-only imports need work.",
+          "summary": "Models are stored with 8-bit weights at no cost in accuracy, close to the download budget. Imports take well under 1 s per card on a GPU or a CPU.",
           "facts": [
-            "12.4 MB with 8-bit weights (48.9 MB before)",
+            "11.5 MB with 8-bit weights (45 MB before)",
             "download budget ≈10 MB",
-            "CPU today: 1.2 s per card"
+            "CPU: 0.79 s per upright card, 1.18 s for rotated ones"
           ]
         },
         {

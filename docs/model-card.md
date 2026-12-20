@@ -1,13 +1,13 @@
-# MTGRR models, v3
+# MTGRR models, v3.1
 
 MTGRR (Magic: The Gathering Reverse Rendering) reads an image of a card made
 with a card editor and gives back the card's data: name, mana cost, type
-line, rules text, flavor text, power and toughness, loyalty, rarity, color
-indicator, watermark, layout and template. These are the trained models it
-runs, exported to ONNX.
+line, rules text, flavor text, power and toughness, loyalty, defense,
+rarity, color indicator, watermark, frame color, layout and template. These
+are the trained models it runs, exported to ONNX.
 
-- Version: v3, exported 19 December 2026
-- Models: det-5 (detector), conv-6 (reader), vis-4 (visual)
+- Version: v3.1, exported 19 December 2026
+- Models: det-5 (detector), conv-6 (reader), vis-5 (visual)
 - License: MIT, the same as the code (see below)
 
 ## Files
@@ -16,25 +16,27 @@ runs, exported to ONNX.
 |---|---|---|
 | `detector.onnx` | Finds each line of text on the card and its region (name, cost, type, rules, flavor, P/T, loyalty, saga chapter, footer and others; 18 regions) | 5.46 MB |
 | `reader.onnx` | Reads one line of text from its crop (convolutional, CTC, 312 tokens: letters including accented ones, digits, punctuation and mana symbols) | 4.92 MB |
-| `visual-thumb.onnx` | From a thumbnail of the whole card: the renderer (Card Magician, MSE, Card Conjurer), the layout (normal, split, aftermath, room, battle), the clear frame, and the frame style (M15, Classic, M20) | 0.22 MB |
+| `visual-thumb.onnx` | From a thumbnail of the whole card: the renderer (Card Magician, MSE, Card Conjurer), the layout (normal, split, aftermath, room, battle), the clear frame, the frame style (M15, Classic, M20) and the frame's colors (each of W, U, B, R, G, gold, hybrid, land, artifact) | 0.23 MB |
 | `visual-rarity.onnx` | The set symbol's rarity (common, uncommon, rare, mythic, special) | 0.23 MB |
 | `visual-indicator.onnx` | The color indicator (W, U, B, R, G) | 0.23 MB |
 | `visual-face.onnx` | The double-faced card symbol (day, night, modal front and back, battle, back triangle) | 0.22 MB |
 | `visual-watermark.onnx` | The watermark (90 classes: mana, guild, clan, college and other watermarks) | 0.24 MB |
 | `config.json` | Everything the code around the models needs: regions, tokens, labels, windows, sizes | |
 | `masks.json` | Where each template puts text, so text in the art is ignored | |
-| `art.json`, `art/*.png` | Where the art shows through each Card Magician frame, to cut the art out | |
+| `art.json`, `art/*.png` | Where the art shows through each Card Magician frame, to cut the art out (not needed by the JavaScript package) | |
 
 The int8 models (11.5 MB, 10.3 MB gzipped) store their weights as int8 and
 compute in float32; any ONNX Runtime CPU or GPU backend runs them. A float32
-copy (45 MB) gives the same output on 317 of 320 reference cards; the
+copy (45 MB) gives the same output on 520 of 525 reference cards; the
 differences are hard cases that both get partly wrong, so the int8 models
-are the ones to use.
+are the ones to use. The JavaScript package gives the same output as Python
+on all 525, on the CPU and with WebGPU.
 
 The models run in a pipeline: scale the card, detect lines, read the visual
-networks, apply the layout rules, mask, crop and read the lines, then
-assemble the fields. `docs/inference.md` describes every step for ports, and
-`pipeline/read.py --onnx <folder>` runs them in Python.
+networks, apply the layout rules, turn sideways text upright, mask, crop and
+read the lines, then assemble the fields. `docs/inference.md` describes
+every step for ports, `pipeline/read.py --onnx <folder>` runs them in
+Python, and the npm package `mtgrr` (`js/`) runs them in JavaScript.
 
 ## Intended use
 
@@ -68,38 +70,55 @@ No images, card text or other training data are included with the models.
 ## Accuracy
 
 Measured on a held-out validation set of 8,815 renders (mixed-v3r val). Its
-Card Magician cards come from 67 sets that don't appear in training. These are cards with a real error in a primary
-field. Flavor text and watermarks aren't counted, and neither are characters
-the reader has no token for.
+Card Magician cards come from 67 sets that don't appear in training. These
+are cards with a real error in a primary field. Flavor text and watermarks
+aren't counted, and neither are characters the reader has no token for.
 
 | | Cards with an error |
 |---|---|
 | Card Magician, against the answer keys | 48 of 4,854 (0.99 per 100) |
 | MSE and Card Conjurer, against the labelled lines | 59 of 3,748 (1.57 per 100) |
+| Rotated and sideways text (split, room and battle cards, meld halves) | 3 of 213 (1.41 per 100) |
 
-The 213 validation cards with rotated text (split, aftermath and room cards,
-and battles) aren't in these numbers; see Limitations.
+The first two rows were checked by hand for v3 (vis-4). On those cards v3.1
+gives the same fields but for five Card Magician cards: three Classic
+commons it now reads as common rather than uncommon, and two it gets wrong
+(a Classic card read as M15, a token read as a normal card).
 
-Speed, per card, on an RTX 4070 SUPER and its CPU:
+The third row is new in v3.1. A meld half is scored only on what it shows:
+the top half on its name, cost, layout and template, the bottom half on the
+rest. Its three errors are a misread rules line and a stray " /4" on two
+meld bottom halves, and an MSE split card's name read "H.RT" for "H.R.T".
 
-| Runtime | Time per card |
-|---|---|
-| Python with PyTorch on CUDA, batches of 8 | 67 ms |
-| JavaScript with ONNX Runtime and WebGPU (Card Magician) | 144 ms |
-| JavaScript with ONNX Runtime on the CPU (Card Magician) | 756 ms |
-| Python with ONNX Runtime on the CPU | 792 ms |
+The frame color, which v3.1 adds, differs from the colors of the design on
+156 of 4,919 Card Magician validation cards. Many of these may be colors the
+render doesn't show; they are still being reviewed.
+
+Speed, per card, on an RTX 4070 SUPER and its CPU, image decoding included:
+
+| Runtime | Upright cards | Rotated and sideways cards |
+|---|---|---|
+| Python with PyTorch on CUDA, batches of 8 (v3) | 67 ms | |
+| JavaScript (the `mtgrr` package) with ONNX Runtime and WebGPU | 149 ms | 243 ms |
+| JavaScript with ONNX Runtime on the CPU | 791 ms | 1,184 ms |
+
+Rotated and sideways cards take longer because the detector runs again on
+each turned view.
 
 ## Limitations
 
-- **Rotated text isn't read.** Split, aftermath and room cards, and battles
-  exported portrait, give their layout, template and art but no text.
+- **Meld halves** have no art box, and give only the fields their half
+  shows.
+- **Frame color** is given for Card Magician renders only, and not for
+  split, aftermath and room cards. An app that turns it into a color
+  override may draw a color indicator the card didn't have.
 - **Watermarks** drawn in Card Magician's current flat tints are often
   missed (187 of 940 in validation); the training renders predate them.
 - **Accented letters** are known to the reader but were rare in training, so
   names like "Chūnibyō" are sometimes misread.
 - **Classic frames:** the decorative name font causes most remaining reading
   errors, and because Classic footers print no rarity letter, a white common
-  set symbol is sometimes read as uncommon.
+  set symbol can be read as uncommon.
 - **Templates:** only the templates of the three renderers are known. Text
   where no known template puts text is dropped.
 - **Not read:** the artist, collector number and other footer text are
@@ -118,12 +137,12 @@ unofficial and is not affiliated with or endorsed by Wizards of the Coast.
 ```
 16ef1616692c18e7790ba1396fbf8fd65bfd2813d917c5e1a8ef96764045f176  detector.onnx
 70c98b79bec364779bbb34f8bbf82ccf62d8daff3a95eec3c2091d5441bc4f51  reader.onnx
-33130c4cc3c488626390347cd9ea957c2fe360846275e13fb8b19ca27293ec68  visual-face.onnx
-54280bb53987afc3f1c75ce8e0afce71e7c60eabc51fb41c124815179cc1d016  visual-indicator.onnx
-acba9b3c1850d667d81ac1a25f25d3b020b22846a36f88c06f65daf0be8a7d7c  visual-rarity.onnx
-0385b030ba0ea5cfc4fdbb9ea943415f63fb7598fefca12c69776831c194ec27  visual-thumb.onnx
-22dd3eb0361aa48f16eb27ee742dfa9dd79bfddaa438eff1a61e7722f13ee1a2  visual-watermark.onnx
-be019c809042e28fec638dcc4d6032a40d74e85528f700431e00f3325b9e16f3  config.json
-946a709649c67ae7795d537d2c5701b245a4f4a9b16325e31def16bc6aa58aa8  masks.json
+366146634a362d8e33f208723553ef2f9549ad020c9a9c26339aab3a46012841  visual-face.onnx
+7aaa55f732db290bd41f2820a1fa2be7f781265afbd7f255f6c9e819a711caf8  visual-indicator.onnx
+a821e1c5de989d1efeb2cf55dea4b2fb5e83dac52858c5e22633ecba328c80fc  visual-rarity.onnx
+ec4ce121117745ec09778a0bab6453b1f3f1718db0ba1d81ba2fadd87142c6fa  visual-thumb.onnx
+1e1bd54b3cad02715dafeff82e217c2e6b6cfefe8d2265c7165bee29e95de415  visual-watermark.onnx
+d19f5550cd0e4302319d6ddc9cceea33e8bfc3e3a0894797ee55574861d84b44  config.json
+58dfa04e507138560aac710ad0c0cc0c0aaf764f56d25a4f26a8f76e3876883c  masks.json
 731febd1d515ac7aec9e04641be6a9627b96732adc7260274cf3c1ff4ebd38ac  art.json
 ```
