@@ -14,37 +14,10 @@
   "results": [
     {
       "date": "2026-12-20",
-      "commit": "257edd7",
-      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
-      "benchmark": "pipeline",
-      "backend": "onnx-cpu",
-      "models": {
-        "onnx": "data/onnx/v3.1-int8"
-      },
-      "dataset": "mixed-v3r/val",
-      "cards": 300,
-      "batch": 8,
-      "metrics": {
-        "msPerCard": 989.9,
-        "cardsPerSecond": 1.01,
-        "loadSeconds": 0.25,
-        "warmupSeconds": 6.74
-      },
-      "software": {
-        "os": "Manjaro Linux",
-        "kernel": "6.18.63-3-MANJARO",
-        "python": "3.12.13",
-        "torch": "2.15.0+cu132",
-        "onnxruntime": "1.32.0",
-        "nvidiaDriver": "620.70.06"
-      }
-    },
-    {
-      "date": "2026-12-20",
       "commit": "a141d39",
       "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
       "benchmark": "pipeline",
-      "backend": "reader-cpu",
+      "backend": "js-cpu",
       "models": {
         "onnx": "data/onnx/v3.1-int8"
       },
@@ -73,7 +46,7 @@
       "commit": "a141d39",
       "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
       "benchmark": "pipeline",
-      "backend": "reader-webgpu",
+      "backend": "js-webgpu",
       "models": {
         "onnx": "data/onnx/v3.1-int8"
       },
@@ -93,6 +66,33 @@
         "node": "24.12.0",
         "onnxruntimeNode": "1.31.1",
         "sharp": "0.35.6",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "257edd7",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "onnx-cpu",
+      "models": {
+        "onnx": "data/onnx/v3.1-int8"
+      },
+      "dataset": "mixed-v3r/val",
+      "cards": 300,
+      "batch": 8,
+      "metrics": {
+        "msPerCard": 989.9,
+        "cardsPerSecond": 1.01,
+        "loadSeconds": 0.25,
+        "warmupSeconds": 6.74
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "python": "3.12.13",
+        "torch": "2.15.0+cu132",
+        "onnxruntime": "1.32.0",
         "nvidiaDriver": "620.70.06"
       }
     },

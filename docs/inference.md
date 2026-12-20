@@ -19,7 +19,7 @@ git.
 | Same models, float32 (45 MB) | `data/onnx/v3.1/` |
 | Step-by-step fixtures, 35 images | `data/onnx/v3.1-int8/fixtures/` |
 | Reference output, 525 images | `data/onnx/v3.1-int8/reference/` |
-| The JavaScript port (the npm package `mtgrr`) | `reader/` |
+| The JavaScript port (the npm package `mtgrr`) | `inference/js/` |
 
 The v3.1 export is det-5, conv-6 and vis-5. v3 (`data/onnx/v3*`, with vis-4)
 and v1 (`data/onnx/v1*`, with a BiLSTM reader) are superseded.
@@ -64,17 +64,17 @@ Unit tests worth porting with them: `training/assembly/test_assemble.py`,
 
 ## 2. The JavaScript port
 
-`reader/` is the port, published as the npm package `mtgrr` (`reader/README.md`).
+`inference/js/` is the port, published as the npm package `mtgrr` (`inference/js/README.md`).
 It keeps the core apart from the runtime: it is given the ONNX Runtime
 module (`onnxruntime-node` and `onnxruntime-web` share the
 `InferenceSession` / `Tensor` API) and an image decoder, so the same code
 runs in Node tests, Electron's main process and a browser worker.
 
-- `reader/src/engine/`: the models and the pixels (steps 1 to 3, 7 to 9).
-- `reader/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
-- `reader/src/models.js`: downloading the models from a GitHub release
-  (`reader/models.json` holds their checksums), or using a folder.
-- `reader/scripts/parity.js`: compares the port with the fixtures
+- `inference/js/src/engine/`: the models and the pixels (steps 1 to 3, 7 to 9).
+- `inference/js/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
+- `inference/js/src/models.js`: downloading the models from a GitHub release
+  (`inference/js/models.json` holds their checksums), or using a folder.
+- `inference/js/scripts/parity.js`: compares the port with the fixtures
   (`--fixtures`) or the reference (`--images`, `--expected`), and times it.
 
 It reads cards one at a time, as the fixtures and reference do (Python with
@@ -228,7 +228,7 @@ the one used for art and output. A card with no read lines keeps the first.
 
 Text that isn't upright is read in a view of the image turned upright: `k`
 counterclockwise quarter turns, done exactly as Pillow's `transpose` does
-(`reader/src/engine/transpose.js`). Each card gets `textTurns` (the views its
+(`inference/js/src/engine/transpose.js`). Each card gets `textTurns` (the views its
 text is read in) and `views` (every view whose lines are read), by
 `text_views`:
 
@@ -448,7 +448,7 @@ Keys in this order, as `Pipeline.assemble` builds them:
   - Compare a port's output with
     `.venv/bin/python -m training.export.compare data/onnx/v3.1-int8/reference/expected.jsonl <port.jsonl>`,
     which counts identical cards and lists every difference, or run
-    `node reader/scripts/parity.js`.
+    `node inference/js/scripts/parity.js`.
 - **Acceptance:**
   - every fixture's `result` is identical;
   - on the reference, at least 99% of cards are identical, and you have

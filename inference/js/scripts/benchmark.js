@@ -2,7 +2,7 @@
 // and records the run with the machine it ran on in
 // docs/benchmarks/benchmarks.json.
 //
-//   node reader/scripts/benchmark.js --dataset data/datasets/mixed-v3r \
+//   node inference/js/scripts/benchmark.js --dataset data/datasets/mixed-v3r \
 //       --models data/onnx/v3.1-int8
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { CardReader } from '../src/index.js';
 import { hardware, machineId, software } from './machine.js';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
+const ROOT = path.resolve(import.meta.dirname, '../../..');
 const RESULTS = path.join(ROOT, 'docs/benchmarks/benchmarks.json');
 const SAME_RUN = ['commit', 'machine', 'benchmark', 'backend', 'models', 'dataset'];
 const PROVIDERS = { cpu: ['cpu'], webgpu: ['webgpu'] };
@@ -131,7 +131,7 @@ function record(result, machine) {
 }
 
 if (!values.dataset)
-    throw new Error('Usage: node reader/scripts/benchmark.js --dataset <dir>');
+    throw new Error('Usage: node inference/js/scripts/benchmark.js --dataset <dir>');
 const machine = hardware();
 const { cards, metrics } = await measure();
 const versions = {
@@ -143,7 +143,7 @@ const result = {
     commit: commit(),
     machine: values.machine ?? machineId(machine),
     benchmark: 'pipeline',
-    backend: `reader-${values.provider}`,
+    backend: `js-${values.provider}`,
     models: modelsUsed(),
     dataset: `${path.basename(path.resolve(values.dataset))}/${values.split}`,
     cards,

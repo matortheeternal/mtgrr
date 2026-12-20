@@ -11,7 +11,7 @@ Each top-level folder is one responsibility.
 |---|---|---|
 | `harness/` | Renders training data: drives Card Magician, Card Conjurer and Magic Set Editor, records labels, builds and splits datasets | JavaScript, some Python |
 | `training/` | Trains, evaluates and exports the models (detector, recognizer, visual, layout, assembly), and the reference reading pipeline | Python |
-| `reader/` | Reads cards with the exported models: the npm package `mtgrr` | JavaScript |
+| `inference/` | Reads cards with the exported models, one folder per implementation: `inference/js/` is the npm package `mtgrr` | JavaScript |
 | `eval/` | Scores a reading of a dataset split against its answer keys | JavaScript |
 | `docs/` | The pipeline plan, the inference spec, the model card and the roadmap | |
 
@@ -22,7 +22,7 @@ not in the repository.
 
 ```sh
 npm install                        # harness and eval
-npm install --prefix reader        # the reader package
+npm install --prefix inference/js  # the npm package
 python -m venv .venv
 .venv/bin/pip install -e '.[export]'
 ```
@@ -31,7 +31,7 @@ python -m venv .venv
 
 ```sh
 npm test                 # harness and eval
-npm run test:reader
+npm run test:inference
 npm run test:training    # training and harness/dataset (Python)
 ```
 

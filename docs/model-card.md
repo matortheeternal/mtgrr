@@ -36,7 +36,7 @@ The models run in a pipeline: scale the card, detect lines, read the visual
 networks, apply the layout rules, turn sideways text upright, mask, crop and
 read the lines, then assemble the fields. `docs/inference.md` describes
 every step for ports, `python -m training.pipeline.read --onnx <folder>` runs them in
-Python, and the npm package `mtgrr` (`reader/`) runs them in JavaScript.
+Python, and the npm package `mtgrr` (`inference/js/`) runs them in JavaScript.
 
 ## Intended use
 

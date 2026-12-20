@@ -11,7 +11,7 @@
     "harness:cm": "node harness/card-magician/cli.js",
     "harness:mse": "node harness/mse/cli.js",
     "test": "node --test \"harness/**/*.test.js\" \"eval/**/*.test.js\"",
-    "test:reader": "npm --prefix reader test",
+    "test:inference": "npm --prefix inference/js test",
     "test:training": ".venv/bin/python -m unittest discover -s training -t . && .venv/bin/python -m unittest discover -s harness/dataset"
   },
   "dependencies": {

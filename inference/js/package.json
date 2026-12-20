@@ -8,7 +8,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/matortheeternal/mtgrr.git",
-    "directory": "reader"
+    "directory": "inference/js"
   },
   "keywords": [
     "mtg",
