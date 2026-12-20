@@ -1,4 +1,4 @@
-"""Builds the mixed-renderer dataset: index and lines for train and val that
+"""Builds the mixed-renderer dataset: index and lines for its splits that
 point into the Card Magician dataset and the MSE and Card Conjurer runs
 through links under runs/, so nothing is copied.
 
@@ -62,12 +62,13 @@ V3 = {**V2, 'cm': ('card-magician', 'data/datasets/cm-v5', {'train': 'train', 'v
 for split in ('train', 'val'):
     V3[f'mse-v5-phx-{split}-x2'] = ('mse', f'data/mse/v5-phx-{split}-x2', {split: split})
     V3[f'cc-v5-phx-{split}'] = ('card-conjurer', f'{CC}/v5-phx-{split}', {split: split})
-# mixed-v3r: mixed-v3's val with Card Magician's val runs re-rendered at
-# c89c6530 (set symbol outline outside the shape; same designs, art and
+# mixed-v3r: mixed-v3's val and test with Card Magician's runs re-rendered
+# at c89c6530 (set symbol outline outside the shape; same designs, art and
 # symbols: cm-v6), for scoring only. Kept like mixed-v3 otherwise.
-V3R = {name: (renderer, directory, {'val': splits['val']}, *keep)
-       for name, (renderer, directory, splits, *keep) in V3.items() if 'val' in splits}
-V3R['cm'] = ('card-magician', 'data/datasets/cm-v6', {'val': 'val'})
+SCORED = ('val', 'test')
+V3R = {name: (renderer, directory, {split: splits[split] for split in SCORED if split in splits}, *keep)
+       for name, (renderer, directory, splits, *keep) in V3.items() if any(split in splits for split in SCORED)}
+V3R['cm'] = ('card-magician', 'data/datasets/cm-v6', {split: split for split in SCORED})
 SETS = {'mixed-v1': V1, 'mixed-v2': V2, 'mixed-v3': V3, 'mixed-v3r': V3R}
 # Sets built before rules set as flavor text was left out; rebuilding them
 # keeps their images.
