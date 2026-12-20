@@ -1,11 +1,11 @@
-// Turns converted designs (card-magician/designs/m15.js) into the Scryfall
+// Turns converted designs (designs/DesignConverter.js) into the Scryfall
 // card objects Card Conjurer imports, so all renderers draw the same designs.
 //
 // Card Conjurer italicizes reminder text and ability words on import, as
 // Card Magician does; other emphasis (Card Magician's _..._) becomes {i}..{/i}.
 import Rejection from '../../lib/Rejection.js';
 
-// Lands without rules text are main cards too (m15.js gives them a layout
+// Lands without rules text are main cards too (DesignConverter.js gives them a layout
 // of their own for Card Magician's textless land template).
 export const LAYOUTS = ['main', 'land'];
 

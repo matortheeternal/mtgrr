@@ -9,7 +9,7 @@
 //   color from the pixels rather than from the frame.
 // - Saga creature postText: no training saga creature has text after its
 //   chapters, though canon ones all do. withSagaPostText gives them keywords.
-import { sha256 } from '../../lib/hash.js';
+import { sha256 } from '../lib/hash.js';
 
 const COLORS = 'WUBRG';
 const COLORED = /\{([WUBRG])\}/g;

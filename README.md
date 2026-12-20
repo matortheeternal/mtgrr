@@ -43,4 +43,4 @@ Training scripts run as modules from the repository root, for example
 - Tests sit beside the code they test: `name.test.js`, `test_name.py`.
 - Python modules use `snake_case`; JavaScript modules use `camelCase`, and
   `PascalCase` when they export a class.
-- Code that more than one renderer's harness uses lives in `harness/lib/`.
+- Renderer folders in `harness/` never import from each other: the designs every renderer starts from are in `harness/designs/`, and other shared code is in `harness/lib/`.

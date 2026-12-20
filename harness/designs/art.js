@@ -1,8 +1,8 @@
 // Assigns art to designs from a local pool of art images.
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { sha256 } from '../../lib/hash.js';
-import { readImageSize } from '../../lib/imageSize.js';
+import { sha256 } from '../lib/hash.js';
+import { readImageSize } from '../lib/imageSize.js';
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png']);
 

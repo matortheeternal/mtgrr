@@ -1,6 +1,6 @@
 // Restyles converted designs into the Card Magician templates a run renders.
 //
-// m15.js converts each design into the template a Card Magician user would
+// DesignConverter.js converts each design into the template a Card Magician user would
 // pick first (M15 for cards, M20 for emblems and helper cards). Most layouts
 // can also be drawn in other templates: Classic frames, M20 and Spotlight
 // tokens, the textless land. A run names the templates it renders
@@ -13,7 +13,7 @@
 // a mana cost on a Map).
 import { sha256 } from '../../lib/hash.js';
 import Rejection from '../../lib/Rejection.js';
-import M15Converter from './m15.js';
+import DesignConverter from '../../designs/DesignConverter.js';
 
 // The Spotlight Map frame is drawn, as in canon, only on the back face of a
 // transforming card, when that face is a Land or Legendary Land (so never
@@ -195,7 +195,7 @@ const ART_SLOTS = {
 };
 
 /**
- * @param {{card: object, layout: string, artSlots: string[]}} design - m15.js's output
+ * @param {{card: object, layout: string, artSlots: string[]}} design - DesignConverter's output
  * @param {string} template - a template id
  * @param {number} seed - the design's seed
  * @returns {{card: object, artSlots: string[]}}
@@ -227,7 +227,7 @@ export function candidates(design) {
 
 /**
  * Converts EggHub designs into card data for the templates a run renders.
- * Results are m15.js's, with the template each design was restyled into.
+ * Results are DesignConverter's, with the template each design was restyled into.
  */
 export default class CardMagicianConverter {
     /**
@@ -235,7 +235,7 @@ export default class CardMagicianConverter {
      * @param {string[]} templates - template ids the run renders
      */
     constructor(symbols, templates) {
-        this.converter = new M15Converter(symbols);
+        this.converter = new DesignConverter(symbols);
         this.templates = new Set(templates);
     }
 

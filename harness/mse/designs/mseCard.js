@@ -1,4 +1,4 @@
-// Turns converted designs (card-magician/designs/m15.js) into Magic Set
+// Turns converted designs (designs/DesignConverter.js) into Magic Set
 // Editor cards, so both renderers draw the same designs.
 //
 // Each layout has one or more MSE stylesheets, mirroring Card Magician's

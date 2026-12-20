@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import CardMagicianConverter, { TEMPLATES, parseTemplates } from './templates.js';
-import SymbolNormalizer, { loadManaScribe } from './symbols.js';
+import SymbolNormalizer, { loadManaScribe } from '../../designs/symbols.js';
 
 const CARD_MAGICIAN_ROOT = process.env.CARD_MAGICIAN_ROOT
     ?? path.join(os.homedir(), 'git/card-magician');

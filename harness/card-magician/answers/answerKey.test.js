@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { answerKey } from './answerKey.js';
-import { loadManaScribe } from '../designs/symbols.js';
+import { loadManaScribe } from '../../designs/symbols.js';
 import { symbolFromAsset, symbolFromImage } from '../labels/symbols.js';
 
 const CARD_MAGICIAN_ROOT = process.env.CARD_MAGICIAN_ROOT

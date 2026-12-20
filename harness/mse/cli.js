@@ -9,19 +9,19 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { readEgghubCards } from '../card-magician/designs/egghub.js';
-import M15Converter from '../card-magician/designs/m15.js';
+import { readEgghubCards } from '../designs/egghub.js';
+import DesignConverter from '../designs/DesignConverter.js';
 import Rejection from '../lib/Rejection.js';
-import { sampleDesigns } from '../card-magician/designs/sample.js';
-import SymbolNormalizer, { loadManaScribe } from '../card-magician/designs/symbols.js';
-import { listArt, pickArtSlots } from '../card-magician/project/art.js';
+import { sampleDesigns } from '../designs/sample.js';
+import SymbolNormalizer, { loadManaScribe } from '../designs/symbols.js';
+import { listArt, pickArtSlots } from '../designs/art.js';
 import { SPLITS, leakKeys, loadSetSplits, originSplitter, poolSplit } from '../splits/split.js';
 import { ALL_STYLESHEETS, STYLES, mseCard, mseOptions } from './designs/mseCard.js';
 import { cardFooter, setInfo } from './designs/mseFooter.js';
 import { creditNames } from '../lib/footer.js';
 import { faceLines, unreadFields } from './labels/lines.js';
 import { exportImages, prepareHome } from './render.js';
-import { coloredSymbols, withPhyrexian } from '../card-magician/designs/variants.js';
+import { coloredSymbols, withPhyrexian } from '../designs/variants.js';
 import { packageVersion, writeSet } from './set/writeSet.js';
 
 const home = os.homedir();
@@ -151,7 +151,7 @@ async function main() {
 
     log('Sampling designs from EggHub');
     const manaScribe = await loadManaScribe(path.resolve(values['card-magician']));
-    const converter = new MseConverter(new M15Converter(new SymbolNormalizer(manaScribe)));
+    const converter = new MseConverter(new DesignConverter(new SymbolNormalizer(manaScribe)));
     const layouts = new Set(values.layouts.split(','));
     const { designs, stats } = await sampleDesigns({
         cards: readEgghubCards(values.egghub),

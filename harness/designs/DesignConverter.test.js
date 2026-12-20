@@ -5,7 +5,7 @@ import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import M15Converter from './m15.js';
+import DesignConverter from './DesignConverter.js';
 import SymbolNormalizer, { loadManaScribe } from './symbols.js';
 
 const CARD_MAGICIAN_ROOT = process.env.CARD_MAGICIAN_ROOT
@@ -14,7 +14,7 @@ const CARD_MAGICIAN_ROOT = process.env.CARD_MAGICIAN_ROOT
 let converter;
 
 before(async () => {
-    converter = new M15Converter(new SymbolNormalizer(await loadManaScribe(CARD_MAGICIAN_ROOT)));
+    converter = new DesignConverter(new SymbolNormalizer(await loadManaScribe(CARD_MAGICIAN_ROOT)));
 });
 
 function convert(card) {

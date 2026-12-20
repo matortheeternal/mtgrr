@@ -20,7 +20,7 @@ import { parseArgs, promisify } from 'node:util';
 import { sha256File } from '../lib/hash.js';
 import { SPLITS } from '../splits/split.js';
 import { ANSWERS_FILE } from '../card-magician/answers/batchAnswers.js';
-import { anyNonLatin } from '../card-magician/designs/script.js';
+import { anyNonLatin } from '../designs/script.js';
 
 const run = promisify(execFile);
 

@@ -3,7 +3,7 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
-import { ART_SUFFIXES, artImageField } from './art.js';
+import { ART_SUFFIXES, artImageField } from '../../designs/art.js';
 
 export const PROJECT_FILE = 'MTGRR.cmproj';
 const SYMBOL_FILE = 'symbol.svg';

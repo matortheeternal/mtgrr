@@ -1,20 +1,21 @@
 // Converts EggHub designs into Card Magician card data, in the template a
 // Card Magician user would pick first: M15 for cards, M20 for emblems and
-// helper cards (reminders, draft archetypes). templates.js restyles the
-// result into the other templates; the MSE and Card Conjurer harnesses start
-// from it too.
+// helper cards (reminders, draft archetypes). Every harness starts from it:
+// card-magician/designs/templates.js restyles the result into Card Magician's
+// other templates, and the MSE and Card Conjurer harnesses convert it to their
+// own formats.
 //
 // Each layout is a strategy: the first one whose `matches` accepts the EggHub
 // card converts it. A design that cannot be represented faithfully is rejected
 // with a reason, so the run manifest can report what was skipped and why.
 //
 // Strategies build faces with the face converters below (main, walker, saga)
-// and list the art slots the card needs (see project/art.js).
+// and list the art slots the card needs (see art.js).
 import {
     convertFlavorText, convertRulesText, hasMarkupCharacters,
     splitPowerToughness, splitTypeLine
 } from './text.js';
-import Rejection from '../../lib/Rejection.js';
+import Rejection from '../lib/Rejection.js';
 import { readFace } from './egghub.js';
 import { anyNonLatin } from './script.js';
 
@@ -709,7 +710,7 @@ const STRATEGIES = [
     AdventureStrategy, SplitStrategy, AftermathStrategy, DoubleFacedStrategy
 ];
 
-export default class M15Converter {
+export default class DesignConverter {
     constructor(symbols) {
         this.faces = new FaceConverter(symbols);
     }

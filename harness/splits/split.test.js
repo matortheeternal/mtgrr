@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hashSplit, leakKeys, poolSplit } from './split.js';
-import { balancedQuotas, sampleDesigns } from '../card-magician/designs/sample.js';
+import { balancedQuotas, sampleDesigns } from '../designs/sample.js';
 
 describe('hashSplit', () => {
     test('splits keys about 80/10/10 and always the same way', () => {

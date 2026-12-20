@@ -3,8 +3,8 @@
 // Every accepted design gets a score from hashing its content with the seed;
 // the `count` lowest scores are kept (bottom-k sampling). The same seed and
 // source data always give the same sample, and growing `count` only adds designs.
-import { sha256 } from '../../lib/hash.js';
-import { SPLITS as SPLIT_ORDER } from '../../splits/split.js';
+import { sha256 } from '../lib/hash.js';
+import { SPLITS as SPLIT_ORDER } from '../splits/split.js';
 
 const FILENAME_UNSAFE = /[\\/:*?"<>|\u0000-\u001f]/g;
 
