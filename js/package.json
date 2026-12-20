@@ -1,0 +1,59 @@
+{
+  "name": "mtgrr",
+  "version": "0.1.0",
+  "description": "Reads images of custom Magic: The Gathering cards back into card data, with the MTGRR models in ONNX Runtime.",
+  "type": "module",
+  "license": "MIT",
+  "author": "mator",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matortheeternal/mtgrr.git",
+    "directory": "js"
+  },
+  "keywords": [
+    "mtg",
+    "magic the gathering",
+    "custom cards",
+    "ocr",
+    "onnx"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./engine": "./src/engine/index.js",
+    "./magic": "./src/magic/index.js",
+    "./models": "./src/models.js"
+  },
+  "files": [
+    "src",
+    "models.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "eslint . --max-warnings 0",
+    "parity": "node scripts/parity.js"
+  },
+  "peerDependencies": {
+    "onnxruntime-node": ">=1.20.0",
+    "sharp": ">=0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "onnxruntime-node": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^5.6.1",
+    "eslint": "^9.39.2",
+    "globals": "^16.5.0",
+    "onnxruntime-node": "^1.31.1",
+    "sharp": "^0.35.6"
+  }
+}
