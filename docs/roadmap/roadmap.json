@@ -10,7 +10,7 @@
         "label": "Cards with errors",
         "goal": "< 1%",
         "best": "0.99%",
-        "note": "48 of 4,854 held-out Card Magician cards, whole pipeline with nothing given (v3, checked by hand); MSE and Card Conjurer 1.57%"
+        "note": "48 of 4,854 held-out Card Magician cards, checked by hand (v3); final test, unchecked: 2.19% (0.88% without templates the rules don't know and one set's transforming battles)"
       },
       {
         "label": "Time per card",
@@ -389,20 +389,27 @@
       "stops": [
         {
           "title": "Artist from the footer",
-          "status": "active",
+          "status": "done",
           "track": "Pipeline",
-          "summary": "Return the artist credit. The detector already finds it and the reader reads it, but it isn't put into the card or scored yet.",
-          "facts": []
+          "summary": "The artist credit is returned as a field, without the \"Illus.\" label Classic templates print. A split card's halves each print it; one is read.",
+          "facts": [
+            "wrong on 56 of 8,815 held-out cards (0.64 per 100), mostly accented letters and spacing",
+            "Classic sagas now use their own text mask, which also kept their credit"
+          ],
+          "date": "2026-12-20"
         },
         {
           "title": "Final test",
-          "status": "active",
+          "status": "done",
           "track": "Measurement",
-          "summary": "Run the whole pipeline once on the held-out test cards from all three tools, rendered with today's renderers, and compare with the targets.",
+          "summary": "Read the held-out test cards of all three tools once, with v3.1 as released, rendered with today's renderers.",
           "facts": [
-            "goal: under 1% of cards with errors",
-            "goal: under 1 s per card"
-          ]
+            "Card Magician: 111 of 5,072 cards with an error (2.19 per 100), not checked by hand",
+            "44 of 5,005 (0.88 per 100) without 27 templates the layout rules have no family for and one set's 20 transforming battles",
+            "Card Conjurer 0.85 per 100; MSE 8.16 per 100, worse than on validation",
+            "65 ms per card in Python on a GPU"
+          ],
+          "date": "2026-12-20"
         },
         {
           "title": "Frame color",
@@ -411,8 +418,17 @@
           "summary": "The image model reads the frame's colors (each color, gold, hybrid, land, artifact), so a card can be rebuilt with the right frame when its text doesn't show the colors, as on a meld card's bottom half.",
           "facts": [
             "differs from the design on 156 of 4,919 held-out Card Magician cards",
-            "being reviewed: many may be colors the render doesn't show",
+            "the labels come from the design's colors, not what the frame draws: Classic gold hides both colors, Classic's Eldrazi style hides a hybrid's, nyx trim hides an artifact's",
             "clear frames show no frame color, and the art they show can look like one"
+          ]
+        },
+        {
+          "title": "Transforming battles",
+          "status": "next",
+          "track": "Pipeline",
+          "summary": "A battle that transforms is a double-faced card: its front shows the battle symbol and its back the back triangle. Both should read as a transforming card.",
+          "facts": [
+            "all 40 faces of one test set's 20 transforming battles read wrong; validation has none"
           ]
         },
         {

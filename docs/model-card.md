@@ -3,7 +3,8 @@
 MTGRR (Magic: The Gathering Reverse Rendering) reads an image of a card made
 with a card editor and gives back the card's data: name, mana cost, type
 line, rules text, flavor text, power and toughness, loyalty, defense,
-rarity, color indicator, watermark, frame color, layout and template. These
+rarity, color indicator, watermark, artist, frame color, layout and
+template. These
 are the trained models it runs, exported to ONNX.
 
 - Version: v3.1, exported 19 December 2026
@@ -90,6 +91,11 @@ the top half on its name, cost, layout and template, the bottom half on the
 rest. Its three errors are a misread rules line and a stray " /4" on two
 meld bottom halves, and an MSE split card's name read "H.RT" for "H.R.T".
 
+The artist, added later in v3.1 with the same models, is wrong on 56 of the
+8,815 validation cards (0.64 per 100): 23 of 4,950 from Card Magician, 29 of
+2,006 from MSE and 4 of 1,859 from Card Conjurer. Most are accented letters,
+spacing, or letters misread in long credits.
+
 The frame color, which v3.1 adds, differs from the colors of the design on
 156 of 4,919 Card Magician validation cards. Many of these may be colors the
 render doesn't show; they are still being reviewed.
@@ -104,6 +110,33 @@ Speed, per card, on an RTX 4070 SUPER and its CPU, image decoding included:
 
 Rotated and sideways cards take longer because the detector runs again on
 each turned view.
+
+### Final test
+
+The held-out test set was read once, on 20 December 2026, with v3.1 as
+released: 7,005 renders (mixed-v3r test), whose Card Magician cards come from
+sets in neither training nor validation. These counts weren't checked by
+hand, so they include what the validation rows above leave out. Flavor text,
+watermarks and the artist aren't counted.
+
+| | Cards with an error |
+|---|---|
+| Card Magician | 111 of 5,072 (2.19 per 100) |
+| Card Magician, without templates the pipeline has no family for and one set's transforming battles | 44 of 5,005 (0.88 per 100) |
+| Card Conjurer | 8 of 940 (0.85 per 100) |
+| MSE | 81 of 993 (8.16 per 100) |
+
+- 27 Card Magician errors are templates with no family in the layout rules
+  (M20 mechanic, emblem and archetype cards, Spotlight maps). Validation
+  has 23 such cards.
+- 40 are the 20 transforming battles of one set. The fronts are read as
+  single-faced battles, and the backs have their back-triangle symbol read
+  but stay normal cards. Validation has no transforming battles.
+- Of the other 44, 37 are reading or assembly errors.
+- MSE does worse than on validation: 8.16 per 100, against 4.94 unchecked.
+  Most are rules text (43) and names (20).
+
+Python with PyTorch on CUDA read the test set at 65 ms per card.
 
 ## Limitations
 
@@ -121,8 +154,8 @@ each turned view.
   set symbol can be read as uncommon.
 - **Templates:** only the templates of the three renderers are known. Text
   where no known template puts text is dropped.
-- **Not read:** the artist, collector number and other footer text are
-  detected but not returned as fields.
+- **Not read:** the collector number and other footer text are detected
+  but not returned as fields.
 
 ## License
 
