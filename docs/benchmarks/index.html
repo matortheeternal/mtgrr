@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MTGRR benchmarks</title>
+<meta name="claude:search" content="Benchmarks of the MTGRR card reading pipeline across machines. It shows how many milliseconds each machine and backend takes to read one card, as bars and a large readout, with a history of runs and the hardware of each machine. A performance tracker, like a benchmark leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--muted:light-dark(#4a535b,#a3adb5);--line:light-dark(#b9c2c9,#343b42);--bar:light-dark(#0d0f11,#eef1f3);--alarm:#e8251a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);max-width:22ch}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:16px}
+p{margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band>*{max-width:1240px;margin-inline:auto}
+.top{background:var(--panel)}
+.top .lede{color:var(--muted);margin-top:12px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,4vw,56px);margin-top:clamp(24px,3vw,40px);align-items:start}
+.readout{background:var(--bg);padding:24px;border-top:6px solid var(--alarm)}
+.readout .num{font:700 clamp(64px,10vw,128px)/0.95 "Inter Tight",Inter,sans-serif;letter-spacing:-0.02em}
+.readout .unit{font-size:20px;font-weight:600}
+.readout p{color:var(--muted);margin-top:10px}
+.strips{display:grid;gap:14px}
+.strip{display:grid;gap:6px}
+.strip .label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px}
+.strip .label b{font-weight:600}
+.strip .label span{color:var(--muted)}
+.track{height:14px;background:var(--bg)}
+.fill{height:100%;background:var(--bar)}
+.fill.best{background:var(--alarm)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.machines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.machine{background:var(--panel);padding:18px 20px}
+.machine h3{font:600 17px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 10px;overflow-wrap:anywhere}
+.machine dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.machine dt{color:var(--muted)}
+.machine dd{margin:0}
+pre{background:var(--panel);padding:14px 16px;margin:0;font-size:14px;overflow-x:auto}
+.add{display:grid;gap:12px;max-width:80ch}
+.add .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.status{color:var(--muted)}
+code{font-size:0.9em;overflow-wrap:anywhere}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band top">
+  <div>
+    <h1 id="finding">Reading pipeline speed by machine</h1>
+    <p class="lede">Milliseconds to read one card with the reading pipeline, image decoding included, after a warm-up batch. Each machine and backend shows its latest run.</p>
+    <div class="grid">
+      <div class="readout" id="readout"><p class="status" id="status">Loading benchmarks.json…</p></div>
+      <div class="strips" id="strips"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Runs</h2>
+    <div class="scroll"><table class="stack" id="runs">
+      <thead><tr><th>Date</th><th>Machine</th><th>Backend</th><th class="n">ms per card</th><th class="n">Cards per second</th><th class="n">Peak GPU MB</th><th>Cards</th><th>Commit</th><th>Note</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Machines</h2>
+    <div class="machines" id="machines"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="add">
+    <h2>Add a run</h2>
+    <p>From the repository root on the machine to measure. The script names the machine from its CPU and GPU, records its hardware, and appends the run to <code>docs/benchmarks/benchmarks.json</code>. Commit that file to share the run.</p>
+    <div class="row"><span class="status" id="copied"></span><button id="copy" type="button">Copy commands</button></div>
+<pre id="commands">.venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val
+.venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val --device cpu --cards 100
+.venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val --onnx data/onnx/v3.1-int8</pre>
+  </div>
+</section>
+
+<script>
+{
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const backends = { 'torch-cuda': 'PyTorch, GPU', 'torch-cpu': 'PyTorch, CPU', 'onnx-cpu': 'ONNX Runtime, CPU' };
+  const backendName = key => backends[key] ?? key;
+  const fmt = (value, digits = 1) => value == null ? '' : Number(value).toLocaleString(undefined, { maximumFractionDigits: digits });
+
+  function machineName(id, machines) {
+    const found = machines[id];
+    if (!found) return id;
+    return found.gpu ? `${found.cpu} · ${found.gpu.name}` : found.cpu;
+  }
+
+  function latest(results) {
+    const byKey = new Map();
+    for (const run of results.filter(r => r.benchmark === 'pipeline')) {
+      const key = `${run.machine}|${run.backend}`;
+      const seen = byKey.get(key);
+      if (!seen || run.date >= seen.date) byKey.set(key, run);
+    }
+    return [...byKey.values()].sort((a, b) => a.metrics.msPerCard - b.metrics.msPerCard);
+  }
+
+  function renderTop(data) {
+    const rows = latest(data.results);
+    const status = document.getElementById('status');
+    if (!rows.length) {
+      status.textContent = 'No runs recorded yet.';
+      return;
+    }
+    const best = rows[0];
+    const machine = data.machines[best.machine];
+    const device = best.backend.endsWith('cuda') ? machine?.gpu?.name : machine?.cpu;
+    document.getElementById('finding').textContent =
+      `${device ?? best.machine} reads a card in ${fmt(best.metrics.msPerCard, 0)} ms`;
+    document.getElementById('readout').innerHTML = `
+      <div><span class="num">${esc(fmt(best.metrics.msPerCard, 0))}</span> <span class="unit">ms per card</span></div>
+      <p>${esc(backendName(best.backend))} · ${esc(machineName(best.machine, data.machines))}<br>
+      ${esc(fmt(best.metrics.cardsPerSecond))} cards per second over ${esc(best.cards)} cards of ${esc(best.dataset)}, ${esc(best.date)}</p>`;
+    const slowest = Math.max(...rows.map(r => r.metrics.msPerCard));
+    document.getElementById('strips').innerHTML = rows.map((run, i) => `
+      <div class="strip">
+        <div class="label"><b>${esc(backendName(run.backend))}</b><span>${esc(fmt(run.metrics.msPerCard, 0))} ms · ${esc(machineName(run.machine, data.machines))}</span></div>
+        <div class="track"><div class="fill${i === 0 ? ' best' : ''}" style="width:${Math.max(1, 100 * run.metrics.msPerCard / slowest)}%"></div></div>
+      </div>`).join('');
+  }
+
+  function renderRuns(data) {
+    const runs = [...data.results].sort((a, b) => b.date.localeCompare(a.date) || a.metrics.msPerCard - b.metrics.msPerCard);
+    document.querySelector('#runs tbody').innerHTML = runs.map(run => `<tr>
+      <td>${esc(run.date)}</td><td>${esc(machineName(run.machine, data.machines))}</td><td>${esc(backendName(run.backend))}</td>
+      <td class="n">${esc(fmt(run.metrics.msPerCard))}</td><td class="n">${esc(fmt(run.metrics.cardsPerSecond))}</td>
+      <td class="n">${esc(fmt(run.metrics.peakGpuMemoryMB, 0))}</td><td>${esc(run.cards)} of ${esc(run.dataset)}</td>
+      <td><code>${esc(run.commit)}</code></td><td>${esc(run.note)}</td></tr>`).join('');
+    addEventListener('claude:export', e => e.detail.setRows('#runs', runs.map(run => ({
+      Date: run.date, Machine: machineName(run.machine, data.machines), Backend: backendName(run.backend),
+      'ms per card': run.metrics.msPerCard, 'Cards per second': run.metrics.cardsPerSecond,
+      'Peak GPU MB': run.metrics.peakGpuMemoryMB ?? '', Cards: `${run.cards} of ${run.dataset}`, Commit: run.commit, Note: run.note ?? ''
+    }))));
+  }
+
+  function renderMachines(data) {
+    const software = id => data.results.filter(r => r.machine === id).at(-1)?.software ?? {};
+    document.getElementById('machines').innerHTML = Object.entries(data.machines).map(([id, m]) => {
+      const sw = software(id);
+      const rows = [
+        ['CPU', `${m.cpu}, ${m.cores ?? '?'} cores, ${m.threads ?? '?'} threads`],
+        ['Memory', m.memoryGB ? `${m.memoryGB} GB` : ''],
+        ['GPU', m.gpu ? `${m.gpu.name}, ${m.gpu.memoryGB} GB` : 'none'],
+        ['OS', [sw.os, sw.kernel].filter(Boolean).join(', ')],
+        ['Driver', sw.nvidiaDriver ?? ''],
+        ['Software', [sw.python && `Python ${sw.python}`, sw.torch && `PyTorch ${sw.torch}`, sw.onnxruntime && `ONNX Runtime ${sw.onnxruntime}`].filter(Boolean).join(', ')]
+      ].filter(([, value]) => value);
+      return `<article class="machine"><h3>${esc(id)}</h3><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></article>`;
+    }).join('');
+  }
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const note = document.getElementById('copied');
+    try {
+      await navigator.clipboard.writeText(document.getElementById('commands').textContent);
+      note.textContent = 'Copied';
+    } catch {
+      note.textContent = 'Select the commands and copy them';
+    }
+  });
+
+  fetch('benchmarks.json', { cache: 'no-cache' })
+    .then(response => {
+      if (!response.ok) throw new Error(`benchmarks.json answered ${response.status}`);
+      return response.json();
+    })
+    .then(data => {
+      renderTop(data);
+      renderRuns(data);
+      renderMachines(data);
+    })
+    .catch(error => {
+      document.getElementById('status').textContent = `The benchmark data could not be loaded (${error.message}). This page reads benchmarks.json from its own folder: open the published page, or serve docs/benchmarks locally (python -m http.server) rather than opening the file directly.`;
+    });
+}
+</script>
+</body>
+</html>
