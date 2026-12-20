@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
-import { expect } from './expect.js';
-import { assemble } from '../src/magic/assemble.js';
-import { glue, paragraphs } from '../src/magic/assembleText.js';
+import { expect } from '../testing/expect.js';
+import { assemble } from './assemble.js';
+import { glue, paragraphs } from './assembleText.js';
 
 const EM = 30;
 const STANDARD_SAGA = '(As this Saga enters and after your draw step, '

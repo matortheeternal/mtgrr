@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     affineBicubic, cropImage, fillRect, pyRound, resize
-} from '../src/engine/pillow.js';
-import { components, keepByMask } from '../src/engine/detector.js';
+} from './pillow.js';
 
 test('pyRound uses round-half-to-even like Python', () => {
     assert.equal(pyRound(2.5), 2);
@@ -55,22 +54,4 @@ test('resize and affineBicubic preserve constant images', () => {
     }
     const warped = affineBicubic(solid, 8, 4, [1, 0, 1, 0, 1, 1]);
     assert.ok(warped.data.every(v => v === 77));
-});
-
-test('components finds 4-connected run blobs and keepByMask filters lines', () => {
-    const mask = new Uint8Array([
-        1, 1, 0, 1,
-        0, 1, 0, 1,
-        0, 0, 0, 0
-    ]);
-    const blobs = components(mask, 3, 4);
-    assert.equal(blobs.length, 2);
-
-    const grid = ['1111', '1111', '0000', '0000'];
-    const kept = keepByMask([
-        { baseline: 12, left: 2, right: 20, em: 10, symbols: false },
-        { baseline: 30, left: 2, right: 20, em: 10, symbols: false }
-    ], grid);
-    assert.equal(kept.length, 1);
-    assert.equal(kept[0].baseline, 12);
 });

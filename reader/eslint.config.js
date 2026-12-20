@@ -63,7 +63,7 @@ export default [
         }
     },
     {
-        files: ['test/**/*.js'],
+        files: ['src/**/*.test.js', 'src/testing/**/*.js'],
         rules: { 'agent/regex-at-module-scope': 'off', 'max-lines': 'off' }
     }
 ];

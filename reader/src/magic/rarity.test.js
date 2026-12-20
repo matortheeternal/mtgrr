@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
-import { expect } from './expect.js';
-import { rarity } from '../src/magic/assemble.js';
+import { expect } from '../testing/expect.js';
+import { rarity } from './assemble.js';
 
 function footer(region, text, baseline = 1000) {
     return { region, text, baseline, left: 40, right: 120, em: 14 };
