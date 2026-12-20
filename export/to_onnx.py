@@ -1,7 +1,8 @@
 """Exports the reading models to ONNX, for running without Python (ONNX
 Runtime in an app), and checks each export against PyTorch.
 
-    .venv/bin/python export/to_onnx.py --out data/onnx/v1
+    .venv/bin/python export/to_onnx.py --out data/onnx/v3
+    .venv/bin/python export/to_onnx.py --out data/onnx/v3-int8 --weights int8
 
 Writes detector.onnx, reader.onnx and visual-<task>.onnx (thumb, rarity,
 indicator, face, and watermark when the visual model has it), plus
@@ -46,7 +47,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, os.path.join(ROOT, 'visual'))
-from extract import COLORS, FACES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS  # noqa: E402
+from extract import COLORS, FACES, FRAMES, LAYOUTS, MARGIN, RARITIES, RENDERERS, THUMB, WATERMARKS, WINDOWS  # noqa: E402
 from nets import load_nets  # noqa: E402
 
 
@@ -79,7 +80,7 @@ def load_models(detector, recognizer, visual):
                    'stride': config['stride'], 'blank': 0,
                    'inputs': ['lines', 'widths'] if config.get('arch') == 'attn' else ['lines']},
         'visual': {'renderers': RENDERERS, 'layouts': LAYOUTS, 'rarities': RARITIES, 'colors': COLORS,
-                   'faces': FACES, 'watermarks': WATERMARKS, 'windows': WINDOWS, 'margin': MARGIN,
+                   'faces': FACES, 'watermarks': WATERMARKS, 'frames': FRAMES, 'windows': WINDOWS, 'margin': MARGIN,
                    'thumb': {'width': THUMB[0], 'height': THUMB[1]},
                    'outputs': {task: net.head.out_features for task, net in nets.items()}},
     }
@@ -218,14 +219,14 @@ def examples(dataset, visual_data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', required=True)
-    parser.add_argument('--detector', default=os.path.join(ROOT, 'data/detector/det-3/best.pt'))
-    parser.add_argument('--recognizer', default=os.path.join(ROOT, 'data/recognizer/crnn-4/best.pt'))
-    parser.add_argument('--visual', default=os.path.join(ROOT, 'data/visual/vis-1'))
-    parser.add_argument('--masks', default=os.path.join(ROOT, 'data/detector/det-3/masks.npz'))
+    parser.add_argument('--detector', default=os.path.join(ROOT, 'data/detector/det-5/best.pt'))
+    parser.add_argument('--recognizer', default=os.path.join(ROOT, 'data/recognizer/conv-6/best.pt'))
+    parser.add_argument('--visual', default=os.path.join(ROOT, 'data/visual/vis-4'))
+    parser.add_argument('--masks', default=os.path.join(ROOT, 'data/detector/det-5/masks.npz'))
     parser.add_argument('--art-visibility', default=os.path.join(ROOT, 'data/layout/art-visibility.npz'))
-    parser.add_argument('--dataset', default=os.path.join(ROOT, 'data/datasets/cm-m15-v3'),
+    parser.add_argument('--dataset', default=os.path.join(ROOT, 'data/datasets/mixed-v3r'),
                         help='cards to check the exports on')
-    parser.add_argument('--visual-data', default=os.path.join(ROOT, 'data/visual/mixed-v1'))
+    parser.add_argument('--visual-data', default=os.path.join(ROOT, 'data/visual/mixed-v3r'))
     parser.add_argument('--weights', choices=['float32', 'int8'], default='float32')
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)

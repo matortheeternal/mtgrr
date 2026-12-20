@@ -16,7 +16,9 @@ Per card:
 3. The layout rules read the card's template family from where its lines
    sit (layout/rules.py), and the two together give layout and template.
 4. Lines outside where that template puts text are dropped (text masks),
-   and the rest are read.
+   and the rest are read. The layout rules then look again, with the text:
+   a land's type line, a leveler's labels. That gives the card's final
+   layout and template, its art and its assembly.
 5. Assembly turns the read lines into fields (assembly/assemble.py). The
    rarity is the footer's printed letter, or else the set symbol's
    ("rarityFrom": footer, number or symbol; "rarityUncertain": true when the
@@ -31,7 +33,8 @@ Per card:
 With --onnx, the models exported by export/to_onnx.py run in ONNX Runtime
 on the CPU instead of PyTorch, as an app without Python would run them.
 
-Rotated cards are recognized but not yet read: they get their layout,
+Rotated cards (split, aftermath and room cards, and battles exported
+portrait) are recognized but not yet read: they get their layout,
 template and renderer, no fields, and "unread": "rotated text". A file that
 isn't a readable image, or shows no card (no name or type line found: a card
 back, a blank), gets a line {"image", "error"}. Each output line has
@@ -78,6 +81,7 @@ DEFAULTS = {
     'art_visibility': 'data/layout/art-visibility.npz',
 }
 NOT_A_CARD = 'not a card: no name or type line found'
+ROTATED = ('split', 'aftermath', 'room')
 FIELDS = ['name', 'manaCost', 'typeLine', 'rulesText', 'preText', 'postText', 'flavorText', 'power', 'toughness',
           'loyalty', 'colorIndicator', 'rarity', 'watermark']
 
@@ -127,14 +131,39 @@ class Pipeline:
         ("image", a PIL image, layout/art.py cut())."""
         scaled = [scaled_card(image) for image in images]
         tensors = [card_tensor(image, done) for image, done in zip(images, scaled)]
-        batch = torch.stack([tensor for tensor, _, _ in tensors]).to(self.device)
-        found_all = detect(self.detector, batch.contiguous(memory_format=torch.channels_last),
-                           [size for _, size, _ in tensors])
+        found_all = [None] * len(images)
+        # One detector batch per tensor shape: landscape exports (MSE's
+        # battles and split cards) are wider than they are tall.
+        for shape in dict.fromkeys(tensor.shape for tensor, _, _ in tensors):
+            group = [index for index, (tensor, _, _) in enumerate(tensors) if tensor.shape == shape]
+            batch = torch.stack([tensors[index][0] for index in group]).to(self.device)
+            found = detect(self.detector, batch.contiguous(memory_format=torch.channels_last),
+                           [tensors[index][1] for index in group])
+            for index, lines in zip(group, found):
+                found_all[index] = lines
         seen_all = self.visual.predict([VisualModel.inputs(*card_inputs(card, found)[:2])
                                         for (card, _), found in zip(scaled, found_all)])
         cards, crops, owners = [], [], []
         for index, (image, (_, scale), found, seen) in enumerate(zip(images, scaled, found_all, seen_all)):
             card = card_facts(facts(found), seen)
+            # Rotated text is not read yet: split, aftermath and room cards, and
+            # battles exported portrait (Card Magician's; MSE's are landscape).
+            card['rotated'] = card['layout'] in ROTATED or (card['layout'] == 'battle' and image.height > image.width)
+            if card['rotated']:
+                found = []
+            elif not any(line['region'] in ('name', 'type') for line in found):
+                card['error'], found = NOT_A_CARD, []
+            kept = text_masks.keep(found, self.masks.get(card['sourceTemplate']))
+            for line in kept:
+                crops.append(recognizer_crops.cut(image, crop_line(rescale(line, 1 / scale))))  # the file's pixels
+                owners.append((index, line))
+            cards.append((card, []))
+        for (index, line), text in zip(owners, self.reader.read(crops) if crops else []):
+            cards[index][1].append({**line, 'text': text})
+        results = []
+        for (image, (_, scale), found, seen), (card, lines) in zip(zip(images, scaled, found_all, seen_all), cards):
+            if lines:  # the rules again, with the text (layout/rules.py: lands, levelers)
+                card = {**card_facts(facts(lines), seen), 'rotated': card['rotated']}
             card['art'] = []
             for slot_index, (slot, box) in enumerate(art_boxes(card, found, clear=seen.get('clear', False))):
                 entry = {'slot': slot, 'box': [round(value / scale) for value in box]}
@@ -142,19 +171,8 @@ class Pipeline:
                     shown = visibility_for(self.art_maps, card['sourceTemplate'], slot_index, box)
                     entry['image'] = cut(image, entry['box'], shown, art_fill)
                 card['art'].append(entry)
-            if card['layout'] in ('split', 'aftermath', 'room'):
-                found = []  # rotated text is not read yet
-            elif not any(line['region'] in ('name', 'type') for line in found):
-                card['error'], found = NOT_A_CARD, []
-            kept = text_masks.keep(found, self.masks.get(card['sourceTemplate']))
-            kept = [rescale(line, 1 / scale) for line in kept]  # the file's pixels, for crops
-            for line in kept:
-                crops.append(recognizer_crops.cut(image, crop_line(line)))
-                owners.append((index, line))
-            cards.append((card, []))
-        for (index, line), text in zip(owners, self.reader.read(crops) if crops else []):
-            cards[index][1].append({**line, 'text': text})
-        return [self.assemble(card, lines) for card, lines in cards]
+            results.append((card, [rescale(line, 1 / scale) for line in lines]))
+        return [self.assemble(card, lines) for card, lines in results]
 
     @staticmethod
     def assemble(card, lines):
@@ -163,7 +181,7 @@ class Pipeline:
         result = {'renderer': card['renderer'], 'layout': card['layout'],
                   'template': framed_template(card['template'], card.get('frame')),
                   'faceSymbol': card['faceSymbol'], 'art': card['art']}
-        if card['layout'] in ('split', 'aftermath', 'room'):
+        if card['rotated']:
             return {**result, 'fields': {field: None for field in FIELDS}, 'unread': 'rotated text'}
         assembled = assembly.assemble(lines, card['sourceTemplate'])
         rarity = assembly.rarity(lines, card['rarity'], card.get('rarityConfidence'), card['layout'],
