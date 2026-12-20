@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mtgrr-training"
+version = "0.1.0"
+description = "Training, evaluation and ONNX export of the MTGRR models, and the reference reading pipeline."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "numpy==2.5.5",
+    "pillow==13.0.0",
+]
+
+[project.optional-dependencies]
+export = [
+    "onnx==1.23.2",
+    "onnxruntime==1.32.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["training*"]

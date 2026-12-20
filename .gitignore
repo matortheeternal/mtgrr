@@ -2,6 +2,8 @@ node_modules/
 /data/
 /.venv/
 __pycache__/
+*.egg-info/
+/build/
 /.ai/
 # Binaries and images (models, arrays, renders, screenshots) stay out of the
 # repository; they live under data/ or are made by scripts.
