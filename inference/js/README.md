@@ -76,6 +76,32 @@ Other keys appear when they apply:
 - `error`: the image is not a card the models can read (for example, no name or
   type line was found).
 
+## Read many cards
+
+On a GPU, a card spends about half its time in the models and half in
+JavaScript, and a `CardReader` does one at a time. A `CardReaderPool` reads
+several cards at once in worker threads, so one card's JavaScript runs while
+another's models run on the GPU:
+
+```js
+import { CardReaderPool } from 'mtgrr';
+
+const pool = await CardReaderPool.load({ workers: 2, executionProviders: ['webgpu'] });
+const cards = await Promise.all(paths.map(path => pool.read(path)));
+await pool.dispose();
+```
+
+`read` takes the same arguments as `CardReader.read` and resolves to the same
+record. Each worker loads its own copy of the models. With WebGPU on an RTX 4070
+SUPER, 2 workers read a card in about 73 ms, against 142 ms for one
+`CardReader`; 3 workers took 59 ms. On the CPU a pool is no faster, because the
+models already use every core.
+
+`CardReaderPool.load` takes `CardReader.load`'s options and `workers` (default
+2). It downloads the models once, before it starts the workers. `ort` and
+`decodeImage` cannot be sent to a worker thread, so a pool always uses
+`onnxruntime-node` and `sharp`.
+
 ## Models
 
 On first use `CardReader.load()` downloads the models' release archive (about

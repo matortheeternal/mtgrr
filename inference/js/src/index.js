@@ -51,6 +51,7 @@ export class CardReader {
 }
 
 export { CardReaderEngine, encodePng, readMagicCard };
+export { CardReaderPool } from './pool/CardReaderPool.js';
 export {
     checkModels, defaultCacheDirectory, downloadModels, listModels, modelManifest,
     removeModels

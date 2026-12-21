@@ -16,6 +16,12 @@ letter outside ASCII but doesn't score it.
 - [x] Visual models take float32 input (v3.2): with uint8, ONNX Runtime's
   WebGPU provider gave different outputs from run to run.
 - [ ] Upload the v3.2 models as the GitHub release `models-v3.2`.
+- [ ] `CardReaderPool` on WebGPU: in about 1,440 cards compared with one
+  `CardReader`, 4 records differed in 2 runs (one illustrator read `axx`
+  for `axxx`). Find whether it is the pool, the int8 weights' dequantizing
+  on the GPU, or a single reader too: read about 1,000 cards three times
+  each, single and pool, int8 and float32, and count disagreements with
+  the majority.
 - [x] Scorer: MechanicEmblem's emblem and reminder layouts, drawn alike,
   score as one; the Mechanic template's subtitle is its preText.
 - [ ] Watermarks: render Card Magician's newer flat tints in the training
