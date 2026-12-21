@@ -1,7 +1,9 @@
-// Times the reader on a dataset split, one card at a time as an app reads them,
-// and records the run with the machine it ran on in
-// docs/benchmarks/benchmarks.json.
+// Times the reader on a folder of card images or a dataset split, one card at a
+// time as an app reads them, and records the run with the machine it ran on in
+// docs/benchmarks/benchmarks.json. Without --models it uses the release models,
+// downloaded to the cache on first use.
 //
+//   node inference/js/scripts/benchmark.js --images path/to/cards
 //   node inference/js/scripts/benchmark.js --dataset data/datasets/mixed-v3r \
 //       --models dist/models/mtgrr-v3.2-int8
 import { execFileSync } from 'node:child_process';
@@ -15,9 +17,13 @@ const ROOT = path.resolve(import.meta.dirname, '../../..');
 const RESULTS = path.join(ROOT, 'docs/benchmarks/benchmarks.json');
 const SAME_RUN = ['commit', 'machine', 'benchmark', 'backend', 'models', 'dataset'];
 const PROVIDERS = { cpu: ['cpu'], webgpu: ['webgpu'] };
+const IMAGE_FILE = /\.(?:png|jpe?g|webp)$/i;
+const USAGE = 'Usage: node inference/js/scripts/benchmark.js --images <folder> '
+    + '| --dataset <dir> [--models <folder>]';
 
 const { values } = parseArgs({
     options: {
+        images: { type: 'string' },
         dataset: { type: 'string' },
         split: { type: 'string', default: 'val' },
         cards: { type: 'string', default: '300' },
@@ -71,6 +77,21 @@ function modelsUsed() {
     return { release: manifest.name };
 }
 
+function folderImages(count) {
+    const names = fs.readdirSync(values.images, { recursive: true });
+    const images = names.filter(name => IMAGE_FILE.test(name)).sort();
+    return images.slice(0, count).map(name => path.join(values.images, name));
+}
+
+function cardImages(count) {
+    return values.images ? folderImages(count) : datasetImages(count);
+}
+
+function imageSource() {
+    if (values.images) return path.basename(path.resolve(values.images));
+    return `${path.basename(path.resolve(values.dataset))}/${values.split}`;
+}
+
 function datasetImages(count) {
     const index = path.join(values.dataset, 'index', `${values.split}.jsonl`);
     const rows = fs.readFileSync(index, 'utf8').split('\n').filter(Boolean);
@@ -88,7 +109,9 @@ async function measure() {
     const executionProviders = PROVIDERS[values.provider];
     if (!executionProviders) throw new Error(`unknown provider ${values.provider}`);
     const warmup = Number(values.warmup);
-    const images = datasetImages(warmup + Number(values.cards));
+    const images = cardImages(warmup + Number(values.cards));
+    if (images.length <= warmup)
+        throw new Error(`Found ${images.length} images; need more than ${warmup}`);
     const start = performance.now();
     const reader = await CardReader.load({ models: values.models, executionProviders });
     const loadSeconds = (performance.now() - start) / 1000;
@@ -130,8 +153,7 @@ function record(result, machine) {
     fs.writeFileSync(values.out, JSON.stringify(data, null, 2) + '\n');
 }
 
-if (!values.dataset)
-    throw new Error('Usage: node inference/js/scripts/benchmark.js --dataset <dir>');
+if (!values.images === !values.dataset) throw new Error(USAGE);
 const machine = hardware();
 const { cards, metrics } = await measure();
 const versions = {
@@ -145,7 +167,7 @@ const result = {
     benchmark: 'pipeline',
     backend: `js-${values.provider}`,
     models: modelsUsed(),
-    dataset: `${path.basename(path.resolve(values.dataset))}/${values.split}`,
+    dataset: imageSource(),
     cards,
     batch: 1,
     metrics,
