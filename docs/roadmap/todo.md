@@ -23,7 +23,7 @@ letter outside ASCII but doesn't score it.
 - [ ] Frame color: the remaining errors are mostly M15 two-color gold and
   hybrid frames.
 - [x] Card Magician import: the battle and back-triangle face symbols.
-- [ ] Card Magician import: art crops.
+- [x] Card Magician import: art crops, cut out by the mtgrr package.
 - [ ] Archetypes cards: line breaks inside their rules text (3 in
   validation).
 - [ ] Card Magician tests that import real exported cards (Card Magician and
