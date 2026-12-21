@@ -18,19 +18,24 @@ art slot (Card Magician's names: "artImage", or "top.artImage" and
 Frame parts drawn over the art (rounded corners, a token's arch, a room's
 door panel, a clear frame's see-through edges) are left out of a cut: where
 the art shows through each template was measured by rendering cards with
-all-white and all-black art (art_visibility.py). A cut is the size of the
-whole art box, so Card Magician, which stretches art to fill its box, draws
-it back in place, and keeps only the pixels where the art fully shows; the
-rest is transparent (or a fill color). Templates without a measured map
-(MSE, Card Conjurer for now) are cut whole.
+all-white and all-black art (art_visibility.py). A further 2 px of
+art next to the frame is left out too (trim_edges.py), since the frame's
+anti-aliased edge leaks onto it. A cut is cropped to the art that is left,
+so its outermost rows and columns are art; pixels inside those bounds that
+the frame covers (such as a rounded corner) are transparent (or a fill
+color). Templates without a measured map (MSE, Card Conjurer for now) are
+cut whole.
 """
 import collections
 
 import numpy as np
 from PIL import Image
 
+from training.layout.trim_edges import trim_edges
+
 WIDTH, HEIGHT = 750, 1046
 SHOWN = 250  # visibility (0-255) at which a pixel is the art itself
+EDGE = 2  # art pixels next to the frame left out of a cut, at 750 px wide
 
 BOXES = {
     'magic/M15/Main': [('artImage', 56, 116, 636, 469)],
@@ -112,14 +117,20 @@ def visibility_for(maps, template, index, box):
 
 def cut(image, box, visibility=None, fill=None):
     """The art in `box` ([left, top, width, height] in the image's pixels) as
-    an RGBA image of the box's size: the pixels where the art fully shows,
-    and transparent (or `fill`, an RGB color) elsewhere."""
+    an RGBA image: the pixels where the art fully shows, and transparent (or
+    `fill`, an RGB color) elsewhere. With a map, the image is cropped to the
+    art that shows; without one, it is the whole box."""
     left, top, width, height = box
     art = image.convert('RGB').crop((left, top, left + width, top + height)).convert('RGBA')
     if visibility is None:
         return art
     shown = Image.fromarray(visibility).resize((width, height), Image.BILINEAR)
-    alpha = shown.point(lambda value: 255 if value >= SHOWN else 0)
+    pixels = np.array(art)
+    pixels[..., 3] = np.where(np.array(shown) >= SHOWN, 255, 0)
+    pixels[pixels[..., 3] == 0] = 0
+    trim_edges(pixels, max(1, round(EDGE * width / visibility.shape[1])))
+    trimmed = Image.fromarray(pixels, 'RGBA')
     canvas = Image.new('RGBA', (width, height), (*fill, 255) if fill else (0, 0, 0, 0))
-    canvas.paste(art, (0, 0), alpha)
-    return canvas
+    canvas.paste(trimmed, (0, 0), trimmed.getchannel('A'))
+    bounds = trimmed.getchannel('A').getbbox()
+    return canvas.crop(bounds) if bounds else canvas

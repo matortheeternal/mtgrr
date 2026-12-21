@@ -1,4 +1,8 @@
 import { cropImage, resize } from '../engine/pillow.js';
+import { cropToShown } from './cropToShown.js';
+import { trimEdges } from './trimEdges.js';
+
+const EDGE = 2;
 
 export function cutArt(image, [left, top, width, height], visibility, shown) {
     const art = cropImage(image, left, top, left + width, top + height);
@@ -9,5 +13,8 @@ export function cutArt(image, [left, top, width, height], visibility, shown) {
         out.set(art.data.subarray(i * 3, i * 3 + 3), i * 4);
         out[i * 4 + 3] = 255;
     }
-    return { data: out, width, height, channels: 4 };
+    if (!visibility) return { data: out, width, height, channels: 4 };
+    const margin = Math.max(1, Math.round(EDGE * width / visibility.width));
+    trimEdges(out, width, height, margin);
+    return cropToShown({ data: out, width, height, channels: 4 });
 }

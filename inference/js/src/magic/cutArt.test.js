@@ -7,12 +7,31 @@ const IMAGE = {
     width: 2, height: 2, channels: 3
 };
 
+function gray(data, width, height) {
+    return { data, width, height, channels: 1 };
+}
+
 describe('cutArt', () => {
-    it('keeps the art where it fully shows and leaves the rest transparent', () => {
-        const data = Uint8Array.from([255, 0]);
-        const visibility = { data, width: 2, height: 1, channels: 1 };
-        const cut = cutArt(IMAGE, [0, 0, 2, 1], visibility, 250);
-        expect([...cut.data]).toEqual([10, 11, 12, 255, 0, 0, 0, 0]);
+    it('leaves the art transparent where the frame covers a corner', () => {
+        const image = { ...gray(new Uint8Array(243).fill(100), 9, 9), channels: 3 };
+        const data = new Uint8Array(81).fill(255);
+        for (let y = 0; y < 4; y++) data.fill(0, y * 9, y * 9 + 4);
+        const cut = cutArt(image, [0, 0, 9, 9], gray(data, 9, 9), 250);
+        expect([cut.width, cut.height]).toEqual([5, 5]);
+        expect([...cut.data.subarray(0, 4)]).toEqual([0, 0, 0, 0]);
+        expect([...cut.data.subarray(-4)]).toEqual([100, 100, 100, 255]);
+    });
+
+    it('leaves out the art next to the frame', () => {
+        const image = { ...gray(new Uint8Array(147).fill(100), 7, 7), channels: 3 };
+        const data = new Uint8Array(49).fill(255);
+        for (let y = 0; y < 7; y++) {
+            image.data.fill(0, (y * 7 + 1) * 3, (y * 7 + 2) * 3);
+            data[y * 7] = 0;
+        }
+        const cut = cutArt(image, [0, 0, 7, 7], gray(data, 7, 7), 250);
+        expect([cut.width, cut.height]).toEqual([2, 3]);
+        expect([...cut.data.subarray(0, 4)]).toEqual([100, 100, 100, 255]);
     });
 
     it('cuts the whole box, black past the image, without a map', () => {

@@ -58,8 +58,10 @@ with RGB bytes in `data`. It returns a record like this one:
 `art` lists each art slot (`artImage`, or `top.artImage` and `bottom.artImage` on
 split and aftermath cards) and its box, `[left, top, width, height]` in the
 image's pixels. With `read(image, { art: true })`, each entry also has `png`: the
-art cut out of the image as a PNG of the box's size, transparent where the frame
-covers it. Draw it back over the whole art box.
+art cut out of the image as a PNG. For templates whose frame is measured, the
+PNG is cropped to the art inside the frame, a couple of pixels in from its edge,
+and is transparent where the frame covers a corner; otherwise it is the whole
+box. Draw it stretched over the whole art box.
 
 Other keys appear when they apply:
 

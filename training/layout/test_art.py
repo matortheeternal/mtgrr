@@ -44,15 +44,24 @@ class ArtBoxes(unittest.TestCase):
 
 
 class Cut(unittest.TestCase):
-    def test_covered_pixels_are_transparent_and_the_cut_fills_the_box(self):
+    def test_the_cut_is_cropped_to_the_art_and_covered_corners_are_transparent(self):
+        image = Image.new('RGB', (40, 40), (200, 10, 10))
+        shown = np.full((10, 20), 255, np.uint8)
+        shown[:, :5] = 0
+        shown[:4, 5:9] = 0
+        art = cut(image, [10, 10, 20, 10], shown)
+        self.assertEqual(art.size, (11, 6))
+        self.assertEqual(art.getpixel((0, 0)), (0, 0, 0, 0))
+        self.assertEqual(art.getpixel((10, 5)), (200, 10, 10, 255))
+        self.assertEqual(cut(image, [10, 10, 20, 10], shown, (0, 0, 0)).getpixel((0, 0)), (0, 0, 0, 255))
+
+    def test_art_next_to_the_frame_is_left_out(self):
         image = Image.new('RGB', (40, 40), (200, 10, 10))
         shown = np.full((10, 20), 255, np.uint8)
         shown[:, :5] = 0
         art = cut(image, [10, 10, 20, 10], shown)
-        self.assertEqual(art.size, (20, 10))
-        self.assertEqual(art.getpixel((1, 5)), (0, 0, 0, 0))
-        self.assertEqual(art.getpixel((15, 5)), (200, 10, 10, 255))
-        self.assertEqual(cut(image, [10, 10, 20, 10], shown, (0, 0, 0)).getpixel((1, 5)), (0, 0, 0, 255))
+        self.assertEqual(art.size, (11, 6))
+        self.assertEqual(art.getpixel((0, 3)), (200, 10, 10, 255))
 
     def test_nearest_measured_box(self):
         maps = {'magic/M15/Token': [(0, [54, 118, 642, 588], 'short'), (0, [54, 118, 642, 740], 'tall')]}
