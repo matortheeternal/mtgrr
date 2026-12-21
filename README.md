@@ -16,7 +16,7 @@ Each top-level folder is one responsibility.
 | `docs/` | The pipeline plan, the inference spec, the model card and the roadmap | |
 
 Not in the repository: `dist/models/` holds the exported models to ship
-(`mtgrr-v3.2-int8/` is the release), `data/` the datasets, renders, training
+(`mtgrr-v3.2.1-int8/` is the release), `data/` the datasets, renders, training
 checkpoints and test data, and `.ai/` working notes and scripts.
 
 ## Setup

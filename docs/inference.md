@@ -15,13 +15,14 @@ are not in git.
 
 | What | Where |
 | --- | --- |
-| Models, int8 weights (11.5 MB): use these | `dist/models/mtgrr-v3.2-int8/` |
+| Models, int8 weights (11.5 MB): use these | `dist/models/mtgrr-v3.2.1-int8/` |
 | Same models, float32 (45 MB) | `dist/models/mtgrr-v3.2/` |
 | Step-by-step fixtures, 35 images | `data/port-tests/v3.2-int8/fixtures/` |
 | Reference output, 525 images | `data/port-tests/v3.2-int8/reference/` |
 | The JavaScript port (the npm package `mtgrr`) | `inference/js/` |
 
-The v3.2 export is det-5, conv-6 and vis-6. v3.1 (`data/onnx/v3.1*`, with
+The v3.2 export is det-5, conv-6 and vis-6; v3.2.1 is the same models with
+new art masks (section 12). v3.1 (`data/onnx/v3.1*`, with
 vis-5), v3 (`data/onnx/v3*`, with vis-4) and v1 (`data/onnx/v1*`, with a
 BiLSTM reader) are superseded.
 
@@ -42,7 +43,7 @@ An export folder holds:
 The int8 files store weights as int8 with `DequantizeLinear` nodes, so
 computation is float32 and any ONNX Runtime opset-17 CPU backend runs them.
 The models were exported by `training/export/to_onnx.py`. A new export changes only
-the files, not this contract; sections 9 to 11 list what v3, v3.1 and v3.2 changed.
+the files, not this contract; sections 9 to 12 list what v3, v3.1, v3.2 and v3.2.1 changed.
 
 Python files to port, in pipeline order:
 
@@ -313,8 +314,12 @@ turned the same way for crops (step 8).
   2. Bilinear-resize the map to the file-px box.
   3. Keep the pixels where it is ≥ 250 (`art.json` `shown`); the rest is
      transparent, or black if the user picks that.
-  4. The cut is the whole box, so Card Magician's stretch-to-fill puts it
-     back in place.
+  4. Leave out the kept pixels within `max(1, round(2 * box width / map
+     width))` steps (up, down, left or right) of a pixel that is not kept or
+     of the box's edge: the frame's anti-aliased edge leaks onto them
+     (`training/layout/trim_edges.py`).
+  5. Crop the cut to the bounds of the pixels left, so its outer rows and
+     columns are art. Card Magician stretches it over the art box.
 - **No map** (MSE and Card Conjurer for now): the cut is the plain crop.
 
 ### 7. Text masks (`training/detector/masks.py`)
@@ -563,3 +568,12 @@ From v3.1 to v3.2, a port needs these changes:
   `battle` and the layout `transform`, as does a back triangle; no
   `frameColor` on a clear frame.
 - Art (step 6): the new templates' art boxes.
+
+## 12. What v3.2.1 changed
+
+The models are v3.2's. Only the art masks (`art/<n>.png`) changed: they were
+measured again without double-faced cards, whose face symbol's shadow
+reached into the top-left of the art box and was cut out of every card's
+art. M15 Main (framed and clear) and Saga changed. The art cut also leaves
+out the art next to the frame and is cropped to the art left (step 6,
+items 4 and 5).

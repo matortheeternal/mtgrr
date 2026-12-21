@@ -1,10 +1,10 @@
 {
-  "version": "3.2.0",
-  "name": "models-3.2.0",
+  "version": "3.2.1",
+  "name": "models-3.2.1",
   "archive": {
-    "url": "https://github.com/matortheeternal/mtgrr/releases/download/models-3.2.0/mtgrr-models-v3.2-int8.zip",
-    "sha256": "511ed9ff98b7c1b05d627cc7d04e01cf2427ac06de9bbc89145442bcd42b1a18",
-    "size": 10362310
+    "url": "https://github.com/matortheeternal/mtgrr/releases/download/models-3.2.1/mtgrr-models-v3.2.1-int8.zip",
+    "sha256": "c9d36aa505a03dfff92d813ea2e5a0cfde5f0e35e94beca932df87fab5e110d5",
+    "size": 10360888
   },
   "files": {
     "art.json": {
@@ -52,20 +52,20 @@
       "size": 1203
     },
     "art/4.png": {
-      "sha256": "c0a5af19970fb06e576cb8dd583d72ac90ad17d24fa6acaad979476a7c3a86af",
-      "size": 3811
+      "sha256": "db42957b9e3d45ceeccc3b343dcb3057b51e92266d51218c2cf82113b4fb3c55",
+      "size": 3716
     },
     "art/5.png": {
-      "sha256": "04044f466bde5894c67f71a24053309c27a60a7e12f29830b6545555c739b4fc",
-      "size": 970
+      "sha256": "26c91942b88f857af449690b6658d5a7d9f38ba41f22372ed5e2b3db767a28b5",
+      "size": 918
     },
     "art/6.png": {
       "sha256": "41cd2955b8f5176f6f4483eeedd4bd907757642f510c08be8a4def7e5e553e09",
       "size": 18872
     },
     "art/7.png": {
-      "sha256": "1e658105b035fc46106e3444ce642f673da30e271de37670925e9a5fb009d983",
-      "size": 1053
+      "sha256": "7e5f293b720cef8b0229c25ed06ee5e850b7a99a20ef266907edd49e6365369d",
+      "size": 1054
     },
     "art/8.png": {
       "sha256": "1bf730c0bc5e5d04a57a6b1290c5249af7275b836eef5c207453d472637aae4e",

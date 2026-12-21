@@ -1,4 +1,4 @@
-# MTGRR models, v3.2
+# MTGRR models, v3.2.1
 
 MTGRR (Magic: The Gathering Reverse Rendering) reads an image of a card made
 with a card editor and gives back the card's data: name, mana cost, type
@@ -7,7 +7,9 @@ rarity, color indicator, watermark, artist, frame color, layout and
 template. These
 are the trained models it runs, exported to ONNX.
 
-- Version: v3.2, exported 20 December 2026
+- Version: v3.2.1, 21 December 2026: v3.2's models (exported 20 December
+  2026) with the art masks measured again, leaving out the double-faced card
+  symbol's shadow
 - Models: det-5 (detector), conv-6 (reader), vis-6 (visual)
 - License: MIT, the same as the code (see below)
 

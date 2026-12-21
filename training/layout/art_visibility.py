@@ -6,7 +6,9 @@ Visibility of a pixel = (white - black) / 255, the least over RGB: 1 where
 the art shows fully, 0 where something covers it, between under see-through
 parts. Cards are grouped by template and art boxes; a group's map is the
 value that 95% of its cards reach at each pixel (so one card's text over the
-art does not mark it covered for all).
+art does not mark it covered for all). Double-faced cards are left out of a
+group that has other cards: the face symbol's shadow reaches into the art,
+and over half of the measured M15 cards had one.
 
     node harness/card-magician/cli.js --count 1200 --balance-layouts --seed artmask --image-type png \
         --art <folder with one all-white image> --out data/art-masks --name white
@@ -38,10 +40,12 @@ for dirpath, _, files in os.walk(white_root):
             continue
         arts = tuple(tuple(round(v) for v in m['box']) for m in label['modules'] if m['module'] == 'Art' and m['visible'])
         if arts:
-            groups[label['card']['template'], arts].append((image, other))
+            face = any(m['module'] == 'FaceSymbol' and m['visible'] for m in label['modules'])
+            groups[label['card']['template'], arts].append((image, other, face))
 
 maps, summary = {}, {}
-for (template, arts), pairs in sorted(groups.items()):
+for (template, arts), cards in sorted(groups.items()):
+    pairs = [(white, black) for white, black, face in cards if not face] or [card[:2] for card in cards]
     stack = []
     for white, black in pairs:
         w = np.asarray(Image.open(white).convert('RGB'), dtype=np.int16)
