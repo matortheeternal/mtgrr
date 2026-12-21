@@ -1,7 +1,11 @@
 {
   "version": "3.2",
   "name": "mtgrr-v3.2-int8",
-  "url": "https://github.com/matortheeternal/mtgrr/releases/download/models-v3.2/",
+  "archive": {
+    "url": "https://github.com/matortheeternal/mtgrr/releases/download/models-3.2.0/mtgrr-models-v3.2-int8.zip",
+    "sha256": "511ed9ff98b7c1b05d627cc7d04e01cf2427ac06de9bbc89145442bcd42b1a18",
+    "size": 10362310
+  },
   "files": {
     "config.json": {
       "sha256": "d19f5550cd0e4302319d6ddc9cceea33e8bfc3e3a0894797ee55574861d84b44",

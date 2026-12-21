@@ -74,7 +74,7 @@ runs in Node tests, Electron's main process and a browser worker.
 
 - `inference/js/src/engine/`: the models and the pixels (steps 1 to 3, 7 to 9).
 - `inference/js/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
-- `inference/js/src/models.js`: downloading the models from a GitHub release
+- `inference/js/src/models.js` and `zip.js`: downloading the models' release archive from GitHub and unpacking it
   (`inference/js/models.json` holds their checksums), or using a folder.
 - `inference/js/scripts/parity.js`: compares the port with the fixtures
   (`--fixtures`) or the reference (`--images`, `--expected`), and times it.

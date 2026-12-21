@@ -72,9 +72,9 @@ Other keys appear when they apply:
 
 ## Models
 
-On first use `CardReader.load()` downloads the models (about 12 MB) from this
-repository's GitHub release, checks each file against the SHA-256 checksum in
-`models.json`, and caches them. The cache is `$MTGRR_CACHE`, else
+On first use `CardReader.load()` downloads the models' release archive (about
+10 MB) from this repository's GitHub release, checks it and each model file
+in it against the SHA-256 checksums in `models.json`, and caches the files. The cache is `$MTGRR_CACHE`, else
 `$XDG_CACHE_HOME/mtgrr`, else `~/.cache/mtgrr`.
 
 To use a folder you already have, or to keep the download step out of your app:
