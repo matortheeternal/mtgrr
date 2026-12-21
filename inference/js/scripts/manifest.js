@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 import { sha256 } from '../src/checksums.js';
 import { readZipEntry, zipEntries } from '../src/zip.js';
 
-const MODEL_FILE = /^(?:[\w-]+\.onnx|config\.json|masks\.json)$/;
+const MODEL_FILE = /^(?:[\w-]+\.onnx|config\.json|masks\.json|art\.json|art\/\d+\.png)$/;
 const MODELS_TAG = /^models-(\d+\.\d+\.\d+)$/;
 const GITHUB_REPOSITORY = /github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?$/;
 const PACKAGE = new URL('../package.json', import.meta.url);

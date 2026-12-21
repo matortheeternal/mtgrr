@@ -30,6 +30,7 @@ async function unpack(bytes, names, dir, manifest) {
             throw new Error(`${where} does not match its checksum`);
         }
         const partial = path.join(dir, `${name}.partial`);
+        await fs.mkdir(path.dirname(partial), { recursive: true });
         await fs.writeFile(partial, contents);
         await fs.rename(partial, path.join(dir, name));
     }

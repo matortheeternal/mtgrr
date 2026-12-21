@@ -2,7 +2,8 @@ import { keepByMask, rescaleLine, scaledCard } from '../engine/detector.js';
 import { cropImage, pyRound, resize } from '../engine/pillow.js';
 import { turned } from '../engine/transpose.js';
 import { windowInputs } from '../engine/visual.js';
-import { artBoxes } from './art.js';
+import { artBoxes, visibilityFor } from './art.js';
+import { cutArt } from './cutArt.js';
 import { halfLine } from './assemble.js';
 import { assembleRecord } from './record.js';
 import { battleFace, cardFacts, facts, framedTemplate } from './rules.js';
@@ -19,9 +20,10 @@ function thumbFacts(seen) {
 }
 
 class MagicCardRead {
-    constructor(engine, image) {
+    constructor(engine, image, { art = false } = {}) {
         this.engine = engine;
         this.image = image;
+        this.wantsArt = art;
         const { image: scaled, scale } = scaledCard(image, this.width);
         this.scaled = scaled;
         this.scale = scale;
@@ -164,13 +166,21 @@ class MagicCardRead {
             card = { ...card, ...cardFacts(facts(this.lines[0]), this.seen) };
         const clear = Boolean(this.seen.clear);
         const boxes = this.turn ? [] : artBoxes(card, this.found[0], clear);
-        card.art = boxes.map(([slot, box]) => ({
-            slot, box: box.map(value => pyRound(value / this.scale))
-        }));
+        const entry = ([slot, box], index) => this.artEntry(card, slot, box, index);
+        card.art = boxes.map(entry);
         const views = {};
         for (const turn of card.views)
             views[turn] = this.lines[turn].map(line => rescaleLine(line, 1 / this.scale));
         return assembleRecord(card, views);
+    }
+
+    artEntry(card, slot, box, index) {
+        const entry = { slot, box: box.map(value => pyRound(value / this.scale)) };
+        if (!this.artMaps) return entry;
+        const { shown, templates } = this.artMaps;
+        const visibility = visibilityFor(templates, card.sourceTemplate, index, box);
+        entry.cut = cutArt(this.image, entry.box, visibility, shown);
+        return entry;
     }
 
     async run() {
@@ -179,16 +189,17 @@ class MagicCardRead {
         await this.detectViews();
         await this.halfRarity();
         await this.readViews();
+        if (this.wantsArt) this.artMaps = await this.engine.artMaps();
         return this.finish();
     }
 }
 
-export async function readMagicCard(engine, source) {
+export async function readMagicCard(engine, source, options = {}) {
     let image;
     try {
         image = await engine.decode(source);
     } catch (error) {
         return { error: `unreadable image: ${error.message}` };
     }
-    return new MagicCardRead(engine, image).run();
+    return new MagicCardRead(engine, image, options).run();
 }

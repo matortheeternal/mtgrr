@@ -77,6 +77,8 @@ runs in Node tests, Electron's main process and a browser worker.
 - `inference/js/src/models.js` and `zip.js`: downloading the models' release archive from GitHub and unpacking it
   (`inference/js/models.json` holds their checksums), or using a folder.
   `modelCache.js` lists and removes the cached model folders.
+- `inference/js/src/magic/cutArt.js`, `engine/artMaps.js` and `png.js`: the art cut
+  (`read(image, { art: true })`), the same as `training/layout/art.py`'s `cut`.
 - `inference/js/scripts/manifest.js`: writes `inference/js/models.json` from a release
   archive and its tag.
 - `inference/js/scripts/parity.js`: compares the port with the fixtures

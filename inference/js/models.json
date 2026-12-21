@@ -7,6 +7,74 @@
     "size": 10362310
   },
   "files": {
+    "art.json": {
+      "sha256": "731febd1d515ac7aec9e04641be6a9627b96732adc7260274cf3c1ff4ebd38ac",
+      "size": 2171
+    },
+    "art/0.png": {
+      "sha256": "26918ff11d56ad57585375d48a0e6c6fed7bb833df9e12432a505edaa2459550",
+      "size": 921
+    },
+    "art/1.png": {
+      "sha256": "86635040b9f18d0b6899e8ed15d08e15e27429b75294e71bc2c7e9181882e341",
+      "size": 496
+    },
+    "art/10.png": {
+      "sha256": "746f365648182ca0abcc2ee4a2abe0683e29cc9210126adf4455aaea6217236e",
+      "size": 568
+    },
+    "art/11.png": {
+      "sha256": "35c5595587d5e49a73ea84ba7e7fe2075805d7d70dbd0cbb13c322907d42362c",
+      "size": 4966
+    },
+    "art/12.png": {
+      "sha256": "ff4fb7377aabd1aea28faceba705b6b4748a98286f47093b7c7e0628fbc879c4",
+      "size": 5251
+    },
+    "art/13.png": {
+      "sha256": "2653584735616987c7f9536d82560202605014186331fec75c45f23639509afe",
+      "size": 1525
+    },
+    "art/14.png": {
+      "sha256": "bdd1fc31cffa928673f0cea9600ed977a2493873dd6f41409db9c2ef838470ef",
+      "size": 1595
+    },
+    "art/15.png": {
+      "sha256": "f6f23073792f00fdc984dd70421cdb8497362dec7a1746657c44224349bcfeb0",
+      "size": 902
+    },
+    "art/2.png": {
+      "sha256": "01396cd7bd4514ee9349762960bd88d41a4e35c36c871aa832e376f7756e8b9e",
+      "size": 389
+    },
+    "art/3.png": {
+      "sha256": "d9be1c2428f37da82f23f2fc3bae0d86b92de13c4205763804d3153018bf974b",
+      "size": 1203
+    },
+    "art/4.png": {
+      "sha256": "c0a5af19970fb06e576cb8dd583d72ac90ad17d24fa6acaad979476a7c3a86af",
+      "size": 3811
+    },
+    "art/5.png": {
+      "sha256": "04044f466bde5894c67f71a24053309c27a60a7e12f29830b6545555c739b4fc",
+      "size": 970
+    },
+    "art/6.png": {
+      "sha256": "41cd2955b8f5176f6f4483eeedd4bd907757642f510c08be8a4def7e5e553e09",
+      "size": 18872
+    },
+    "art/7.png": {
+      "sha256": "1e658105b035fc46106e3444ce642f673da30e271de37670925e9a5fb009d983",
+      "size": 1053
+    },
+    "art/8.png": {
+      "sha256": "1bf730c0bc5e5d04a57a6b1290c5249af7275b836eef5c207453d472637aae4e",
+      "size": 764
+    },
+    "art/9.png": {
+      "sha256": "746f365648182ca0abcc2ee4a2abe0683e29cc9210126adf4455aaea6217236e",
+      "size": 568
+    },
     "config.json": {
       "sha256": "d19f5550cd0e4302319d6ddc9cceea33e8bfc3e3a0894797ee55574861d84b44",
       "size": 8221

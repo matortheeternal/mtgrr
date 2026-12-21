@@ -4,11 +4,10 @@ import { defaultCacheDirectory, modelFolder } from './cacheDirectory.js';
 import { modelManifest, storedManifest } from './manifest.js';
 
 async function folderSize(dir) {
-    const entries = await fs.readdir(dir, { withFileTypes: true });
-    const files = entries.filter(entry => entry.isFile());
-    const stat = file => fs.stat(path.join(dir, file.name));
-    const stats = await Promise.all(files.map(stat));
-    return stats.reduce((total, stat) => total + stat.size, 0);
+    const names = await fs.readdir(dir, { recursive: true });
+    const stats = await Promise.all(names.map(name => fs.stat(path.join(dir, name))));
+    const files = stats.filter(stat => stat.isFile());
+    return files.reduce((total, stat) => total + stat.size, 0);
 }
 
 async function folders(cacheDir) {

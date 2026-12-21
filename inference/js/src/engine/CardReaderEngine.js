@@ -3,6 +3,7 @@ import path from 'node:path';
 import { cardTensor, cutLineCrop, linesFromMaps } from './detector.js';
 import { extractVisualInputs, runVisualModels } from './visual.js';
 import { readLineCrops } from './reader.js';
+import { loadArtMaps } from './artMaps.js';
 
 const PROVIDER_ATTEMPTS = [['webgpu', 'cpu'], ['cpu']];
 
@@ -41,15 +42,18 @@ export default class CardReaderEngine {
     #config;
     #masks;
     #sessions;
+    #dir;
+    #artMaps = null;
     #cachedSource = null;
     #cachedImage = null;
 
-    constructor({ ort, decodeImage, config, masks, sessions }) {
+    constructor({ ort, decodeImage, config, masks, sessions, dir }) {
         this.#ort = ort;
         this.#decodeImage = decodeImage;
         this.#config = config;
         this.#masks = masks;
         this.#sessions = sessions;
+        this.#dir = dir;
     }
 
     static async load(dir, { ort, decodeImage, executionProviders } = {}) {
@@ -57,7 +61,7 @@ export default class CardReaderEngine {
         const masks = await readJson(path.join(dir, 'masks.json'), {});
         const attempts = executionProviders ? [executionProviders] : PROVIDER_ATTEMPTS;
         const sessions = await createSessions(ort, dir, config, attempts);
-        return new CardReaderEngine({ ort, decodeImage, config, masks, sessions });
+        return new CardReaderEngine({ ort, decodeImage, config, masks, sessions, dir });
     }
 
     get config() {
@@ -66,6 +70,12 @@ export default class CardReaderEngine {
 
     maskRows(template) {
         return template ? this.#masks.templates?.[template] ?? null : null;
+    }
+
+    artMaps() {
+        if (!this.#dir) return Promise.resolve({ shown: 255, templates: {} });
+        this.#artMaps ??= loadArtMaps(this.#dir, this.#decodeImage);
+        return this.#artMaps;
     }
 
     async decode(source) {

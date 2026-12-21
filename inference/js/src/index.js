@@ -1,6 +1,7 @@
 import CardReaderEngine from './engine/CardReaderEngine.js';
 import { readMagicCard } from './magic/pipeline.js';
 import { modelDirectory } from './models.js';
+import { encodePng } from './png.js';
 
 async function defaultRuntime() {
     return import('onnxruntime-node');
@@ -9,6 +10,12 @@ async function defaultRuntime() {
 async function defaultDecoder() {
     const { decodeRgbImage } = await import('./engine/decodeImage.js');
     return decodeRgbImage;
+}
+
+function withArtPng(record) {
+    if (!record.art) return record;
+    const encoded = ({ cut, ...entry }) => ({ ...entry, png: encodePng(cut) });
+    return { ...record, art: record.art.map(encoded) };
 }
 
 export class CardReader {
@@ -32,9 +39,10 @@ export class CardReader {
         return this.#engine;
     }
 
-    async read(source) {
-        const record = await readMagicCard(this.#engine, source);
-        return typeof source === 'string' ? { image: source, ...record } : record;
+    async read(source, { art = false } = {}) {
+        const record = await readMagicCard(this.#engine, source, { art });
+        const result = typeof source === 'string' ? { image: source, ...record } : record;
+        return art ? withArtPng(result) : result;
     }
 
     async dispose() {
@@ -42,7 +50,7 @@ export class CardReader {
     }
 }
 
-export { CardReaderEngine, readMagicCard };
+export { CardReaderEngine, encodePng, readMagicCard };
 export {
     checkModels, defaultCacheDirectory, downloadModels, listModels, modelManifest,
     removeModels
