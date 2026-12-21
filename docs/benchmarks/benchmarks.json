@@ -9,9 +9,72 @@
         "name": "NVIDIA GeForce RTX 4070 SUPER",
         "memoryGB": 12
       }
+    },
+    "amd-ryzen-5-3600": {
+      "cpu": "AMD Ryzen 5 3600",
+      "cores": null,
+      "threads": 12,
+      "memoryGB": 16,
+      "gpu": null
     }
   },
   "results": [
+    {
+      "date": "2026-12-20",
+      "commit": "a0b5fc2-dirty",
+      "machine": "amd-ryzen-5-3600",
+      "benchmark": "pipeline",
+      "backend": "js-cpu",
+      "models": {
+        "release": "models-3.2.0"
+      },
+      "dataset": "images",
+      "cards": 261,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 1010.9,
+        "cardsPerSecond": 0.99,
+        "loadSeconds": 0.23,
+        "warmupSeconds": 8.35,
+        "peakRssMB": 1129
+      },
+      "software": {
+        "os": "Windows_NT",
+        "kernel": "10.0.19045",
+        "node": "25.8.1",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
+        "nvidiaDriver": null
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "a0b5fc2-dirty",
+      "machine": "amd-ryzen-5-3600",
+      "benchmark": "pipeline",
+      "backend": "js-webgpu",
+      "models": {
+        "release": "models-3.2.0"
+      },
+      "dataset": "images",
+      "cards": 261,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 185.1,
+        "cardsPerSecond": 5.4,
+        "loadSeconds": 1.03,
+        "warmupSeconds": 1.92,
+        "peakRssMB": 509
+      },
+      "software": {
+        "os": "Windows_NT",
+        "kernel": "10.0.19045",
+        "node": "25.8.1",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
+        "nvidiaDriver": null
+      }
+    },
     {
       "date": "2026-12-20",
       "commit": "a141d39",
@@ -43,6 +106,34 @@
     },
     {
       "date": "2026-12-20",
+      "commit": "a0b5fc2",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "js-cpu",
+      "models": {
+        "release": "models-3.2.0"
+      },
+      "dataset": "images",
+      "cards": 261,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 729.2,
+        "cardsPerSecond": 1.37,
+        "loadSeconds": 0.15,
+        "warmupSeconds": 6.37,
+        "peakRssMB": 1271
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "node": "24.12.0",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-20",
       "commit": "a141d39",
       "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
       "benchmark": "pipeline",
@@ -59,6 +150,34 @@
         "loadSeconds": 0.4,
         "warmupSeconds": 1.17,
         "peakRssMB": 653
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "node": "24.12.0",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "commit": "a0b5fc2",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "js-webgpu",
+      "models": {
+        "release": "models-3.2.0"
+      },
+      "dataset": "images",
+      "cards": 261,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 131,
+        "cardsPerSecond": 7.63,
+        "loadSeconds": 1.44,
+        "warmupSeconds": 1.11,
+        "peakRssMB": 651
       },
       "software": {
         "os": "Manjaro Linux",

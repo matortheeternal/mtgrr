@@ -94,10 +94,10 @@ code{font-size:0.9em;overflow-wrap:anywhere}
 <section class="band">
   <div class="add">
     <h2>Add a run</h2>
-    <p>From the repository root on the machine to measure. The script names the machine from its CPU and GPU, records its hardware, and appends the run to <code>docs/benchmarks/benchmarks.json</code>. Commit that file to share the run.</p>
+    <p>From the repository root on the machine to measure. The JavaScript script reads a folder of card images with the release models, which it downloads to its cache on first use. Each script names the machine from its CPU and GPU, records its hardware, and appends the run to <code>docs/benchmarks/benchmarks.json</code>. The Python runs need the training data. Commit that file to share the run.</p>
     <div class="row"><span class="status" id="copied"></span><button id="copy" type="button">Copy commands</button></div>
-<pre id="commands">node inference/js/scripts/benchmark.js --dataset data/datasets/mixed-v3r --models data/onnx/v3.1-int8 --provider webgpu
-node inference/js/scripts/benchmark.js --dataset data/datasets/mixed-v3r --models data/onnx/v3.1-int8 --provider cpu
+<pre id="commands">node inference/js/scripts/benchmark.js --images path/to/card-images --provider webgpu
+node inference/js/scripts/benchmark.js --images path/to/card-images --provider cpu
 .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val
 .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val --device cpu --cards 100
 .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val --onnx data/onnx/v3.1-int8</pre>
