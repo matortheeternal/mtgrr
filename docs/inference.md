@@ -10,15 +10,15 @@ it and the code disagree, the code wins. Please report the difference.
 
 ## 1. Files
 
-Everything is under the MTGRR checkout (`~/git/mtgrr`). `data/` is not in
-git.
+Everything is under the MTGRR checkout (`~/git/mtgrr`). `dist/` and `data/`
+are not in git.
 
 | What | Where |
 | --- | --- |
-| Models, int8 weights (11.5 MB): use these | `data/onnx/v3.2-int8/` |
-| Same models, float32 (45 MB) | `data/onnx/v3.2/` |
-| Step-by-step fixtures, 35 images | `data/onnx/v3.2-int8/fixtures/` |
-| Reference output, 525 images | `data/onnx/v3.2-int8/reference/` |
+| Models, int8 weights (11.5 MB): use these | `dist/models/mtgrr-v3.2-int8/` |
+| Same models, float32 (45 MB) | `dist/models/mtgrr-v3.2/` |
+| Step-by-step fixtures, 35 images | `data/port-tests/v3.2-int8/fixtures/` |
+| Reference output, 525 images | `data/port-tests/v3.2-int8/reference/` |
 | The JavaScript port (the npm package `mtgrr`) | `inference/js/` |
 
 The v3.2 export is det-5, conv-6 and vis-6. v3.1 (`data/onnx/v3.1*`, with
@@ -430,7 +430,7 @@ Keys in this order, as `Pipeline.assemble` builds them:
 
 ## 6. Testing
 
-- **Fixtures** (`data/onnx/v3.2-int8/fixtures/`, made by `training/export/fixtures.py`
+- **Fixtures** (`data/port-tests/v3.2-int8/fixtures/`, made by `training/export/fixtures.py`
   from `data/samples/fixtures-v3.1/images.txt`).
   - `index.json` lists 35 images:
     - Card Magician: main, saga, saga creature, class, walker, adventure,
@@ -460,7 +460,7 @@ Keys in this order, as `Pipeline.assemble` builds them:
     - pixels exactly (`card.png`, inputs, crops) for PNG sources;
     - lines and logits within about 1e-3;
     - facts, kept lines and text exactly.
-- **Reference** (`data/onnx/v3.2-int8/reference/`).
+- **Reference** (`data/port-tests/v3.2-int8/reference/`).
   - `images.txt` lists 525 images (absolute paths):
     - 200 Card Magician from mixed-v3r val (131 M15, 65 Classic, 4 M20);
     - 70 MSE, 10 of them rendered at 375 px;
@@ -468,10 +468,10 @@ Keys in this order, as `Pipeline.assemble` builds them:
     - 205 more from mixed-v3r val with rotated or sideways text: Card
       Magician split, room and battle cards and meld halves, and MSE split
       cards and battles.
-  - `expected.jsonl` is `python -m training.pipeline.read --onnx data/onnx/v3.2-int8 --batch 1`
+  - `expected.jsonl` is `python -m training.pipeline.read --onnx dist/models/mtgrr-v3.2-int8 --batch 1`
     on them, at about 0.8 s per card.
   - Compare a port's output with
-    `.venv/bin/python -m training.export.compare data/onnx/v3.2-int8/reference/expected.jsonl <port.jsonl>`,
+    `.venv/bin/python -m training.export.compare data/port-tests/v3.2-int8/reference/expected.jsonl <port.jsonl>`,
     which counts identical cards and lists every difference, or run
     `node inference/js/scripts/parity.js`.
 - **Acceptance:**

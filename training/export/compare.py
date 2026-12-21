@@ -1,7 +1,7 @@
 """Compares a port's output with pipeline/read.py's on the same images
 (docs/inference.md): how many cards are identical, and every difference.
 
-    .venv/bin/python -m training.export.compare data/onnx/v1-int8/reference/expected.jsonl port.jsonl
+    .venv/bin/python -m training.export.compare data/port-tests/v3.2-int8/reference/expected.jsonl port.jsonl
 
 Cards are matched by "image". Art boxes may differ by a pixel; everything
 else must be equal.

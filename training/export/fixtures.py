@@ -2,7 +2,7 @@
 exported ONNX models without Python, docs/inference.md): what each step
 gives for a few card images, from pipeline/read.py running the same models.
 
-    .venv/bin/python -m training.export.fixtures --onnx data/onnx/v1-int8 --out data/onnx/v1-int8/fixtures \
+    .venv/bin/python -m training.export.fixtures --onnx dist/models/mtgrr-v3.2-int8 --out data/port-tests/v3.2-int8/fixtures \
         data/samples/import-test/*
 
 Cards are read one at a time (pipeline/read.py --batch 1), so the reader's

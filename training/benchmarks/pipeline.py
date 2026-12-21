@@ -3,7 +3,7 @@ the machine it ran on, in docs/benchmarks/benchmarks.json.
 
     .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val
     .venv/bin/python -m training.benchmarks.pipeline --dataset data/datasets/mixed-v3r --split val \
-        --onnx data/onnx/v3.1-int8
+        --onnx dist/models/mtgrr-v3.2-int8
 
 The first batch warms the models up and is timed apart. Times include
 decoding the images, as pipeline/read.py reports them. Runs from the same

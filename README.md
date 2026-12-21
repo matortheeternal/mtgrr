@@ -15,8 +15,9 @@ Each top-level folder is one responsibility.
 | `eval/` | Scores a reading of a dataset split against its answer keys | JavaScript |
 | `docs/` | The pipeline plan, the inference spec, the model card and the roadmap | |
 
-`data/` (models, datasets, renders) and `.ai/` (working notes and scripts) are
-not in the repository.
+Not in the repository: `dist/models/` holds the exported models to ship
+(`mtgrr-v3.2-int8/` is the release), `data/` the datasets, renders, training
+checkpoints and test data, and `.ai/` working notes and scripts.
 
 ## Setup
 

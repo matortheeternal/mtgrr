@@ -3,7 +3,7 @@
 // docs/benchmarks/benchmarks.json.
 //
 //   node inference/js/scripts/benchmark.js --dataset data/datasets/mixed-v3r \
-//       --models data/onnx/v3.1-int8
+//       --models dist/models/mtgrr-v3.2-int8
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

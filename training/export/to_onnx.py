@@ -1,8 +1,8 @@
 """Exports the reading models to ONNX, for running without Python (ONNX
 Runtime in an app), and checks each export against PyTorch.
 
-    .venv/bin/python -m training.export.to_onnx --out data/onnx/v3
-    .venv/bin/python -m training.export.to_onnx --out data/onnx/v3-int8 --weights int8
+    .venv/bin/python -m training.export.to_onnx --out dist/models/mtgrr-v3.2
+    .venv/bin/python -m training.export.to_onnx --out dist/models/mtgrr-v3.2-int8 --weights int8
 
 Writes detector.onnx, reader.onnx and visual-<task>.onnx (thumb, rarity,
 indicator, face, and watermark when the visual model has it), plus
