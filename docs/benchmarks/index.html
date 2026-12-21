@@ -119,7 +119,7 @@ node inference/js/scripts/benchmark.js --images path/to/card-images --provider c
   function machineName(id, machines) {
     const found = machines[id];
     if (!found) return id;
-    return found.gpu ? `${found.cpu} · ${found.gpu.name}` : found.cpu;
+    return found.gpu ? `${esc(found.cpu)}<br>${esc(found.gpu.name)}` : esc(found.cpu);
   }
 
   function latest(results) {
@@ -147,7 +147,7 @@ node inference/js/scripts/benchmark.js --images path/to/card-images --provider c
       `${who} reads a card in ${fmt(best.metrics.msPerCard, 0)} ms on ${device ?? best.machine}`;
     document.getElementById('readout').innerHTML = `
       <div><span class="num">${esc(fmt(best.metrics.msPerCard, 0))}</span> <span class="unit">ms per card</span></div>
-      <p>${esc(backendName(best.backend))} · ${esc(machineName(best.machine, data.machines))}<br>
+      <p>${esc(backendName(best.backend))} · ${machineName(best.machine, data.machines)}<br>
       ${esc(fmt(best.metrics.cardsPerSecond))} cards per second over ${esc(best.cards)} cards of ${esc(best.dataset)}, ${esc(best.date)}</p>`;
     const slowest = Math.max(...rows.map(r => r.metrics.msPerCard));
     document.getElementById('strips').innerHTML = rows.map(run => `
@@ -163,7 +163,7 @@ node inference/js/scripts/benchmark.js --images path/to/card-images --provider c
     const mark = run => run.note ? `<sup><a href="#note-${notes.indexOf(run.note) + 1}">${notes.indexOf(run.note) + 1}</a></sup>` : '';
     document.getElementById('notes').innerHTML = notes.map((note, i) => `<li id="note-${i + 1}">${esc(note)}</li>`).join('');
     document.querySelector('#runs tbody').innerHTML = runs.map(run => `<tr>
-      <td>${esc(run.date)}</td><td>${esc(machineName(run.machine, data.machines))}</td><td>${esc(backendName(run.backend))}</td>
+      <td>${esc(run.date)}</td><td>${machineName(run.machine, data.machines)}</td><td>${esc(backendName(run.backend))}</td>
       <td class="n">${esc(fmt(run.metrics.msPerCard))}${mark(run)}</td><td class="n">${esc(fmt(run.metrics.cardsPerSecond))}</td>
       <td class="n">${esc(memory(run.metrics))}</td><td>${esc(run.cards)} of ${esc(run.dataset)}</td>
       <td><code>${esc(run.commit)}</code></td></tr>`).join('');

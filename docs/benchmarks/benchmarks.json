@@ -12,10 +12,10 @@
     },
     "amd-ryzen-5-3600": {
       "cpu": "AMD Ryzen 5 3600",
-      "cores": null,
+      "cores": 6,
       "threads": 12,
       "memoryGB": 16,
-      "gpu": null
+      "gpu": "AMD Radeon RX 5700 XT"
     }
   },
   "results": [
@@ -162,34 +162,6 @@
     },
     {
       "date": "2026-12-20",
-      "commit": "a0b5fc2",
-      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
-      "benchmark": "pipeline",
-      "backend": "js-webgpu",
-      "models": {
-        "release": "models-3.2.0"
-      },
-      "dataset": "images",
-      "cards": 261,
-      "batch": 1,
-      "metrics": {
-        "msPerCard": 131,
-        "cardsPerSecond": 7.63,
-        "loadSeconds": 1.44,
-        "warmupSeconds": 1.11,
-        "peakRssMB": 651
-      },
-      "software": {
-        "os": "Manjaro Linux",
-        "kernel": "6.18.63-3-MANJARO",
-        "node": "24.12.0",
-        "onnxruntimeNode": "1.31.1",
-        "sharp": "0.35.6",
-        "nvidiaDriver": "620.70.06"
-      }
-    },
-    {
-      "date": "2026-12-20",
       "commit": "257edd7",
       "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
       "benchmark": "pipeline",
@@ -275,6 +247,35 @@
         "python": "3.12.13",
         "torch": "2.15.0+cu132",
         "onnxruntime": "1.32.0",
+        "nvidiaDriver": "620.70.06"
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "commit": "4d5b5dd-dirty",
+      "machine": "amd-ryzen-5-3600-nvidia-geforce-rtx-4070-super",
+      "benchmark": "pipeline",
+      "backend": "js-webgpu",
+      "workers": 2,
+      "models": {
+        "release": "models-3.2.0"
+      },
+      "dataset": "images",
+      "cards": 261,
+      "batch": 1,
+      "metrics": {
+        "msPerCard": 68,
+        "cardsPerSecond": 14.7,
+        "loadSeconds": 0.72,
+        "warmupSeconds": 0.72,
+        "peakRssMB": 869
+      },
+      "software": {
+        "os": "Manjaro Linux",
+        "kernel": "6.18.63-3-MANJARO",
+        "node": "24.12.0",
+        "onnxruntimeNode": "1.31.1",
+        "sharp": "0.35.6",
         "nvidiaDriver": "620.70.06"
       }
     }

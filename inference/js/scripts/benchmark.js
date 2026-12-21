@@ -1,14 +1,13 @@
-// Times the reader on a folder of card images or a dataset split, one card at a
-// time as an app reads them, and records the run with the machine it ran on in
+// Times the reader on a folder of card images or a dataset split, as an app reads
+// them, and records the run with the machine it ran on in
 // docs/benchmarks/benchmarks.json. Without --models it uses the release models,
-// downloaded to the cache on first use. With --workers N it reads N cards at once
-// in a CardReaderPool.
+// downloaded to the cache on first use. On WebGPU it reads 2 cards at once in a
+// CardReaderPool, as Card Magician does; on the CPU, where a pool is no faster,
+// it reads one card at a time with a CardReader. --workers overrides either.
 //
-//   node inference/js/scripts/benchmark.js --images path/to/cards
+//   node inference/js/scripts/benchmark.js --images path/to/cards --provider webgpu
 //   node inference/js/scripts/benchmark.js --dataset data/datasets/mixed-v3r \
-//       --models dist/models/mtgrr-v3.2-int8
-//   node inference/js/scripts/benchmark.js --images path/to/cards --provider webgpu \
-//       --workers 2
+//       --models dist/models/mtgrr-v3.2-int8 --workers 1
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +21,7 @@ const SAME_RUN = [
     'commit', 'machine', 'benchmark', 'backend', 'workers', 'models', 'dataset'
 ];
 const PROVIDERS = { cpu: ['cpu'], webgpu: ['webgpu'] };
+const DEFAULT_WORKERS = { cpu: 1, webgpu: 2 };
 const IMAGE_FILE = /\.(?:png|jpe?g|webp)$/i;
 const USAGE = 'Usage: node inference/js/scripts/benchmark.js --images <folder> '
     + '| --dataset <dir> [--models <folder>] [--workers <n>]';
@@ -35,7 +35,7 @@ const { values } = parseArgs({
         warmup: { type: 'string', default: '8' },
         models: { type: 'string' },
         provider: { type: 'string', default: 'cpu' },
-        workers: { type: 'string', default: '1' },
+        workers: { type: 'string' },
         machine: { type: 'string' },
         note: { type: 'string' },
         keep: { type: 'boolean', default: false },
@@ -105,7 +105,7 @@ function datasetImages(count) {
     return rows.slice(0, count).map(image);
 }
 
-const workers = Number(values.workers);
+const workers = Number(values.workers ?? DEFAULT_WORKERS[values.provider]);
 
 async function readInTurn(reader, images) {
     for (const image of images) await reader.read(image);
