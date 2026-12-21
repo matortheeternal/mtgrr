@@ -1,6 +1,6 @@
 {
   "name": "mtgrr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reads images of custom Magic: The Gathering cards back into card data, with the MTGRR models in ONNX Runtime.",
   "type": "module",
   "license": "MIT",
