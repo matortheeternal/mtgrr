@@ -37,7 +37,8 @@
   "scripts": {
     "test": "node --test \"src/**/*.test.js\"",
     "lint": "eslint . --max-warnings 0",
-    "parity": "node scripts/parity.js"
+    "parity": "node scripts/parity.js",
+    "manifest": "node scripts/manifest.js"
   },
   "peerDependencies": {
     "onnxruntime-node": ">=1.20.0",

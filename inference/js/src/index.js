@@ -44,5 +44,6 @@ export class CardReader {
 
 export { CardReaderEngine, readMagicCard };
 export {
-    checkModels, defaultCacheDirectory, downloadModels, modelManifest
+    checkModels, defaultCacheDirectory, downloadModels, listModels, modelManifest,
+    removeModels
 } from './models.js';

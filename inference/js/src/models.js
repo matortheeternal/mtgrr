@@ -1,40 +1,13 @@
-import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
+import { modelFolder } from './cacheDirectory.js';
+import { missingFiles, sha256 } from './checksums.js';
+import { modelManifest, storedManifest, storeManifest } from './manifest.js';
 import { readZipEntry, zipEntries } from './zip.js';
 
-const MANIFEST = new URL('../models.json', import.meta.url);
-
-export async function modelManifest() {
-    return JSON.parse(await fs.readFile(MANIFEST, 'utf8'));
-}
-
-export function defaultCacheDirectory() {
-    if (process.env.MTGRR_CACHE) return process.env.MTGRR_CACHE;
-    const base = process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache');
-    return path.join(base, 'mtgrr');
-}
-
-function sha256(bytes) {
-    return createHash('sha256').update(bytes).digest('hex');
-}
-
-async function verified(file, expected) {
-    try {
-        return sha256(await fs.readFile(file)) === expected.sha256;
-    } catch (error) {
-        if (error.code === 'ENOENT') return false;
-        throw error;
-    }
-}
-
-async function missingFiles(dir, manifest) {
-    const missing = [];
-    for (const [name, expected] of Object.entries(manifest.files))
-        if (!await verified(path.join(dir, name), expected)) missing.push(name);
-    return missing;
-}
+export { defaultCacheDirectory } from './cacheDirectory.js';
+export { modelManifest } from './manifest.js';
+export { listModels, removeModels } from './modelCache.js';
 
 async function downloadArchive(archive, fetchFile) {
     const response = await fetchFile(archive.url);
@@ -65,20 +38,34 @@ async function unpack(bytes, names, dir, manifest) {
 export async function downloadModels(options = {}) {
     const { cacheDir, fetch: fetchFile = globalThis.fetch } = options;
     const manifest = options.manifest ?? await modelManifest();
-    const dir = path.join(cacheDir ?? defaultCacheDirectory(), manifest.name);
+    const dir = modelFolder(manifest.name, cacheDir);
     await fs.mkdir(dir, { recursive: true });
     const missing = await missingFiles(dir, manifest);
-    if (!missing.length) return dir;
-    const archive = await downloadArchive(manifest.archive, fetchFile);
-    await unpack(archive, missing, dir, manifest);
+    if (missing.length) {
+        const archive = await downloadArchive(manifest.archive, fetchFile);
+        await unpack(archive, missing, dir, manifest);
+    }
+    await storeManifest(dir, manifest);
     return dir;
 }
 
 export async function checkModels(dir) {
-    return missingFiles(dir, await modelManifest());
+    const manifest = await storedManifest(dir) ?? await modelManifest();
+    return missingFiles(dir, manifest);
 }
 
-export async function modelDirectory({ models, cacheDir, fetch } = {}) {
+async function cachedManifest(name, cacheDir) {
+    const manifest = await modelManifest();
+    if (name === manifest.name) return manifest;
+    const stored = await storedManifest(modelFolder(name, cacheDir));
+    if (!stored) throw new Error(`No models named ${name} in the cache`);
+    return stored;
+}
+
+export async function modelDirectory(options = {}) {
+    const { models, modelName, cacheDir, fetch } = options;
     if (models) return path.resolve(models);
-    return downloadModels({ cacheDir, fetch });
+    if (!modelName) return downloadModels({ cacheDir, fetch });
+    const manifest = await cachedManifest(modelName, cacheDir);
+    return downloadModels({ cacheDir, fetch, manifest });
 }

@@ -76,6 +76,9 @@ runs in Node tests, Electron's main process and a browser worker.
 - `inference/js/src/magic/`: the rules, views and assembly (steps 4 to 6, 10).
 - `inference/js/src/models.js` and `zip.js`: downloading the models' release archive from GitHub and unpacking it
   (`inference/js/models.json` holds their checksums), or using a folder.
+  `modelCache.js` lists and removes the cached model folders.
+- `inference/js/scripts/manifest.js`: writes `inference/js/models.json` from a release
+  archive and its tag.
 - `inference/js/scripts/parity.js`: compares the port with the fixtures
   (`--fixtures`) or the reference (`--images`, `--expected`), and times it.
 
@@ -83,6 +86,16 @@ It reads cards one at a time, as the fixtures and reference do (Python with
 `--batch 1`; step 9). Card Magician runs it in Electron's main process. On
 this machine it takes 149 ms per upright card with WebGPU (RTX 4070 SUPER)
 and 0.79 s on the CPU; rotated and sideways cards take 243 ms and 1.18 s.
+
+To release new models:
+
+1. Zip the export folder with its files at the top level of the archive, and upload it
+   to a new GitHub release whose tag is `models-<major>.<minor>.<patch>`. Never replace
+   the archive of an earlier tag: older packages check its checksum.
+2. Run `npm run manifest -- --archive <zip> --tag models-<version>` in `inference/js/`.
+   It writes the archive's URL and checksum and each model file's checksum to
+   `models.json`; the tag names the cache folder.
+3. Run the parity checks on the new models, then publish a new package version.
 
 ## 3. Pixels: match Pillow
 

@@ -74,8 +74,11 @@ Other keys appear when they apply:
 
 On first use `CardReader.load()` downloads the models' release archive (about
 10 MB) from this repository's GitHub release, checks it and each model file
-in it against the SHA-256 checksums in `models.json`, and caches the files. The cache is `$MTGRR_CACHE`, else
-`$XDG_CACHE_HOME/mtgrr`, else `~/.cache/mtgrr`.
+in it against the SHA-256 checksums in `models.json`, and caches the files in a
+folder named after the release, such as `models-3.2.0`. The cache is
+`$MTGRR_CACHE`, else `$XDG_CACHE_HOME/mtgrr`, else `~/.cache/mtgrr`. Each package
+version uses the models it was released with; a new release downloads into a new
+folder and leaves the old one in place.
 
 To use a folder you already have, or to keep the download step out of your app:
 
@@ -90,6 +93,21 @@ const dir = await downloadModels({ cacheDir: './models' });
 const failed = await checkModels(dir);
 ```
 
+### Managing the cache
+
+```js
+import { listModels, removeModels } from 'mtgrr/models';
+
+const folders = await listModels();
+// [{ name: 'models-3.2.0', version: '3.2.0', dir, size: 12344043, current: true }]
+await removeModels('models-3.1.0');
+```
+
+`current` marks the models this package version uses. A folder keeps the
+checksums it was downloaded with, so `CardReader.load({ modelName: 'models-3.1.0' })`
+uses an older cached release, and downloads its files again if any are missing.
+Older models are not guaranteed to work with newer code.
+
 ## Options
 
 `CardReader.load(options)`:
@@ -97,6 +115,7 @@ const failed = await checkModels(dir);
 | option | default | |
 | --- | --- | --- |
 | `models` | download | a folder with the model files |
+| `modelName` | this version's | a release in the cache, from `listModels()` |
 | `cacheDir` | see above | where downloads go |
 | `fetch` | `globalThis.fetch` | the function that downloads |
 | `ort` | `onnxruntime-node` | an ONNX Runtime module |
@@ -113,7 +132,7 @@ Results from another decoder can differ slightly.
   the image operations it needs (Pillow-exact resizing, crops and quarter turns).
 - `mtgrr/magic`: the rules that turn the models' output into a card record
   (`readMagicCard(engine, source)`, `assemble`, `cardFacts` and the rest).
-- `mtgrr/models`: the model download and checks.
+- `mtgrr/models`: the model download, checks and cache.
 
 ## License
 
