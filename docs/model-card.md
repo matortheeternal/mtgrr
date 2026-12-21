@@ -25,6 +25,7 @@ are the trained models it runs, exported to ONNX.
 | `config.json` | Everything the code around the models needs: regions, tokens, labels, windows, sizes | |
 | `masks.json` | Where each template puts text, so text in the art is ignored | |
 | `art.json`, `art/*.png` | Where the art shows through each Card Magician frame, to cut the art out (not needed by the JavaScript package) | |
+| `LICENSE`, `MODEL_CARD.md` | The license, and this model card | |
 
 The int8 models (11.5 MB, 10.3 MB gzipped) store their weights as int8 and
 compute in float32; any ONNX Runtime CPU or GPU backend runs them. A float32
@@ -32,9 +33,10 @@ copy (45 MB) is exported too; the int8 models are the ones to use.
 
 The models run in a pipeline: scale the card, detect lines, read the visual
 networks, apply the layout rules, turn sideways text upright, mask, crop and
-read the lines, then assemble the fields. `docs/inference.md` describes
-every step for ports, `python -m training.pipeline.read --onnx <folder>` runs them in
-Python, and the npm package `mtgrr` (`inference/js/`) runs them in JavaScript.
+read the lines, then assemble the fields. In the MTGRR repository,
+`docs/inference.md` describes every step for ports,
+`python -m training.pipeline.read --onnx <folder>` runs them in Python, and
+the npm package `mtgrr` (`inference/js/`) runs them in JavaScript.
 
 ## Intended use
 

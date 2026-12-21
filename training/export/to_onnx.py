@@ -15,6 +15,7 @@ language reads:
 - art.json and art/<n>.png: where the art shows through each template's
   frame (layout/art_visibility.py), as grayscale PNGs the size of the art box
   at 750 px wide.
+And LICENSE and MODEL_CARD.md (docs/model-card.md), for the release archive.
 docs/inference.md describes running them. Inputs:
 
 - detector: float32 N x 3 x H x W, RGB in [-0.5, 0.5], the card scaled to
@@ -37,6 +38,7 @@ computation stays in float32.
 import argparse
 import json
 import os
+import shutil
 
 import numpy as np
 import onnx
@@ -44,7 +46,7 @@ import torch
 from onnx import helper, numpy_helper
 from PIL import Image
 
-from training.defaults import DATA, MODELS
+from training.defaults import DATA, MODELS, ROOT
 from training.detector import masks as text_masks
 from training.detector import model as detector_model
 from training.detector.data import load_image
@@ -248,6 +250,8 @@ def main():
     settings['weights'] = args.weights
     write_masks(args.masks, args.out)
     write_art(args.art_visibility, args.out)
+    shutil.copyfile(os.path.join(ROOT, 'LICENSE'), os.path.join(args.out, 'LICENSE'))
+    shutil.copyfile(os.path.join(ROOT, 'docs/model-card.md'), os.path.join(args.out, 'MODEL_CARD.md'))
     with open(os.path.join(args.out, 'config.json'), 'w') as file:
         json.dump(settings, file, indent=2, ensure_ascii=False)
     with open(os.path.join(args.out, 'export.json'), 'w') as file:

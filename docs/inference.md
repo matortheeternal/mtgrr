@@ -37,6 +37,7 @@ An export folder holds:
 - `art.json` and `art/<n>.png`: where the art shows through each frame
   (step 6).
 - `export.json`: sizes, and how far each export's output is from PyTorch's.
+- `LICENSE` and `MODEL_CARD.md`, for the release archive.
 
 The int8 files store weights as int8 with `DequantizeLinear` nodes, so
 computation is float32 and any ONNX Runtime opset-17 CPU backend runs them.
